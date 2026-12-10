@@ -45,7 +45,9 @@ export default function HarianPayrollPanel({
         }
         const term = search.trim().toLowerCase();
         if (term) {
-            list = list.filter((row) => row.name.toLowerCase().includes(term));
+            list = list.filter(
+                (row) => row.name.toLowerCase().includes(term) || (row.pin ?? '').includes(term),
+            );
         }
         return [...list].sort((a, b) => (b.totalUpahRp ?? 0) - (a.totalUpahRp ?? 0));
     }, [allRows, bagianFilter, search]);
@@ -142,7 +144,7 @@ export default function HarianPayrollPanel({
                             type="search"
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
-                            placeholder="Cari nama..."
+                            placeholder="Cari nama / PIN..."
                             className={SELECT_CLASS}
                         />
                     </div>
