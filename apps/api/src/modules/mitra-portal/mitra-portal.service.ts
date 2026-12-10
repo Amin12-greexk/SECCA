@@ -70,14 +70,15 @@ export class MitraPortalService {
     const ipKey = `ip:${ip}`;
     this.assertNotLocked(ipKey);
 
-    const record = /^\d{3,8}$/.test(pin)
-      ? await this.prisma.mitraPortalPin.findFirst({
+    const isPin = /^\d{3,8}$/.test(pin);
+    const record = isPin
+      ? ((await this.prisma.mitraPortalPin.findFirst({
           where: {
             pinKey: {
               in: pinCandidates(pin).map((p) => pinKey(p, this.pinSecret)),
             },
           },
-        })
+        })) ?? (await this.enrollFromPayroll(pinCandidates(pin))))
       : null;
 
     if (!record) {
@@ -94,6 +95,85 @@ export class MitraPortalService {
     }
 
     return this.issueSession(record);
+  }
+
+  /**
+   * Karyawan/mitra baru sering sudah ada di Excel DATA PEMBAYARAN (lengkap
+   * dengan PIN-nya) sebelum file PIN perusahaan di-upload ulang, sehingga
+   * login PIN-nya ditolak "PIN salah". PIN di Excel pembayaran sama dengan PIN
+   * di file PIN, jadi kalau PIN tidak ada di daftar, dicocokkan ke 2 periode
+   * pembayaran terakhir (hanya yang masih aktif). Tepat satu orang cocok dan
+   * namanya belum terdaftar -> didaftarkan otomatis (PIN tetap hanya HMAC).
+   */
+  private async enrollFromPayroll(candidates: string[]) {
+    const periods = await this.prisma.auditDashboardPeriod.findMany({
+      where: { dataset: AuditDashboardDataset.PEMBAYARAN },
+      orderBy: [{ sortOrder: 'desc' }, { createdAt: 'desc' }],
+      take: 2,
+      select: { id: true },
+    });
+    if (periods.length === 0) return null;
+    const periodIds = periods.map((p) => p.id);
+
+    const [harian, mitra] = await Promise.all([
+      this.prisma.auditDashboardHarianRow.findMany({
+        where: { periodId: { in: periodIds }, pin: { in: candidates } },
+        select: {
+          pin: true,
+          person: { select: { name: true, normalizedName: true } },
+        },
+      }),
+      this.prisma.$queryRaw<
+        Array<{ name: string; normalizedName: string; pin: string }>
+      >`
+        SELECT p.name, p."normalizedName", m."rawRowJson"->>'pin' AS pin
+        FROM "AuditDashboardMetric" m
+        JOIN "AuditDashboardPerson" p ON p.id = m."personId"
+        WHERE m."periodId" = ANY(${periodIds})
+          AND m."rawRowJson"->>'pin' = ANY(${candidates})
+      `,
+    ]);
+
+    const matches = new Map<string, { name: string; pin: string }>();
+    for (const row of harian) {
+      if (row.pin) {
+        matches.set(row.person.normalizedName, {
+          name: row.person.name,
+          pin: row.pin,
+        });
+      }
+    }
+    for (const row of mitra) {
+      matches.set(row.normalizedName, { name: row.name, pin: row.pin });
+    }
+    // PIN dipakai lebih dari satu orang di Excel -> jangan menebak.
+    if (matches.size !== 1) return null;
+    const [[normalizedName, match]] = [...matches];
+
+    // Nama sudah terdaftar (dengan PIN lain, atau sebagai nama lain orang
+    // lain): daftar PIN dari perusahaan tetap yang berlaku.
+    const taken = await this.prisma.mitraPortalPin.findFirst({
+      where: {
+        OR: [{ normalizedName }, { aliases: { has: normalizedName } }],
+      },
+      select: { id: true },
+    });
+    if (taken) return null;
+
+    try {
+      return await this.prisma.mitraPortalPin.create({
+        data: {
+          name: match.name,
+          normalizedName,
+          pinKey: pinKey(match.pin, this.pinSecret),
+        },
+      });
+    } catch {
+      // Didaftarkan bersamaan oleh login lain: ambil yang sudah ada.
+      return this.prisma.mitraPortalPin.findUnique({
+        where: { normalizedName },
+      });
+    }
   }
 
   /** Masuk dengan nama lengkap + password buatan mitra sendiri. */
