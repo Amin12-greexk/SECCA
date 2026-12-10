@@ -30,15 +30,21 @@ describe('MitraPortalService.login - daftar otomatis dari data pembayaran', () =
       mitraPortalPin: {
         findFirst: jest.fn(({ where }: any) => {
           if (where.pinKey) {
-            return registry.find((r) => where.pinKey.in.includes(r.pinKey)) ?? null;
+            return (
+              registry.find((r) => where.pinKey.in.includes(r.pinKey)) ?? null
+            );
           }
           const n = where.OR[0].normalizedName;
           return (
-            registry.find((r) => r.normalizedName === n || r.aliases.includes(n)) ?? null
+            registry.find(
+              (r) => r.normalizedName === n || r.aliases.includes(n),
+            ) ?? null
           );
         }),
-        findUnique: jest.fn(({ where }: any) =>
-          registry.find((r) => r.normalizedName === where.normalizedName) ?? null,
+        findUnique: jest.fn(
+          ({ where }: any) =>
+            registry.find((r) => r.normalizedName === where.normalizedName) ??
+            null,
         ),
         create: jest.fn(({ data }: any) => {
           const rec: Pin = {
@@ -54,7 +60,9 @@ describe('MitraPortalService.login - daftar otomatis dari data pembayaran', () =
       },
       auditDashboardPeriod: {
         findMany: jest.fn(() =>
-          Array.from({ length: opts.periods ?? 2 }, (_, i) => ({ id: `p${i}` })),
+          Array.from({ length: opts.periods ?? 2 }, (_, i) => ({
+            id: `p${i}`,
+          })),
         ),
       },
       auditDashboardHarianRow: {
@@ -67,18 +75,25 @@ describe('MitraPortalService.login - daftar otomatis dari data pembayaran', () =
             })),
         ),
       },
-      $queryRaw: jest.fn((_strings: TemplateStringsArray, _ids: string[], pins: string[]) =>
-        (opts.mitra ?? []).filter((m) => pins.includes(m.pin)),
+      $queryRaw: jest.fn(
+        (_strings: TemplateStringsArray, _ids: string[], pins: string[]) =>
+          (opts.mitra ?? []).filter((m) => pins.includes(m.pin)),
       ),
     };
     const jwt = { signAsync: jest.fn(async () => 'token') };
-    const service = new MitraPortalService(prisma as any, jwt as any, {} as any);
+    const service = new MitraPortalService(
+      prisma as any,
+      jwt as any,
+      {} as any,
+    );
     return { service, registry, prisma };
   }
 
   it('anak harian baru (tidak ada di file PIN) bisa masuk dan didaftarkan', async () => {
     const { service, registry } = build({
-      harian: [{ pin: '900001', name: 'ANAK BARU', normalizedName: 'ANAK BARU' }],
+      harian: [
+        { pin: '900001', name: 'ANAK BARU', normalizedName: 'ANAK BARU' },
+      ],
     });
     const result = await service.login('900001', '1.1.1.1');
     expect(result.name).toBe('ANAK BARU');
@@ -88,25 +103,32 @@ describe('MitraPortalService.login - daftar otomatis dari data pembayaran', () =
     expect(JSON.stringify(registry)).not.toContain('900001');
   });
 
-  it('mitra borong baru juga bisa (PIN dari DATA PERIODE)', async () => {
-    const { service } = build({
-      mitra: [{ pin: '900002', name: 'MITRA BARU', normalizedName: 'MITRA BARU' }],
+  it('mitra borong TIDAK didaftarkan otomatis (PIN Excel bisa USER ID)', async () => {
+    const { service, registry } = build({
+      mitra: [
+        { pin: '900002', name: 'MITRA BARU', normalizedName: 'MITRA BARU' },
+      ],
     });
-    await expect(service.login('900002', '1.1.1.1')).resolves.toMatchObject({
-      name: 'MITRA BARU',
-    });
+    await expect(service.login('900002', '1.1.1.1')).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
+    expect(registry).toHaveLength(0);
   });
 
   it('PIN dengan nol di depan tetap cocok', async () => {
     const { service } = build({
       harian: [{ pin: '12345', name: 'NOL', normalizedName: 'NOL' }],
     });
-    await expect(service.login('012345', '1.1.1.1')).resolves.toMatchObject({ name: 'NOL' });
+    await expect(service.login('012345', '1.1.1.1')).resolves.toMatchObject({
+      name: 'NOL',
+    });
   });
 
   it('PIN tidak ada di mana pun tetap ditolak', async () => {
     const { service, registry } = build({
-      harian: [{ pin: '900001', name: 'ANAK BARU', normalizedName: 'ANAK BARU' }],
+      harian: [
+        { pin: '900001', name: 'ANAK BARU', normalizedName: 'ANAK BARU' },
+      ],
     });
     await expect(service.login('111111', '1.1.1.1')).rejects.toBeInstanceOf(
       UnauthorizedException,
@@ -127,7 +149,9 @@ describe('MitraPortalService.login - daftar otomatis dari data pembayaran', () =
           passwordSetAt: null,
         },
       ],
-      harian: [{ pin: '900001', name: 'ANAK BARU', normalizedName: 'ANAK BARU' }],
+      harian: [
+        { pin: '900001', name: 'ANAK BARU', normalizedName: 'ANAK BARU' },
+      ],
     });
     await expect(service.login('900001', '1.1.1.1')).rejects.toBeInstanceOf(
       UnauthorizedException,
@@ -136,8 +160,10 @@ describe('MitraPortalService.login - daftar otomatis dari data pembayaran', () =
 
   it('PIN dipakai dua orang berbeda di Excel: ditolak', async () => {
     const { service } = build({
-      harian: [{ pin: '900001', name: 'A', normalizedName: 'A' }],
-      mitra: [{ pin: '900001', name: 'B', normalizedName: 'B' }],
+      harian: [
+        { pin: '900001', name: 'A', normalizedName: 'A' },
+        { pin: '900001', name: 'B', normalizedName: 'B' },
+      ],
     });
     await expect(service.login('900001', '1.1.1.1')).rejects.toBeInstanceOf(
       UnauthorizedException,

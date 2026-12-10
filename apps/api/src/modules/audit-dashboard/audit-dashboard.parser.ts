@@ -843,6 +843,16 @@ function findHeaderRow(
       }
     });
 
+    // Sheet DATA PERIODE punya kolom "USER ID" (kiri) dan "PIN" (kanan). Alias
+    // "user id" hanya cadangan untuk file tanpa kolom PIN: kalau ada header
+    // persis "PIN", itu yang dipakai — USER ID bukan PIN login karyawan.
+    const exactPinCol = grid[rowIndex].findIndex((cell) => {
+      if (isBlank(cell.value)) return false;
+      const header = normalizeHeader(String(cell.value));
+      return header === 'pin' || header === 'pin pekerja';
+    });
+    if (exactPinCol !== -1) columns.pin = exactPinCol;
+
     if (columns.nama !== undefined && Object.keys(columns).length >= 2) {
       return { rowIndex, columns };
     }
@@ -1080,8 +1090,7 @@ function parseRawRowsFromGrid(
     let transactionType: TransactionType;
     let reprocessId: string | null = null;
 
-    const hasBakuBasah =
-      baseTotalBakuBasah !== null && baseTotalBakuBasah > 0;
+    const hasBakuBasah = baseTotalBakuBasah !== null && baseTotalBakuBasah > 0;
 
     if (hasBakuBasah) {
       if (nameParts.length > 1) {
@@ -1096,7 +1105,7 @@ function parseRawRowsFromGrid(
         sourceBoxId !== null ||
         sequenceNumber !== null ||
         Boolean(cellAt('reprocessId').value) ||
-        (hasLpOrId && /\d+\/\d+/.test(lpNumber!));
+        (hasLpOrId && /\d+\/\d+/.test(lpNumber));
 
       if (hasLpOrId && hasReprocessIndicators) {
         transactionType = 'REPROCESS';
@@ -1158,7 +1167,8 @@ function parseRawRowsFromGrid(
       normalizedLevel: level.normalizedLevel,
       levelNumber: level.levelNumber,
       hk: baseHk,
-      totalBakuBasah: transactionType === 'REPROCESS' ? null : baseTotalBakuBasah,
+      totalBakuBasah:
+        transactionType === 'REPROCESS' ? null : baseTotalBakuBasah,
       totalBjd: baseTotalBjd,
       rendemenPctBps,
       susutProsesPctBps,
@@ -1180,7 +1190,10 @@ function parseRawRowsFromGrid(
       netWageRp,
       cabutRumahRatePerUnitRp,
       cabutRumahQty,
-      lpCount: transactionType === 'REPROCESS' || transactionType === 'UNKNOWN' ? 0 : 1,
+      lpCount:
+        transactionType === 'REPROCESS' || transactionType === 'UNKNOWN'
+          ? 0
+          : 1,
       reprocessId,
       sourceBoxId,
       sequenceNumber,
@@ -1297,7 +1310,8 @@ function parseHarianRowsFromGrid(
       ['totalUpah', totalUpahCol],
     ].forEach(([key, col]) => {
       const v = valueAt(row, col as number);
-      if (v !== null) rawRowJson[key as string] = v instanceof Date ? v.toISOString() : v;
+      if (v !== null)
+        rawRowJson[key as string] = v instanceof Date ? v.toISOString() : v;
     });
 
     rows.push({
@@ -1637,7 +1651,10 @@ async function stripEmptyRows(buffer: Buffer): Promise<Buffer> {
     if (!changed) return buffer;
     // STORE (tanpa kompresi): buffer ini cuma dibaca ulang di memori, jadi
     // mengompres lagi hanya membuang waktu.
-    return await zip.generateAsync({ type: 'nodebuffer', compression: 'STORE' });
+    return await zip.generateAsync({
+      type: 'nodebuffer',
+      compression: 'STORE',
+    });
   } catch {
     return buffer;
   }
@@ -1664,7 +1681,10 @@ export async function parseWorkbook(
   }
 
   const rawPeriods: Array<
-    ParsedPeriod & { rawLpRows: ParsedMetricRow[]; rawHarianRows: ParsedHarianRow[] }
+    ParsedPeriod & {
+      rawLpRows: ParsedMetricRow[];
+      rawHarianRows: ParsedHarianRow[];
+    }
   > = [];
 
   for (const worksheet of workbook.worksheets) {
@@ -1793,9 +1813,7 @@ export async function parseWorkbook(
         const start = new Date(
           Date.UTC(fallbackYear, p.startMonth - 1, p.startDay),
         );
-        const end = new Date(
-          Date.UTC(fallbackYear, p.endMonth - 1, p.endDay),
-        );
+        const end = new Date(Date.UTC(fallbackYear, p.endMonth - 1, p.endDay));
         if (end < start) {
           end.setUTCFullYear(end.getUTCFullYear() + 1);
         }
@@ -1809,7 +1827,12 @@ export async function parseWorkbook(
   // Konsolidasi: Kelompokkan sheet berdasarkan label periode yang sama
   const labelGroups = new Map<
     string,
-    Array<ParsedPeriod & { rawLpRows: ParsedMetricRow[]; rawHarianRows: ParsedHarianRow[] }>
+    Array<
+      ParsedPeriod & {
+        rawLpRows: ParsedMetricRow[];
+        rawHarianRows: ParsedHarianRow[];
+      }
+    >
   >();
   for (const p of rawPeriods) {
     const list = labelGroups.get(p.label) ?? [];
