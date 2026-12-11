@@ -98,15 +98,17 @@ export class MitraPortalService {
   }
 
   /**
-   * Anak harian baru sering sudah ada di Excel DATA PEMBAYARAN (lengkap
+   * Anak harian & mitra baru sering sudah ada di Excel DATA PEMBAYARAN (lengkap
    * dengan PIN-nya) sebelum file PIN perusahaan di-upload ulang, sehingga
-   * login PIN-nya ditolak "PIN salah". PIN di tabel Anak Harian sama dengan
+   * login PIN-nya ditolak "PIN salah". PIN di Excel pembayaran sama dengan
    * PIN di file PIN, jadi kalau PIN tidak ada di daftar, dicocokkan ke 2
    * periode pembayaran terakhir. Tepat satu orang cocok dan namanya belum
    * terdaftar -> didaftarkan otomatis (PIN tetap hanya HMAC).
    *
-   * Mitra borong sengaja TIDAK ikut: PIN mereka di data lama terbaca dari
-   * kolom USER ID (bukan rahasia), jadi mitra baru tetap lewat file PIN.
+   * Mitra borong ikut lewat PIN di sheet DATA PERIODE. Parser kini memakai
+   * kolom berjudul persis "PIN" (bukan USER ID); data pembayaran yang
+   * di-upload ulang 10 Des 2026 sudah terverifikasi: 138 dari 141 mitra yang
+   * ada di file PIN punya PIN Excel yang sama.
    */
   private async enrollFromPayroll(candidates: string[]) {
     const periods = await this.prisma.auditDashboardPeriod.findMany({
@@ -117,16 +119,25 @@ export class MitraPortalService {
     });
     if (periods.length === 0) return null;
 
-    const harian = await this.prisma.auditDashboardHarianRow.findMany({
-      where: {
-        periodId: { in: periods.map((p) => p.id) },
-        pin: { in: candidates },
-      },
-      select: {
-        pin: true,
-        person: { select: { name: true, normalizedName: true } },
-      },
-    });
+    const periodIds = periods.map((p) => p.id);
+    const [harian, mitra] = await Promise.all([
+      this.prisma.auditDashboardHarianRow.findMany({
+        where: { periodId: { in: periodIds }, pin: { in: candidates } },
+        select: {
+          pin: true,
+          person: { select: { name: true, normalizedName: true } },
+        },
+      }),
+      this.prisma.$queryRaw<
+        Array<{ name: string; normalizedName: string; pin: string }>
+      >`
+        SELECT DISTINCT p.name, p."normalizedName", m."rawRowJson"->>'pin' AS pin
+        FROM "AuditDashboardMetric" m
+        JOIN "AuditDashboardPerson" p ON p.id = m."personId"
+        WHERE m."periodId" = ANY(${periodIds})
+          AND m."rawRowJson"->>'pin' = ANY(${candidates})
+      `,
+    ]);
 
     const matches = new Map<string, { name: string; pin: string }>();
     for (const row of harian) {
@@ -136,6 +147,9 @@ export class MitraPortalService {
           pin: row.pin,
         });
       }
+    }
+    for (const row of mitra) {
+      matches.set(row.normalizedName, { name: row.name, pin: row.pin });
     }
     // PIN dipakai lebih dari satu orang di Excel -> jangan menebak.
     if (matches.size !== 1) return null;

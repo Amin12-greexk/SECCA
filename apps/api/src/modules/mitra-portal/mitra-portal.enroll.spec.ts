@@ -103,16 +103,25 @@ describe('MitraPortalService.login - daftar otomatis dari data pembayaran', () =
     expect(JSON.stringify(registry)).not.toContain('900001');
   });
 
-  it('mitra borong TIDAK didaftarkan otomatis (PIN Excel bisa USER ID)', async () => {
-    const { service, registry } = build({
+  it('mitra borong baru juga bisa (PIN dari kolom PIN DATA PERIODE)', async () => {
+    const { service } = build({
       mitra: [
         { pin: '900002', name: 'MITRA BARU', normalizedName: 'MITRA BARU' },
       ],
     });
-    await expect(service.login('900002', '1.1.1.1')).rejects.toBeInstanceOf(
+    await expect(service.login('900002', '1.1.1.1')).resolves.toMatchObject({
+      name: 'MITRA BARU',
+    });
+  });
+
+  it('PIN sama di anak harian & mitra untuk orang berbeda: ditolak', async () => {
+    const { service } = build({
+      harian: [{ pin: '900003', name: 'A', normalizedName: 'A' }],
+      mitra: [{ pin: '900003', name: 'B', normalizedName: 'B' }],
+    });
+    await expect(service.login('900003', '1.1.1.1')).rejects.toBeInstanceOf(
       UnauthorizedException,
     );
-    expect(registry).toHaveLength(0);
   });
 
   it('PIN dengan nol di depan tetap cocok', async () => {
