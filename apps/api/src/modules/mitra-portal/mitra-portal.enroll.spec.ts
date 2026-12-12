@@ -188,4 +188,24 @@ describe('MitraPortalService.login - daftar otomatis dari data pembayaran', () =
       UnauthorizedException,
     );
   });
+  it('baris rusak "#N/A" dengan PIN sama diabaikan: pemilik asli tetap bisa masuk', async () => {
+    const { service } = build({
+      mitra: [
+        { pin: '900004', name: 'WAHYU', normalizedName: 'WAHYU' },
+        { pin: '900004', name: '#N/A', normalizedName: '#N/A' },
+      ],
+    });
+    await expect(service.login('900004', '1.1.1.1')).resolves.toMatchObject({
+      name: 'WAHYU',
+    });
+  });
+
+  it('hanya baris "#N/A" yang cocok: ditolak', async () => {
+    const { service } = build({
+      mitra: [{ pin: '900005', name: '#N/A', normalizedName: '#N/A' }],
+    });
+    await expect(service.login('900005', '1.1.1.1')).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
+  });
 });

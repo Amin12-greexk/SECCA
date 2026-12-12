@@ -40,6 +40,12 @@ const PIN_REPLACED =
   'PIN ini sudah diganti dengan password. Masuk memakai nama lengkap dan password Anda.';
 const SESSION_ENDED = 'Sesi berakhir. Masuk lagi.';
 
+/** Nama sungguhan: ada huruf dan bukan nilai error Excel (#N/A, #REF!, ...). */
+export function isRealPersonName(name: string | null | undefined): boolean {
+  const text = (name ?? '').trim();
+  return /[a-z]/i.test(text) && !text.startsWith('#');
+}
+
 @Injectable()
 export class MitraPortalService {
   /**
@@ -139,17 +145,19 @@ export class MitraPortalService {
       `,
     ]);
 
+    // Baris rusak di Excel (nama "#N/A", "#REF!", kosong, tanpa huruf) bukan
+    // orang sungguhan: diabaikan supaya tidak membuat PIN pemilik aslinya
+    // dianggap "dipakai dua orang" dan login-nya ditolak.
     const matches = new Map<string, { name: string; pin: string }>();
+    const add = (normalizedName: string, name: string, pin: string | null) => {
+      if (pin && isRealPersonName(name))
+        matches.set(normalizedName, { name, pin });
+    };
     for (const row of harian) {
-      if (row.pin) {
-        matches.set(row.person.normalizedName, {
-          name: row.person.name,
-          pin: row.pin,
-        });
-      }
+      add(row.person.normalizedName, row.person.name, row.pin);
     }
     for (const row of mitra) {
-      matches.set(row.normalizedName, { name: row.name, pin: row.pin });
+      add(row.normalizedName, row.name, row.pin);
     }
     // PIN dipakai lebih dari satu orang di Excel -> jangan menebak.
     if (matches.size !== 1) return null;
