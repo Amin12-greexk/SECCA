@@ -48,6 +48,7 @@ import BandProgressionPanel from './components/BandProgressionPanel';
 import MitraPayrollModal from './components/MitraPayrollModal';
 import MonthlyPayrollCard from './components/MonthlyPayrollCard';
 import PenggajianTab from './components/PenggajianTab';
+import ImportIssuesPanel, { toImportReport, type ImportReport } from './components/ImportIssuesPanel';
 import MitraPaymentCard from './components/MitraPaymentCard';
 import MitraPinCard from './components/MitraPinCard';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -144,17 +145,10 @@ function StatTile({
 
 function UploadCard({
     onUploaded,
-    onWarnings,
+    onReport,
 }: {
     onUploaded: () => void;
-    onWarnings: (
-        warnings: Array<{
-            rowNumber: number;
-            rawName: string;
-            column: string;
-            message: string;
-        }> | null,
-    ) => void;
+    onReport: (report: ImportReport | null) => void;
 }) {
     const toast = useToast();
     const inputRef = useRef<HTMLInputElement>(null);
@@ -169,7 +163,7 @@ function UploadCard({
         try {
             const res = await resetPerformaData();
             toast.success(res.message);
-            onWarnings(null);
+            onReport(null);
             onUploaded(); // this will trigger reload of data
         } catch (error) {
             toast.error(error instanceof Error ? error.message : 'Gagal mereset data.');
@@ -183,15 +177,16 @@ function UploadCard({
         try {
             const result = await importPerformaWorkbook(file);
             const replaced = result.periods.filter((period) => period.replaced).length;
-            toast.success(
+            const summary =
                 `${result.totalSheets} periode • ${result.totalRows} baris dimuat` +
-                    (replaced > 0 ? ` (${replaced} periode diperbarui)` : ''),
-            );
-            if (result.warnings && result.warnings.length > 0) {
-                onWarnings(result.warnings);
+                (replaced > 0 ? ` (${replaced} periode diperbarui)` : '');
+            const report = toImportReport(result);
+            if (report?.issues.length) {
+                toast.warning(`${summary}, tapi ada rumus error di file. Lihat peringatannya.`);
             } else {
-                onWarnings(null);
+                toast.success(summary);
             }
+            onReport(report);
             onUploaded();
         } catch (error) {
             toast.error(error instanceof Error ? error.message : 'Gagal mengunggah file.');
@@ -283,12 +278,7 @@ export default function PerformaPage() {
     const [payrollPersonId, setPayrollPersonId] = useState<string | null>(null);
     const [showBjdModal, setShowBjdModal] = useState(false);
     const [showUpahModal, setShowUpahModal] = useState(false);
-    const [importWarnings, setImportWarnings] = useState<Array<{
-        rowNumber: number;
-        rawName: string;
-        column: string;
-        message: string;
-    }> | null>(null);
+    const [importReport, setImportReport] = useState<ImportReport | null>(null);
     const panelRef = useRef<HTMLDivElement>(null);
     /** Tab aktif. Dulu semua panel ditumpuk dalam satu halaman sehingga
      * scroll-nya panjang sekali; sekarang satu topik per tab, dan bisa
@@ -475,6 +465,13 @@ export default function PerformaPage() {
         invalidatePeriodSummaries();
         loadAll();
     }, [loadAll]);
+
+    /** Peringatannya ada di tab Upload. Upload pertama dimulai di luar tab, jadi
+     * tab-nya ikut dibuka supaya tidak terlewat. */
+    const handleImportReport = (report: ImportReport | null) => {
+        setImportReport(report);
+        if (report?.issues.length) changeTab('upload');
+    };
 
     const handleUploaded = async () => {
         const seq = ++requestSeq.current;
@@ -813,7 +810,10 @@ export default function PerformaPage() {
 
                         {canManage ? (
                             <TabsContent value="upload" className="space-y-4">
-                                <UploadCard onUploaded={handleUploaded} onWarnings={setImportWarnings} />
+                                <UploadCard onUploaded={handleUploaded} onReport={handleImportReport} />
+                                {importReport ? (
+                                    <ImportIssuesPanel report={importReport} onClose={() => setImportReport(null)} />
+                                ) : null}
                                 <MitraPaymentCard onChanged={() => setPaymentVersion((v) => v + 1)} />
                                 <MonthlyPayrollCard onChanged={() => setPaymentVersion((v) => v + 1)} />
                                 <MitraPinCard refreshKey={paymentVersion} />
@@ -824,41 +824,12 @@ export default function PerformaPage() {
 
                 {/* Belum ada periode sama sekali: tab belum muncul, tapi upload tetap harus bisa. */}
                 {canManage && isEmpty ? (
-                    <UploadCard onUploaded={handleUploaded} onWarnings={setImportWarnings} />
-                ) : null}
-
-                {importWarnings && importWarnings.length > 0 ? (
-                    <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-                        <div className="flex items-center justify-between">
-                            <div className="font-semibold flex items-center gap-1.5">
-                                ⚠️ Perhatian: {importWarnings.length} formula Excel belum ter-recalculate di file sumber
-                            </div>
-                            <button
-                                onClick={() => setImportWarnings(null)}
-                                className="text-xs text-amber-600 hover:text-amber-900 font-medium underline"
-                            >
-                                Tutup
-                            </button>
-                        </div>
-                        <p className="mt-1 text-xs text-amber-700">
-                            Beberapa sel pada kolom payroll (mis. Subsidi, Premi, Potongan, Gaji/Upah Bersih) tidak memiliki cached value (mungkin mereferensi file/workbook luar yang tidak terhubung).
-                        </p>
-                        <ul className="mt-2 list-disc pl-5 space-y-0.5 text-xs text-amber-700">
-                            {importWarnings.slice(0, 5).map((warn, i) => (
-                                <li key={i}>
-                                    Baris {warn.rowNumber} ({warn.rawName}) • Kolom: {warn.column === 'netWage' ? 'Upah Bersih' : warn.column === 'pieceworkWage' ? 'Upah Borong' : warn.column === 'subsidy' ? 'Subsidi' : warn.column === 'premium' ? 'Premi' : warn.column === 'mealAllowance' ? 'Uang Makan' : warn.column === 'deduction' ? 'Potongan' : warn.column}
-                                </li>
-                            ))}
-                            {importWarnings.length > 5 ? (
-                                <li className="list-none font-medium mt-1">
-                                    + {importWarnings.length - 5} sel lainnya...
-                                </li>
-                            ) : null}
-                        </ul>
-                        <div className="mt-2 text-xs font-semibold">
-                            SOP: Buka file di Excel → tekan <kbd className="bg-amber-100 px-1 py-0.5 rounded border border-amber-300">Ctrl+Alt+F9</kbd> untuk full recalculate → simpan ulang file, lalu upload kembali file tersebut.
-                        </div>
-                    </div>
+                    <>
+                        <UploadCard onUploaded={handleUploaded} onReport={handleImportReport} />
+                        {importReport ? (
+                            <ImportIssuesPanel report={importReport} onClose={() => setImportReport(null)} />
+                        ) : null}
+                    </>
                 ) : null}
             </div>
 

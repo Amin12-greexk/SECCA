@@ -3980,6 +3980,15 @@ export interface PerformaImportResponse {
     rawName: string;
     column: string;
     message: string;
+    kind?: "formulaError" | "uncachedFormula";
+  }>;
+  /** Ringkasan rumus error per sheet (#N/A, #VALUE!, dst). */
+  formulaIssues?: Array<{
+    sheetName: string;
+    periodLabel: string;
+    rows: number;
+    columns: Array<{ label: string; rows: number }>;
+    unnamedRows: number;
   }>;
 }
 
