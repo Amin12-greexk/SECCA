@@ -325,6 +325,18 @@ export type ParseWarning = {
   rawName: string;
   column: ColumnKey;
   message: string;
+  kind?: 'formulaError' | 'uncachedFormula';
+};
+
+/** Ringkasan rumus error (#N/A, #VALUE!, dst) per sheet, untuk layar upload. */
+export type FormulaIssue = {
+  sheetName: string;
+  periodLabel: string;
+  /** Baris Excel bernama valid yang punya minimal satu sel error. */
+  rows: number;
+  columns: Array<{ label: string; rows: number }>;
+  /** Baris yang kolom Nama-nya sendiri error padahal masih berisi angka. */
+  unnamedRows: number;
 };
 
 export type ParsedPeriod = {
@@ -353,6 +365,7 @@ export type ParsedWorkbook = {
   totalUnknownRows?: number;
   periods: ParsedPeriod[];
   warnings: ParseWarning[];
+  formulaIssues: FormulaIssue[];
 };
 
 /** Snapshot satu sel: nilai mentah + apakah cell diformat persen di Excel. */
@@ -1061,6 +1074,7 @@ function parseRawRowsFromGrid(
           rowNumber: excelRowNumber,
           rawName: fullRawName,
           column: key,
+          kind: 'uncachedFormula',
           message: `Formula pada kolom ${COLUMN_LABELS[key]} tidak memiliki nilai cached (tidak ter-recalculate).`,
         });
       }
@@ -1069,6 +1083,7 @@ function parseRawRowsFromGrid(
           rowNumber: excelRowNumber,
           rawName: fullRawName,
           column: key,
+          kind: 'formulaError',
           message: `Formula error (${String(cell.value || cell.formulaErrorString)}) terdeteksi pada kolom ${COLUMN_LABELS[key]}.`,
         });
       }
@@ -1091,6 +1106,11 @@ function parseRawRowsFromGrid(
     let reprocessId: string | null = null;
 
     const hasBakuBasah = baseTotalBakuBasah !== null && baseTotalBakuBasah > 0;
+    // Berat basah yang error sudah dilaporkan sebagai rumus error; catatan
+    // "berat basah kosong" untuk baris yang sama cuma menggandakan hitungan.
+    const bakuCell = cellAt('totalBakuBasah');
+    const bakuIsError =
+      bakuCell.hadFormulaError || isFormulaError(bakuCell.value);
 
     if (hasBakuBasah) {
       if (nameParts.length > 1) {
@@ -1119,20 +1139,24 @@ function parseRawRowsFromGrid(
         // nomornya, jadi dihitung sebagai reprocess dan tetap diberi warning.
         transactionType = 'REPROCESS';
         reprocessId = lpNumber;
-        warnings.push({
-          rowNumber: excelRowNumber,
-          rawName: fullRawName,
-          column: 'noLp',
-          message: `Baris ${excelRowNumber}: NO. LP (${lpNumber}) bukan format produksi dan berat basah kosong - dihitung sebagai reprocess. Tulis nomor urutnya (mis. "${lpNumber}/1") supaya box-nya terlacak.`,
-        });
+        if (!bakuIsError) {
+          warnings.push({
+            rowNumber: excelRowNumber,
+            rawName: fullRawName,
+            column: 'noLp',
+            message: `Baris ${excelRowNumber}: NO. LP (${lpNumber}) bukan format produksi dan berat basah kosong - dihitung sebagai reprocess. Tulis nomor urutnya (mis. "${lpNumber}/1") supaya box-nya terlacak.`,
+          });
+        }
       } else if (hasLpOrId) {
         transactionType = 'UNKNOWN';
-        warnings.push({
-          rowNumber: excelRowNumber,
-          rawName: fullRawName,
-          column: 'totalBakuBasah',
-          message: `Baris ${excelRowNumber} memiliki NO. LP (${lpNumber}) tetapi berat basah kosong dan tidak dapat dipastikan sebagai reprocess.`,
-        });
+        if (!bakuIsError) {
+          warnings.push({
+            rowNumber: excelRowNumber,
+            rawName: fullRawName,
+            column: 'totalBakuBasah',
+            message: `Baris ${excelRowNumber} memiliki NO. LP (${lpNumber}) tetapi berat basah kosong dan tidak dapat dipastikan sebagai reprocess.`,
+          });
+        }
       } else {
         // Baris tanpa NO LP: jika ini sheet payroll atau punya data upah, anggap production summary
         const isPayrollOnly =
@@ -1144,12 +1168,14 @@ function parseRawRowsFromGrid(
           transactionType = 'PRODUCTION';
         } else {
           transactionType = 'UNKNOWN';
-          warnings.push({
-            rowNumber: excelRowNumber,
-            rawName: fullRawName,
-            column: 'totalBakuBasah',
-            message: `Baris ${excelRowNumber} tidak memiliki berat basah maupun identitas LP yang valid.`,
-          });
+          if (!bakuIsError) {
+            warnings.push({
+              rowNumber: excelRowNumber,
+              rawName: fullRawName,
+              column: 'totalBakuBasah',
+              message: `Baris ${excelRowNumber} tidak memiliki berat basah maupun identitas LP yang valid.`,
+            });
+          }
         }
       }
     }
@@ -1340,6 +1366,90 @@ function parseHarianRowsFromGrid(
   }
 
   return rows;
+}
+
+const HARIAN_LABELS: Record<string, string> = {
+  pin: 'PIN',
+  bagian: 'Bagian',
+  gapok: 'Gapok',
+  hariKerja: 'Hari Kerja',
+  upah: 'Upah',
+  upahLemburWeekday: 'Lembur Weekday',
+  upahLemburWeekend: 'Lembur Weekend',
+  uangMakan: 'Uang Makan',
+  premi: 'Premi',
+  tunjangan: 'Tunjangan',
+  potongan: 'Potongan',
+  totalUpah: 'Total Upah',
+};
+
+/**
+ * Kumpulkan sel error satu sheet jadi ringkasan yang bisa dibaca manusia.
+ *
+ * Baris yang namanya sendiri error dan tidak berisi angka apa pun adalah sisa
+ * rumus yang ditarik melewati data — tidak ada yang hilang, jadi diabaikan.
+ */
+function summarizeFormulaIssues(sheet: {
+  sheetName: string;
+  periodLabel: string;
+  rows: ParsedMetricRow[];
+  harianRows: ParsedHarianRow[];
+  warnings: ParseWarning[];
+}): FormulaIssue | null {
+  const unnamed = new Set<number>();
+  const affected = new Set<number>();
+  const byColumn = new Map<string, Set<number>>();
+  let unnamedRows = 0;
+
+  const add = (label: string, rowNumber: number) => {
+    affected.add(rowNumber);
+    const rowNumbers = byColumn.get(label) ?? new Set<number>();
+    byColumn.set(label, rowNumbers.add(rowNumber));
+  };
+
+  for (const row of sheet.rows) {
+    if (!isFormulaError(row.rawName)) continue;
+    unnamed.add(row.rowNumber);
+    if (
+      row.totalBakuBasah ||
+      row.totalBjd ||
+      row.netWageRp ||
+      row.pieceworkWageRp
+    ) {
+      unnamedRows += 1;
+    }
+  }
+
+  for (const warning of sheet.warnings) {
+    if (warning.kind !== 'formulaError' || unnamed.has(warning.rowNumber)) {
+      continue;
+    }
+    add(COLUMN_LABELS[warning.column], warning.rowNumber);
+  }
+
+  for (const row of sheet.harianRows) {
+    if (isFormulaError(row.rawName)) {
+      if (row.totalUpahRp) unnamedRows += 1;
+      continue;
+    }
+    for (const [key, value] of Object.entries(row.rawRowJson)) {
+      if (isFormulaError(value)) {
+        add(`Anak Harian: ${HARIAN_LABELS[key] ?? key}`, row.rowNumber);
+      }
+    }
+  }
+
+  if (affected.size === 0 && unnamedRows === 0) return null;
+
+  return {
+    sheetName: sheet.sheetName,
+    periodLabel: sheet.periodLabel,
+    rows: affected.size,
+    columns: [...byColumn]
+      .map(([label, rowNumbers]) => ({ label, rows: rowNumbers.size }))
+      .sort((a, b) => b.rows - a.rows),
+    unnamedRows,
+  };
 }
 
 function applyBulananWageFallback(row: ParsedMetricRow): ParsedMetricRow {
@@ -1698,13 +1808,17 @@ export async function parseWorkbook(
       row.eachCell({ includeEmpty: true }, (cell, columnNumber) => {
         // Sel non-anchor dari range yang di-merge punya cell.value kosong di ExcelJS.
         // Ambil dari sel master supaya label header yang di-merge tetap terbaca.
-        const effectiveValue =
-          cell.isMerged && cell.master ? cell.master.value : cell.value;
+        const source = cell.isMerged && cell.master ? cell.master : cell;
+        const effectiveValue = source.value;
+        // `cell.value` membuang hasil rumus yang 0/kosong, jadi dulu semua
+        // rumus bernilai 0 dilaporkan "belum dihitung". `model` masih
+        // menyimpannya.
         const isUncachedFormula =
           effectiveValue !== null &&
           typeof effectiveValue === 'object' &&
           !('result' in effectiveValue) &&
-          ('formula' in effectiveValue || 'sharedFormula' in effectiveValue);
+          ('formula' in effectiveValue || 'sharedFormula' in effectiveValue) &&
+          (source.model as { result?: unknown }).result === undefined;
 
         const hasFormulaError =
           effectiveValue !== null &&
@@ -1950,5 +2064,17 @@ export async function parseWorkbook(
     ),
     periods,
     warnings: allWarnings,
+    formulaIssues: rawPeriods
+      .map((sheet) =>
+        summarizeFormulaIssues({
+          sheetName: sheet.sheetName,
+          periodLabel: sheet.label,
+          rows: sheet.rawLpRows,
+          harianRows: sheet.rawHarianRows,
+          warnings: sheet.warnings,
+        }),
+      )
+      .filter((issue): issue is FormulaIssue => issue !== null)
+      .sort((a, b) => b.rows + b.unnamedRows - (a.rows + a.unnamedRows)),
   };
 }

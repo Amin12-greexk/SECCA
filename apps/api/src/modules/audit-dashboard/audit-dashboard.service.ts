@@ -683,6 +683,7 @@ export class AuditDashboardService {
           totalRows: parsed.totalRows,
           periods,
           warnings: parsed.warnings,
+          formulaIssues: parsed.formulaIssues,
         };
       },
       // File besar (20+ periode) di server sibuk bisa mendekati 30 detik.

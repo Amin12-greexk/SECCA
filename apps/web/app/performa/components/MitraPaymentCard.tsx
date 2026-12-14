@@ -10,6 +10,7 @@ import {
 } from '@/lib/api';
 import { useToast } from '@/lib/toast';
 import { formatPeriodLabel } from './periodLabel';
+import ImportIssuesPanel, { toImportReport, type ImportReport } from './ImportIssuesPanel';
 
 /**
  * Upload data yang dilihat mitra di portal /cek (gaji, riwayat pembayaran,
@@ -24,6 +25,7 @@ export default function MitraPaymentCard({ onChanged }: { onChanged?: () => void
     const [periods, setPeriods] = useState<MitraPaymentPeriod[] | null>(null);
     const [uploading, setUploading] = useState(false);
     const [resetting, setResetting] = useState(false);
+    const [report, setReport] = useState<ImportReport | null>(null);
 
     const load = () =>
         getMitraPaymentPeriods()
@@ -39,10 +41,16 @@ export default function MitraPaymentCard({ onChanged }: { onChanged?: () => void
         try {
             const result = await uploadMitraPaymentData(file);
             const replaced = result.periods.filter((period) => period.replaced).length;
-            toast.success(
+            const summary =
                 `${result.totalSheets} periode • ${result.totalRows} baris dimuat ke data pembayaran` +
-                    (replaced > 0 ? ` (${replaced} periode diperbarui)` : ''),
-            );
+                (replaced > 0 ? ` (${replaced} periode diperbarui)` : '');
+            const nextReport = toImportReport(result);
+            if (nextReport?.issues.length) {
+                toast.warning(`${summary}, tapi ada rumus error di file. Lihat peringatannya.`);
+            } else {
+                toast.success(summary);
+            }
+            setReport(nextReport);
             await load();
             onChanged?.();
         } catch (error) {
@@ -65,6 +73,7 @@ export default function MitraPaymentCard({ onChanged }: { onChanged?: () => void
         try {
             const res = await resetMitraPaymentData();
             toast.success(res.message);
+            setReport(null);
             await load();
             onChanged?.();
         } catch (error) {
@@ -140,6 +149,12 @@ export default function MitraPaymentCard({ onChanged }: { onChanged?: () => void
                         ))}
                     </ul>
                 </details>
+            ) : null}
+
+            {report ? (
+                <div className="mt-3">
+                    <ImportIssuesPanel report={report} onClose={() => setReport(null)} />
+                </div>
             ) : null}
         </div>
     );

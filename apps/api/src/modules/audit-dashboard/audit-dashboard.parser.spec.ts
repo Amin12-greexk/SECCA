@@ -816,6 +816,36 @@ describe('parseWorkbook', () => {
     expect(result.periods[0].rows[0].susutProsesPctBps).toBe(1200);
   });
 
+  it('summarizes formula errors per sheet and ignores zero results', async () => {
+    const workbook = new Workbook();
+    const worksheet = workbook.addWorksheet('periode 18-24 juni');
+    worksheet.addRow(HEADERS);
+    const error = { formula: 'VLOOKUP(1,A1:A2,1)', result: { error: '#N/A' } };
+    const zero = { formula: '1-1', result: 0 };
+    worksheet.addRow(['Budi', 'M7', 6, 321, error, 0.76, zero, 0.12]);
+    worksheet.addRow(['Sari', 'M7', 6, 300, error, 0.7, 0.1, 0.1]);
+    // Sisa rumus yang ditarik melewati data: bukan masalah.
+    worksheet.addRow([error, error, error, error, error, error, error, error]);
+    // Ada angkanya tapi namanya error: data nyata yang salah alamat.
+    worksheet.addRow([error, 'M7', 6, 200, 150, 0.75, 0.1, 0.1]);
+    const buffer = (await workbook.xlsx.writeBuffer()) as unknown as Buffer;
+
+    const result = await parseWorkbook(buffer, 'monitoring.xlsx');
+
+    expect(result.formulaIssues).toEqual([
+      {
+        sheetName: 'periode 18-24 juni',
+        periodLabel: result.periods[0].label,
+        rows: 2,
+        columns: [{ label: 'Total BJD', rows: 2 }],
+        unnamedRows: 1,
+      },
+    ]);
+    expect(
+      result.warnings.filter((w) => w.kind === 'uncachedFormula'),
+    ).toHaveLength(0);
+  });
+
   it('detects uncached formula cells and registers warnings', async () => {
     const PAYROLL_HEADERS = [
       'Nama',
