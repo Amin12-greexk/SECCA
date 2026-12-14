@@ -14,6 +14,7 @@ import {
   calculateEffectiveRates,
   normalizePersonName,
 } from './audit-dashboard.parser';
+import { ResponseCache } from './response-cache';
 import { TrendMetric } from './dto/trends-query.dto';
 
 /**
@@ -254,6 +255,9 @@ const PEMBAYARAN = AuditDashboardDataset.PEMBAYARAN;
 
 @Injectable()
 export class AuditDashboardService {
+  /** Lihat ResponseCache: dikosongkan setiap kali data dashboard ditulis. */
+  private readonly cache = new ResponseCache();
+
   constructor(private readonly prisma: PrismaService) {}
 
   /**
@@ -262,7 +266,7 @@ export class AuditDashboardService {
    * import. Person yang tidak lagi punya data di dataset mana pun dibuang.
    */
   async resetData(dataset: AuditDashboardDataset = PERFORMA) {
-    return this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
       await tx.auditDashboardImport.deleteMany({ where: { dataset } });
       // Periode lama sebelum kolom dataset tidak selalu punya import yang
       // sama datasetnya, jadi ikut dihapus langsung.
@@ -281,6 +285,8 @@ export class AuditDashboardService {
             : 'Data performa berhasil direset.',
       };
     });
+    this.cache.clear();
+    return result;
   }
 
   /* ── Import ─────────────────────────────────────────────────── */
@@ -324,7 +330,7 @@ export class AuditDashboardService {
 
     // Workbook besar = banyak round-trip (upsert person + createMany per sheet),
     // jadi timeout default 5s Prisma dinaikkan.
-    return this.prisma.$transaction(
+    const result = await this.prisma.$transaction(
       async (tx) => {
         const importRecord = await tx.auditDashboardImport.create({
           data: {
@@ -682,6 +688,8 @@ export class AuditDashboardService {
       // File besar (20+ periode) di server sibuk bisa mendekati 30 detik.
       { timeout: 120_000, maxWait: 20_000 },
     );
+    this.cache.clear();
+    return result;
   }
 
   /* ── Periods ────────────────────────────────────────────────── */
@@ -717,7 +725,14 @@ export class AuditDashboardService {
    * kapasitas bisa dibuka tanpa login, dan tanpa penyaringan ini rincian gaji
    * per orang beserta PIN-nya ikut terkirim ke siapa saja.
    */
-  async getSummary(periodId?: string, includePayroll = false) {
+  getSummary(periodId?: string, includePayroll = false) {
+    return this.cache.get(
+      `summary:${periodId ?? ''}:${includePayroll ? 'auth' : 'anon'}`,
+      () => this.buildSummary(periodId, includePayroll),
+    );
+  }
+
+  private async buildSummary(periodId?: string, includePayroll = false) {
     const period = periodId
       ? await this.prisma.auditDashboardPeriod.findFirst({
           where: { id: periodId, dataset: PERFORMA },
@@ -1079,7 +1094,11 @@ export class AuditDashboardService {
    * Agregat tiap periode + selisih terhadap periode sebelumnya,
    * supaya naik/turunnya kapasitas kelihatan tanpa dihitung di UI.
    */
-  async getPeriodStats() {
+  getPeriodStats() {
+    return this.cache.get('period-stats', () => this.buildPeriodStats());
+  }
+
+  private async buildPeriodStats() {
     // Hanya kolom angka yang dibutuhkan agregat. Dulu `include: { metrics:
     // true }` ikut memuat rawRowJson (rincian LP per mitra, ±10 MB untuk 20
     // periode) di setiap request, padahal yang dipakai dari situ cuma
@@ -1378,6 +1397,79 @@ export class AuditDashboardService {
     };
   }
 
+  /* ── Riwayat ringkas antar periode ──────────────────────────── */
+
+  /**
+   * Angka per mitra per periode untuk perbandingan antar periode (tabel
+   * pembanding, Lama Naik Warna, Rekap Bulanan).
+   *
+   * Dulu web mengunduh summary LENGKAP tiap periode (±275 KB per periode,
+   * sebagian besar rincian LP) hanya untuk memakai segelintir angka ini, jadi
+   * halaman makin berat tiap ada upload baru. Tidak ada kolom upah/PIN di sini.
+   *
+   * @param periodIds kosong = semua periode.
+   */
+  async getHistory(periodIds?: string[]) {
+    const all = await this.cache.get('history', () => this.buildHistory());
+    if (!periodIds?.length) return all;
+
+    const periods: typeof all.periods = {};
+    for (const id of periodIds) {
+      if (all.periods[id]) periods[id] = all.periods[id];
+    }
+    return { persons: all.persons, periods };
+  }
+
+  private async buildHistory() {
+    const [metrics, persons] = await Promise.all([
+      this.prisma.auditDashboardMetric.findMany({
+        where: { period: { dataset: PERFORMA } },
+        orderBy: { rawName: 'asc' },
+        select: {
+          periodId: true,
+          personId: true,
+          rawUserLevel: true,
+          normalizedLevel: true,
+          levelNumber: true,
+          hk: true,
+          totalBakuBasah: true,
+          totalBjd: true,
+          rendemenPctBps: true,
+          susutProsesPctBps: true,
+          susutHilangPctBps: true,
+        },
+      }),
+      this.prisma.auditDashboardPerson.findMany({
+        where: { metrics: { some: { period: { dataset: PERFORMA } } } },
+        select: { id: true, name: true, colorHex: true },
+      }),
+    ]);
+
+    const periods: Record<
+      string,
+      Array<Omit<(typeof metrics)[number], 'periodId'>>
+    > = {};
+    for (const { periodId, ...metric } of metrics) {
+      (periods[periodId] ??= []).push({
+        ...metric,
+        susutHilangPctBps: getEffectiveSusutHilangBps(metric),
+      });
+    }
+
+    return {
+      persons: Object.fromEntries(
+        persons.map((person) => [
+          person.id,
+          {
+            name: person.name,
+            colorHex: person.colorHex ?? fallbackColor(person.id),
+          },
+        ]),
+      ),
+      periods,
+    };
+  }
+
   /* ── Persons ────────────────────────────────────────────────── */
 
   async getPersons() {
@@ -1413,6 +1505,7 @@ export class AuditDashboardService {
       // Normalisasi ke lowercase supaya #ABC123 dan #abc123 tidak dianggap beda.
       data: { colorHex: colorHex ? colorHex.toLowerCase() : null },
     });
+    this.cache.clear();
 
     return {
       id: updated.id,

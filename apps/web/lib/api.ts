@@ -3778,6 +3778,23 @@ export interface PerformaRow {
   reprocessRows?: PerformaReprocessRow[];
 }
 
+/** Angka ringkas satu mitra di satu periode, untuk perbandingan antar periode. */
+export type PerformaHistoryRow = Pick<
+  PerformaRow,
+  | "personId"
+  | "name"
+  | "colorHex"
+  | "rawUserLevel"
+  | "normalizedLevel"
+  | "levelNumber"
+  | "hk"
+  | "totalBakuBasah"
+  | "totalBjd"
+  | "rendemenPctBps"
+  | "susutProsesPctBps"
+  | "susutHilangPctBps"
+>;
+
 export interface PerformaPeriodRef {
   id: string;
   label: string;
@@ -4020,6 +4037,48 @@ export async function getPerformaSummary(
     return unwrap<PerformaSummaryResponse>(json);
   } catch (error) {
     console.error("Error fetching performa summary:", error);
+    throw error;
+  }
+}
+
+/**
+ * Riwayat ringkas beberapa periode sekaligus (tanpa rincian LP & upah). Jauh
+ * lebih ringan daripada memanggil summary satu per satu. Nama & warna dikirim
+ * sekali di `persons`, lalu dipasangkan ke tiap baris di sini.
+ */
+export async function getPerformaHistory(
+  periodIds?: string[],
+): Promise<Record<string, PerformaHistoryRow[]>> {
+  try {
+    const url = `${API_BASE_URL}/api/audit-dashboard/history${buildQueryString({ periodIds: periodIds?.join(",") })}`;
+    const response = await fetch(url, {
+      headers: getAuthHeaders({ json: false }),
+    });
+
+    if (!response.ok) {
+      throw new Error(
+        await readApiError(response, "Gagal memuat riwayat periode."),
+      );
+    }
+
+    const json = await response.json();
+    const data = unwrap<{
+      persons: Record<string, { name: string; colorHex: string }>;
+      periods: Record<string, Omit<PerformaHistoryRow, "name" | "colorHex">[]>;
+    }>(json);
+
+    return Object.fromEntries(
+      Object.entries(data.periods).map(([periodId, rows]) => [
+        periodId,
+        rows.map((row) => ({
+          ...row,
+          name: data.persons[row.personId]?.name ?? "",
+          colorHex: data.persons[row.personId]?.colorHex ?? "#9ca3af",
+        })),
+      ]),
+    );
+  } catch (error) {
+    console.error("Error fetching performa history:", error);
     throw error;
   }
 }

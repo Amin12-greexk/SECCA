@@ -338,15 +338,19 @@ export default function PerformaPage() {
         [summaryScope],
     );
 
+    /** Daftar periode ditunggu karena menentukan periode yang dimuat. Daftar
+     * mitra & statistik antar periode menyusul sendiri: keduanya tidak boleh
+     * menahan kartu ringkasan dan ranking tampil. */
     const loadBase = useCallback(async () => {
-        const [periodList, personList, statsResponse] = await Promise.all([
-            getPerformaPeriods(),
-            getPerformaPersons(),
-            getPerformaPeriodStats(),
-        ]);
+        const reportExtrasError = (err: unknown) =>
+            setError(err instanceof Error ? err.message : 'Gagal memuat data.');
+        const periodsRequest = getPerformaPeriods();
+        getPerformaPersons().then(setPersons).catch(reportExtrasError);
+        getPerformaPeriodStats()
+            .then((response) => setPeriodStats(response.periods))
+            .catch(reportExtrasError);
+        const periodList = await periodsRequest;
         setPeriods(periodList);
-        setPersons(personList);
-        setPeriodStats(statsResponse.periods);
         return periodList;
     }, []);
 
@@ -402,8 +406,7 @@ export default function PerformaPage() {
      * Ditahan sampai status login selesai dibaca. `isAuthenticated` mulai dari
      * false lalu berubah true setelah profil terverifikasi; tanpa penjagaan ini
      * `loadAll` berganti identitas di tengah jalan dan SELURUH data halaman
-     * (termasuk period-stats yang menarik semua metrik semua periode) dimuat
-     * dua kali tiap kali halaman dibuka oleh pengguna yang sudah login.
+     * dimuat dua kali tiap kali halaman dibuka oleh pengguna yang sudah login.
      */
     useEffect(() => {
         if (authLoading) return;
@@ -778,7 +781,6 @@ export default function PerformaPage() {
                         <TabsContent value="naik-warna">
                             <BandProgressionPanel
                                 periods={periods}
-                                summaryScope={summaryScope}
                                 onSelect={selectPerson}
                             />
                         </TabsContent>

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, BarChart3, Download, ExternalLink, Info, LineChart, Loader2, Search } from 'lucide-react';
-import type { PerformaPeriod, PerformaRow } from '@/lib/api';
+import type { PerformaHistoryRow, PerformaPeriod } from '@/lib/api';
 import LazyEChart from '@/components/charts/LazyEChart';
 import { Card } from '@/components/ui/card';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -22,7 +22,7 @@ import {
 } from './bandProgression';
 import { targetVsActualOption } from './bandProgressionChart';
 import { downloadBandProgressionExcel } from './bandProgressionExport';
-import { fetchPeriodSummary, type SummaryScope } from './summaryCache';
+import { fetchPeriodHistory } from './summaryCache';
 
 /** Warna sama persis dengan band kapasitas (capacityBand.ts). */
 const COLOR: Record<ProgressBand, string> = {
@@ -265,14 +265,12 @@ function HowItWorks({ hidden }: { hidden: number }) {
 
 export default function BandProgressionPanel({
     periods,
-    summaryScope,
     onSelect,
 }: {
     periods: PerformaPeriod[];
-    summaryScope: SummaryScope;
     onSelect?: (personId: string) => void;
 }) {
-    const [rowsByPeriod, setRowsByPeriod] = useState<Record<string, PerformaRow[]> | null>(null);
+    const [rowsByPeriod, setRowsByPeriod] = useState<Record<string, PerformaHistoryRow[]> | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [view, setView] = useState<View>('bar');
     const [filter, setFilter] = useState<Filter>('red');
@@ -280,18 +278,16 @@ export default function BandProgressionPanel({
     const [chartPersonId, setChartPersonId] = useState('');
     const [exporting, setExporting] = useState(false);
 
-    /** Hitungannya butuh SEMUA periode. Lewat cache bersama, jadi periode yang
-     * sudah dibuka di slider tidak diminta ulang. */
+    /** Hitungannya butuh SEMUA periode — satu request riwayat ringkas, lewat
+     * cache bersama sehingga periode yang sudah diambil tidak diminta ulang. */
     useEffect(() => {
         if (periods.length === 0) return;
         let alive = true;
-        Promise.all(
-            periods.map((p) => fetchPeriodSummary(p.id, summaryScope).then((data) => [p.id, data.rows] as const)),
-        )
-            .then((entries) => {
+        fetchPeriodHistory(periods.map((p) => p.id))
+            .then((byPeriod) => {
                 if (!alive) return;
                 setError(null);
-                setRowsByPeriod(Object.fromEntries(entries));
+                setRowsByPeriod(byPeriod);
             })
             .catch((err) => {
                 if (alive) setError(err instanceof Error ? err.message : 'Gagal memuat data periode.');
@@ -299,7 +295,7 @@ export default function BandProgressionPanel({
         return () => {
             alive = false;
         };
-    }, [periods, summaryScope]);
+    }, [periods]);
 
     const result = useMemo(
         () => (rowsByPeriod ? computeBandProgression(periods, rowsByPeriod) : null),

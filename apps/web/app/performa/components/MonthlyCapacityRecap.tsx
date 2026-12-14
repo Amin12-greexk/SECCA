@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, ArrowUp, Check, ChevronDown, ChevronLeft, ChevronRight, Search, Target } from 'lucide-react';
 import { useToast } from '@/lib/toast';
-import { getPerformaSummary, type PerformaPeriod, type PerformaRow } from '@/lib/api';
+import type { PerformaHistoryRow, PerformaPeriod } from '@/lib/api';
+import { fetchPeriodHistory } from './summaryCache';
 import { fmtId } from '@/components/charts/chart-theme';
 import { formatPeriodLabel } from './periodLabel';
 import {
@@ -98,7 +99,7 @@ export default function MonthlyCapacityRecap({
     const toast = useToast();
     const blocks = useMemo(() => buildMonthBlocks(periods), [periods]);
     const [blockIndex, setBlockIndex] = useState(() => Math.max(0, blocks.length - 1));
-    const [rowsByPeriod, setRowsByPeriod] = useState<Record<string, PerformaRow[]>>({});
+    const [rowsByPeriod, setRowsByPeriod] = useState<Record<string, PerformaHistoryRow[]>>({});
     const [loading, setLoading] = useState(false);
     const [search, setSearch] = useState('');
     // Default "naik": kelompok yang paling gampang terlewat, karena mitranya
@@ -116,16 +117,16 @@ export default function MonthlyCapacityRecap({
     const previousBlock = blockIndex > 0 ? blocks[blockIndex - 1] : null;
 
     /** Grafiknya menampilkan SEMUA bulan sekaligus, jadi seluruh periode
-     * memang dibutuhkan — diambil sekali di awal (paralel), bukan menyusul
-     * tiap kali blok diganti. */
+     * memang dibutuhkan — diambil sekali di awal (satu request riwayat
+     * ringkas), bukan menyusul tiap kali blok diganti. */
     useEffect(() => {
         if (periods.length === 0) return;
         let alive = true;
         setLoading(true);
-        Promise.all(periods.map((p) => getPerformaSummary(p.id).then((data) => [p.id, data.rows] as const)))
-            .then((entries) => {
+        fetchPeriodHistory(periods.map((p) => p.id))
+            .then((byPeriod) => {
                 if (!alive) return;
-                setRowsByPeriod(Object.fromEntries(entries));
+                setRowsByPeriod(byPeriod);
             })
             .catch((error) => {
                 if (alive) toast.error(error instanceof Error ? error.message : 'Gagal memuat rekap bulanan.');

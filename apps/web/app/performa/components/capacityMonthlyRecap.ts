@@ -1,4 +1,4 @@
-import type { PerformaPeriod, PerformaRow } from '@/lib/api';
+import type { PerformaPeriod, PerformaHistoryRow } from '@/lib/api';
 import { CAPACITY_BANDS, classifyCapacity, type CapacityBand } from './capacityBand';
 import { CAPACITY_TARGETS } from './capacityTarget';
 import { tenureWeeks } from './tenure';
@@ -146,7 +146,7 @@ function nextMonthTier(weeks: number | null, isMandiri: boolean): TargetTier {
 /** "Cabut Rumah" tidak punya konsep kapasitas sama sekali (lihat page.tsx),
  * dan "Bulanan" digaji harian tetap, bukan dinilai dari gram/HK — keduanya
  * disaring dari rekap target supaya tidak nongol sebagai "belum capai". */
-function isExcludedFromCapacity(row: PerformaRow): boolean {
+function isExcludedFromCapacity(row: PerformaHistoryRow): boolean {
     const level = row.normalizedLevel ?? row.rawUserLevel ?? '';
     return /cabut rumah/i.test(row.rawUserLevel ?? '') || /bulanan/i.test(level);
 }
@@ -154,7 +154,7 @@ function isExcludedFromCapacity(row: PerformaRow): boolean {
 /** Agregasi per anak untuk satu blok bulan, dari rows tiap periode yang sudah dimuat. */
 export function aggregateBlock(
     block: MonthBlock,
-    rowsByPeriod: Record<string, PerformaRow[]>,
+    rowsByPeriod: Record<string, PerformaHistoryRow[]>,
 ): Map<string, PersonBlockAggregate> {
     const map = new Map<string, PersonBlockAggregate>();
     /** HK per angkatan per orang — dipakai memilih angkatan dominan di blok
@@ -261,7 +261,7 @@ export function aggregateBlock(
 }
 
 /** Semua periode dalam blok sudah punya data (tidak sedang loading/hilang)? */
-export function isBlockLoaded(block: MonthBlock, rowsByPeriod: Record<string, PerformaRow[]>): boolean {
+export function isBlockLoaded(block: MonthBlock, rowsByPeriod: Record<string, PerformaHistoryRow[]>): boolean {
     return block.periods.every((p) => p.id in rowsByPeriod);
 }
 
@@ -272,7 +272,7 @@ export function isBlockLoaded(block: MonthBlock, rowsByPeriod: Record<string, Pe
  * melewati minggu ke-12 di tengah bulan langsung memakai target barunya di
  * minggu-minggu sisanya.
  */
-export function personPeriodTier(row: PerformaRow): TargetTier {
+export function personPeriodTier(row: PerformaHistoryRow): TargetTier {
     const weeks = tenureWeeks(row.rawUserLevel, row.levelNumber);
     if (weeks === null) {
         // Angka minggu tidak tercatat: "Mandiri" sudah pasti lewat mgg 20,
@@ -318,7 +318,7 @@ export type BlockTargetSummary = {
  */
 export function blockTargetSummary(
     block: MonthBlock,
-    rowsByPeriod: Record<string, PerformaRow[]>,
+    rowsByPeriod: Record<string, PerformaHistoryRow[]>,
 ): BlockTargetSummary {
     let actualBjd = 0;
     let targetBjd = 0;
@@ -378,7 +378,7 @@ export type TierBreakdown = {
  */
 export function blockTierBreakdown(
     block: MonthBlock,
-    rowsByPeriod: Record<string, PerformaRow[]>,
+    rowsByPeriod: Record<string, PerformaHistoryRow[]>,
 ): TierBreakdown[] {
     const byTier = new Map<
         TargetTier['key'],
@@ -440,7 +440,7 @@ export type BandBreakdown = {
  */
 export function blockBandBreakdown(
     block: MonthBlock,
-    rowsByPeriod: Record<string, PerformaRow[]>,
+    rowsByPeriod: Record<string, PerformaHistoryRow[]>,
 ): BandBreakdown[] {
     const bands = CAPACITY_BANDS.filter((b) => b.key !== 'purple');
     const byBand = new Map<
