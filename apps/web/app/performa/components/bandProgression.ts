@@ -1,4 +1,4 @@
-import type { PerformaPeriod, PerformaRow } from '@/lib/api';
+import type { PerformaPeriod, PerformaHistoryRow } from '@/lib/api';
 import { CAPACITY_TARGETS } from './capacityTarget';
 import { TARGET_TIERS } from './capacityMonthlyRecap';
 import { tenureWeeks } from './tenure';
@@ -165,7 +165,7 @@ type PersonDraft = {
     personId: string;
     name: string;
     colorHex: string;
-    rows: Array<{ periodIndex: number; periodLabel: string; row: PerformaRow }>;
+    rows: Array<{ periodIndex: number; periodLabel: string; row: PerformaHistoryRow }>;
 };
 
 type Draft = Omit<PersonProgression, 'forecast'> & {
@@ -176,7 +176,7 @@ type Draft = Omit<PersonProgression, 'forecast'> & {
 
 export function computeBandProgression(
     periods: PerformaPeriod[],
-    rowsByPeriod: Record<string, PerformaRow[]>,
+    rowsByPeriod: Record<string, PerformaHistoryRow[]>,
 ): ProgressionResult {
     const ordered = [...periods].sort((a, b) => a.sortOrder - b.sortOrder);
     const lastIndex = ordered.length - 1;
@@ -206,7 +206,7 @@ export function computeBandProgression(
             .filter((a): a is { periodIndex: number; week: number } => a.week !== null);
         const startKnown = anchors.length > 0;
 
-        const weekAt = (periodIndex: number, row: PerformaRow): number => {
+        const weekAt = (periodIndex: number, row: PerformaHistoryRow): number => {
             if (!startKnown) return periodIndex;
             const own = tenureWeeks(row.rawUserLevel, row.levelNumber);
             if (own !== null) return own;

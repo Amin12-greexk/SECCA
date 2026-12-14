@@ -32,9 +32,10 @@ import { useToast } from '@/lib/toast';
 import {
     type PerformaPeriod,
     type PerformaPerson,
+    type PerformaHistoryRow,
     type PerformaRow,
 } from '@/lib/api';
-import { fetchPeriodSummary, hasPeriodSummary } from './summaryCache';
+import { fetchPeriodHistory, hasPeriodHistory } from './summaryCache';
 import { personTrendOption, type PersonBjdRendemenTrend } from './personTrendChart';
 import { describeTenure, isVeteranTenure } from './tenure';
 import CapacityBadge from './CapacityBadge';
@@ -155,7 +156,7 @@ function readMetric(row: PerformaRow, metric: RankMetric): number | null {
 
 /** Nilai harian: total ÷ HK; null bila HK kosong/nol. */
 function perDayOf(
-    row: PerformaRow | null,
+    row: PerformaHistoryRow | null,
     key: 'totalBjd' | 'totalBakuBasah',
 ): number | null {
     if (!row || row.hk == null || row.hk <= 0) return null;
@@ -178,7 +179,7 @@ export type WarningStatus = {
  * dan diulang tiap kali jendela periode selesai dimuat. Diindeks sekali di
  * muka, pencarian per mitra jadi O(1).
  */
-type PeriodRowIndex = Map<string, Map<string, PerformaRow>>;
+type PeriodRowIndex = Map<string, Map<string, PerformaHistoryRow>>;
 
 /**
  * Aturan warning baru:
@@ -189,7 +190,7 @@ function evaluateMitraWarning(
     personId: string,
     rowsByPeriod: PeriodRowIndex,
     recentPeriods: PerformaPeriod[],
-    currentRow: PerformaRow | null,
+    currentRow: PerformaHistoryRow | null,
 ): WarningStatus {
     if (!currentRow) {
         return { hasWarning: false, isRedMonth: false, isUnder13TwoWeeks: false, reasons: [] };
@@ -253,7 +254,7 @@ function PerDayBreakdown({
     row,
     periodLabel,
 }: {
-    row: PerformaRow;
+    row: PerformaHistoryRow;
     periodLabel?: string;
 }) {
     const hk = row.hk ?? null;
@@ -323,7 +324,7 @@ function PerDayBreakdown({
 /** Satu kolom periode dalam tabel perbandingan multi-periode. */
 type WindowColumn = {
     period: PerformaPeriod;
-    row: PerformaRow | null;
+    row: PerformaHistoryRow | null;
     isCurrent: boolean;
 };
 
@@ -626,7 +627,7 @@ export default function MitraRanking({
     const [estDays, setEstDays] = useState(5);
     /** Jumlah periode yang dibandingkan sekaligus; 0 = semua periode. */
     const [periodWindow, setPeriodWindow] = useState(4);
-    const [rowsByPeriod, setRowsByPeriod] = useState<Record<string, PerformaRow[]>>({});
+    const [rowsByPeriod, setRowsByPeriod] = useState<Record<string, PerformaHistoryRow[]>>({});
     const [loadingWindow, setLoadingWindow] = useState(false);
 
     const active = METRICS.find((item) => item.value === metric) ?? METRICS[0];
@@ -652,8 +653,6 @@ export default function MitraRanking({
         setRowsByPeriod({});
     }, [periods]);
 
-    const summaryScope = canSeePayroll ? 'auth' : 'anon';
-
     useEffect(() => {
         const requiredPeriods = Array.from(
             new Set([...windowPeriods.map((p) => p.id), ...recent4Periods.map((p) => p.id)]),
@@ -668,20 +667,12 @@ export default function MitraRanking({
         // yang benar-benar menembak jaringan tinggal periode yang belum pernah
         // dibuka. Indikator muat hanya dinyalakan kalau memang ada yang perlu
         // diambil, supaya geseran ke periode lama tidak berkedip.
-        const needsNetwork = missing.some((id) => !hasPeriodSummary(id, summaryScope));
+        const needsNetwork = missing.some((id) => !hasPeriodHistory(id));
         if (needsNetwork) setLoadingWindow(true);
-        Promise.all(
-            missing.map((id) =>
-                fetchPeriodSummary(id, summaryScope).then((data) => [id, data.rows] as const),
-            ),
-        )
-            .then((entries) => {
+        fetchPeriodHistory(missing)
+            .then((byPeriod) => {
                 if (!alive) return;
-                setRowsByPeriod((prev) => {
-                    const next = { ...prev };
-                    for (const [id, rws] of entries) next[id] = rws;
-                    return next;
-                });
+                setRowsByPeriod((prev) => ({ ...prev, ...byPeriod }));
             })
             .catch((error) => {
                 if (alive) {
@@ -698,7 +689,7 @@ export default function MitraRanking({
         };
         // toast stabil dari provider; tidak dijadikan dependency.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [windowPeriods, recent4Periods, periodId, summaryScope]);
+    }, [windowPeriods, recent4Periods, periodId]);
 
     const sorted = useMemo(() => {
         const query = search.trim().toLowerCase();
@@ -729,7 +720,7 @@ export default function MitraRanking({
     const rowIndexByPeriod = useMemo<PeriodRowIndex>(() => {
         const index: PeriodRowIndex = new Map();
         for (const [id, periodRows] of Object.entries(rowsByPeriod)) {
-            const byPerson = new Map<string, PerformaRow>();
+            const byPerson = new Map<string, PerformaHistoryRow>();
             for (const row of periodRows) byPerson.set(row.personId, row);
             index.set(id, byPerson);
         }

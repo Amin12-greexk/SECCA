@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import compress from '@fastify/compress';
 import multipart from '@fastify/multipart';
 import { MAX_EXCEL_UPLOAD_BYTES } from './common/upload';
 import {
@@ -20,6 +21,14 @@ async function bootstrap() {
     // dari entri X-Forwarded-For yang ia tambahkan.
     new FastifyAdapter({ trustProxy: 1 }),
   );
+
+  // Respons JSON dikompres (ringkasan dashboard 275 KB -> ±45 KB). Hanya arah
+  // keluar: body permintaan terkompresi tidak perlu diterima.
+  await app.register(compress, {
+    encodings: ['gzip', 'deflate'],
+    globalDecompression: false,
+    threshold: 1024,
+  });
 
   // Upload Excel dashboard performa (POST /api/audit-dashboard/import).
   await app.register(multipart, {

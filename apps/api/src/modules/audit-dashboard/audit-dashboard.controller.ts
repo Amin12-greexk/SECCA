@@ -21,6 +21,7 @@ import { Public } from '../../auth/public.decorator';
 import { Roles } from '../../auth/roles.decorator';
 import { readExcelUpload } from '../../common/upload';
 import { AuditDashboardService } from './audit-dashboard.service';
+import { HistoryQueryDto } from './dto/history-query.dto';
 import { SummaryQueryDto } from './dto/summary-query.dto';
 import { TrendsQueryDto } from './dto/trends-query.dto';
 import { UpdatePersonColorDto } from './dto/update-person-color.dto';
@@ -93,21 +94,27 @@ export class AuditDashboardController {
   // syarat role tertentu.
   @Get('expense-summary')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Ringkasan payroll & biaya per periode (perlu login)' })
+  @ApiOperation({
+    summary: 'Ringkasan payroll & biaya per periode (perlu login)',
+  })
   getExpenseSummary(@Query() query: SummaryQueryDto) {
     return this.auditDashboardService.getExpenseSummary(query.periodId);
   }
 
   @Get('harian-summary')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Ringkasan payroll Anak Harian per periode (perlu login)' })
+  @ApiOperation({
+    summary: 'Ringkasan payroll Anak Harian per periode (perlu login)',
+  })
   getHarianSummary(@Query() query: SummaryQueryDto) {
     return this.auditDashboardService.getHarianSummary(query.periodId);
   }
 
   @Get('expense-trend')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Pengeluaran upah tiap periode untuk grafik tren (perlu login)' })
+  @ApiOperation({
+    summary: 'Pengeluaran upah tiap periode untuk grafik tren (perlu login)',
+  })
   getExpenseTrend() {
     return this.auditDashboardService.getExpenseTrend();
   }
@@ -126,6 +133,16 @@ export class AuditDashboardController {
   })
   getPeriodStats() {
     return this.auditDashboardService.getPeriodStats();
+  }
+
+  @Get('history')
+  @Public()
+  @ApiOperation({
+    summary:
+      'Angka ringkas per mitra per periode (tanpa upah), untuk perbandingan antar periode',
+  })
+  getHistory(@Query() query: HistoryQueryDto) {
+    return this.auditDashboardService.getHistory(query.periodIds);
   }
 
   @Get('trends')

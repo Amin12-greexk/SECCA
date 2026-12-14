@@ -1,9 +1,11 @@
 import {
     getPerformaExpenseSummary,
     getPerformaHarianSummary,
+    getPerformaHistory,
     getPerformaSummary,
     type PerformaExpenseSummaryResponse,
     type PerformaHarianSummaryResponse,
+    type PerformaHistoryRow,
     type PerformaSummaryResponse,
 } from '@/lib/api';
 
@@ -15,7 +17,7 @@ import {
  * yang saling tumpang tindih —
  *   - halaman: ringkasan periode baru, biaya, harian, + ringkasan periode
  *     sebelumnya (yang terakhir ini bahkan di putaran jaringan terpisah)
- *   - MitraRanking: ringkasan 4 periode terakhir untuk kolom pembanding
+ *   - MitraRanking: riwayat 4 periode terakhir untuk kolom pembanding
  * Periode yang sama diminta dua komponen sekaligus, dan periode yang baru saja
  * ditinggalkan diminta lagi dari nol. Cache ini membuat geseran ke periode yang
  * sudah pernah dibuka tidak menembak jaringan sama sekali, dan dua pemanggil
@@ -81,6 +83,43 @@ const harianStore = createStore<PerformaHarianSummaryResponse | null>((id) =>
     getPerformaHarianSummary(id).catch(() => null),
 );
 
+/**
+ * Riwayat ringkas per periode (pembanding, Lama Naik Warna, Rekap Bulanan).
+ * Satu request untuk semua periode yang belum ada di cache. Tidak ikut `scope`:
+ * isinya tidak memuat upah/PIN, sama untuk anonim maupun yang login.
+ */
+let historyCache = new Map<string, PerformaHistoryRow[]>();
+let historyInflight = new Map<string, Promise<void>>();
+
+export async function fetchPeriodHistory(
+    periodIds: string[],
+): Promise<Record<string, PerformaHistoryRow[]>> {
+    // Dipegang lokal: kalau cache dikosongkan selagi request terbang, hasil lama
+    // itu masuk ke Map yang sudah dibuang, bukan ke cache yang baru.
+    const cache = historyCache;
+    const inflight = historyInflight;
+
+    const missing = periodIds.filter((id) => !cache.has(id) && !inflight.has(id));
+    if (missing.length > 0) {
+        // Banyak periode sekaligus: minta semua saja, supaya URL tidak membengkak.
+        const request = getPerformaHistory(missing.length > 30 ? undefined : missing)
+            .then((data) => {
+                for (const id of missing) cache.set(id, data[id] ?? []);
+            })
+            .finally(() => {
+                for (const id of missing) inflight.delete(id);
+            });
+        for (const id of missing) inflight.set(id, request);
+    }
+
+    await Promise.all(periodIds.map((id) => inflight.get(id)));
+    return Object.fromEntries(periodIds.map((id) => [id, cache.get(id) ?? []]));
+}
+
+export function hasPeriodHistory(periodId: string): boolean {
+    return historyCache.has(periodId);
+}
+
 /** Ambil ringkasan periode, pakai cache kalau ada. */
 export function fetchPeriodSummary(
     periodId: string,
@@ -105,11 +144,6 @@ export function fetchPeriodHarian(
     return harianStore.fetch(periodId, scope);
 }
 
-/** Sudah ada di cache -> pemanggil bisa lewat tanpa menyalakan indikator muat. */
-export function hasPeriodSummary(periodId: string, scope: SummaryScope): boolean {
-    return summaryStore.has(periodId, scope);
-}
-
 /** Seluruh data satu periode sudah tersaji dari cache (termasuk payroll kalau
  * pemanggil memang berhak melihatnya). */
 export function hasPeriodBundle(periodId: string, scope: SummaryScope): boolean {
@@ -127,4 +161,6 @@ export function invalidatePeriodSummaries() {
     summaryStore.clear();
     expenseStore.clear();
     harianStore.clear();
+    historyCache = new Map();
+    historyInflight = new Map();
 }
