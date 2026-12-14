@@ -120,9 +120,18 @@ export class PresensiService {
   }
 
   async list(query: PresensiQueryDto) {
+    // Loose index scan lewat index (date): loncat dari tanggal ke tanggal
+    // berikutnya, bukan memindai ±80 ribu baris tiap kali halaman dibuka.
     const monthRows = await this.prisma.$queryRaw<Array<{ month: string }>>`
+      WITH RECURSIVE d AS (
+        (SELECT "date" FROM "PresensiRecord" ORDER BY "date" LIMIT 1)
+        UNION ALL
+        SELECT (SELECT "date" FROM "PresensiRecord" r
+                WHERE r."date" > d."date" ORDER BY "date" LIMIT 1)
+        FROM d WHERE d."date" IS NOT NULL
+      )
       SELECT DISTINCT to_char("date", 'YYYY-MM') AS month
-      FROM "PresensiRecord" ORDER BY month DESC`;
+      FROM d WHERE "date" IS NOT NULL ORDER BY month DESC`;
     const months = monthRows.map((r) => r.month);
     const month = query.month ?? months[0] ?? null;
     if (!month) {

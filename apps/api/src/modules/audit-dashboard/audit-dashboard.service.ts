@@ -85,7 +85,8 @@ function isProductionLpRow(lp: {
   totalBakuBasah?: number | null;
   totalBjd?: number | null;
 }): boolean {
-  const hasLpNumber = typeof lp.lpNumber === 'string' && lp.lpNumber.trim() !== '';
+  const hasLpNumber =
+    typeof lp.lpNumber === 'string' && lp.lpNumber.trim() !== '';
   const hasOwnData = lp.totalBakuBasah != null || lp.totalBjd != null;
   return hasLpNumber || hasOwnData;
 }
@@ -371,7 +372,10 @@ export class AuditDashboardService {
         // Anak Harian (staf pendukung dibayar harian) — populasi & identitas
         // terpisah dari mitra bulu, lihat AuditDashboardHarianPerson di schema.
         const harianPersonIdByName = new Map<string, string>();
-        const uniqueHarianNames = new Map<string, { rawName: string; pin: string | null }>();
+        const uniqueHarianNames = new Map<
+          string,
+          { rawName: string; pin: string | null }
+        >();
         for (const period of parsed.periods) {
           for (const row of period.harianRows ?? []) {
             if (!uniqueHarianNames.has(row.normalizedName)) {
@@ -482,6 +486,39 @@ export class AuditDashboardService {
             },
           });
 
+          // Indeks LP & reprocess per nama pekerja (sekali per periode). Dulu
+          // tiap baris mitra memfilter SEMUA LP periode dan menormalisasi
+          // ulang nama tiap pekerja: ±2,7 juta panggilan untuk file 20 periode
+          // (±0,7 detik di dalam transaksi).
+          const lpRowsByWorker = new Map<string, typeof period.lpRows>();
+          for (const lp of period.lpRows ?? []) {
+            if (
+              lp.transactionType === 'REPROCESS' ||
+              lp.transactionType === 'UNKNOWN' ||
+              !isProductionLpRow(lp)
+            ) {
+              continue;
+            }
+            const workers = new Set(
+              lp.workerNames.map((w) => normalizePersonName(w)),
+            );
+            for (const worker of workers) {
+              const list = lpRowsByWorker.get(worker);
+              if (list) list.push(lp);
+              else lpRowsByWorker.set(worker, [lp]);
+            }
+          }
+          const reprocessByWorker = new Map<
+            string,
+            NonNullable<typeof period.reprocessRows>
+          >();
+          for (const rp of period.reprocessRows ?? []) {
+            const key = rp.normalizedName ?? '';
+            const list = reprocessByWorker.get(key);
+            if (list) list.push(rp);
+            else reprocessByWorker.set(key, [rp]);
+          }
+
           const metricsMap = new Map<
             string,
             Prisma.AuditDashboardMetricCreateManyInput
@@ -490,16 +527,7 @@ export class AuditDashboardService {
             const personId = personIdByName.get(row.normalizedName);
             if (!personId || metricsMap.has(personId)) continue;
 
-            const personLpRows =
-              period.lpRows?.filter(
-                (lp) =>
-                  lp.transactionType !== 'REPROCESS' &&
-                  lp.transactionType !== 'UNKNOWN' &&
-                  isProductionLpRow(lp) &&
-                  lp.workerNames.some(
-                    (w) => normalizePersonName(w) === row.normalizedName,
-                  ),
-              ) ?? [];
+            const personLpRows = lpRowsByWorker.get(row.normalizedName) ?? [];
 
             const uniqueLpSet = new Set<string>();
             let unnamedLps = 0;
@@ -523,9 +551,7 @@ export class AuditDashboardService {
             // Dilacak terpisah di sini supaya UI bisa menampilkannya sebagai info tambahan
             // tanpa mengubah Total BJD atau Rendemen.
             const personReprocessRows =
-              period.reprocessRows?.filter(
-                (rp) => rp.normalizedName === row.normalizedName,
-              ) ?? [];
+              reprocessByWorker.get(row.normalizedName) ?? [];
             const reprocessBjd =
               personReprocessRows.length > 0
                 ? personReprocessRows.reduce(
@@ -593,7 +619,8 @@ export class AuditDashboardService {
               mealAllowanceRp: row.mealAllowanceRp ?? null,
               deductionRp: row.deductionRp ?? null,
               netWageRp: row.netWageRp ?? null,
-              rawRowJson: enrichedRawRowJson as unknown as Prisma.InputJsonValue,
+              rawRowJson:
+                enrichedRawRowJson as unknown as Prisma.InputJsonValue,
             });
           }
 
@@ -652,7 +679,8 @@ export class AuditDashboardService {
           warnings: parsed.warnings,
         };
       },
-      { timeout: 30_000, maxWait: 10_000 },
+      // File besar (20+ periode) di server sibuk bisa mendekati 30 detik.
+      { timeout: 120_000, maxWait: 20_000 },
     );
   }
 
@@ -1011,10 +1039,17 @@ export class AuditDashboardService {
       totalUpahBersihRp: sumOf(rows.map((r) => r.totalUpahRp)),
     };
 
-    const byBagianMap = new Map<string, { bagian: string; count: number; totalUpahRp: number }>();
+    const byBagianMap = new Map<
+      string,
+      { bagian: string; count: number; totalUpahRp: number }
+    >();
     for (const row of rows) {
       const key = row.bagian ?? 'Lainnya';
-      const entry = byBagianMap.get(key) ?? { bagian: key, count: 0, totalUpahRp: 0 };
+      const entry = byBagianMap.get(key) ?? {
+        bagian: key,
+        count: 0,
+        totalUpahRp: 0,
+      };
       entry.count += 1;
       entry.totalUpahRp += row.totalUpahRp ?? 0;
       byBagianMap.set(key, entry);
@@ -1045,11 +1080,59 @@ export class AuditDashboardService {
    * supaya naik/turunnya kapasitas kelihatan tanpa dihitung di UI.
    */
   async getPeriodStats() {
-    const periods = await this.prisma.auditDashboardPeriod.findMany({
-      where: { dataset: PERFORMA },
-      orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
-      include: { metrics: true },
-    });
+    // Hanya kolom angka yang dibutuhkan agregat. Dulu `include: { metrics:
+    // true }` ikut memuat rawRowJson (rincian LP per mitra, ±10 MB untuk 20
+    // periode) di setiap request, padahal yang dipakai dari situ cuma
+    // reprocessBjd — itu diambil langsung di SQL.
+    const [periods, metrics, reprocess] = await Promise.all([
+      this.prisma.auditDashboardPeriod.findMany({
+        where: { dataset: PERFORMA },
+        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+        select: {
+          id: true,
+          label: true,
+          sortOrder: true,
+          startDate: true,
+          endDate: true,
+          unassignedReprocessBjd: true,
+        },
+      }),
+      this.prisma.auditDashboardMetric.findMany({
+        where: { period: { dataset: PERFORMA } },
+        select: {
+          id: true,
+          periodId: true,
+          hk: true,
+          totalBakuBasah: true,
+          totalBjd: true,
+          rendemenPctBps: true,
+          susutProsesPctBps: true,
+          susutHilangPctBps: true,
+        },
+      }),
+      this.prisma.$queryRaw<Array<{ id: string; reprocessBjd: number }>>`
+        SELECT m.id, (m."rawRowJson"->>'reprocessBjd')::float8 AS "reprocessBjd"
+        FROM "AuditDashboardMetric" m
+        JOIN "AuditDashboardPeriod" p ON p.id = m."periodId"
+        WHERE p.dataset = 'PERFORMA'
+          AND jsonb_typeof(m."rawRowJson"->'reprocessBjd') = 'number'
+      `,
+    ]);
+
+    const reprocessById = new Map(
+      reprocess.map((r) => [r.id, Number(r.reprocessBjd)]),
+    );
+    const metricsByPeriod = new Map<string, AggregatableMetric[]>();
+    for (const metric of metrics) {
+      const reprocessBjd = reprocessById.get(metric.id);
+      const item: AggregatableMetric = {
+        ...metric,
+        rawRowJson: reprocessBjd === undefined ? undefined : { reprocessBjd },
+      };
+      const list = metricsByPeriod.get(metric.periodId);
+      if (list) list.push(item);
+      else metricsByPeriod.set(metric.periodId, [item]);
+    }
 
     const rows = periods.map((period) => ({
       id: period.id,
@@ -1057,7 +1140,10 @@ export class AuditDashboardService {
       sortOrder: period.sortOrder,
       startDate: period.startDate,
       endDate: period.endDate,
-      ...aggregateMetrics(period.metrics, period.unassignedReprocessBjd ?? 0),
+      ...aggregateMetrics(
+        metricsByPeriod.get(period.id) ?? [],
+        period.unassignedReprocessBjd ?? 0,
+      ),
     }));
 
     return {
@@ -1208,7 +1294,13 @@ export class AuditDashboardService {
       (lp) =>
         lp.transactionType !== 'REPROCESS' &&
         lp.transactionType !== 'UNKNOWN' &&
-        isProductionLpRow(lp as { lpNumber?: string | null; totalBakuBasah?: number | null; totalBjd?: number | null }),
+        isProductionLpRow(
+          lp as {
+            lpNumber?: string | null;
+            totalBakuBasah?: number | null;
+            totalBjd?: number | null;
+          },
+        ),
     );
     const uniqueLpSet = new Set<string>();
     let unnamedLps = 0;
@@ -1262,8 +1354,7 @@ export class AuditDashboardService {
       upahBarangJadiRp:
         (rawJson.upahBarangJadiRp as number | undefined) ?? null,
       upahBorongRp:
-        (rawJson.upahBorongRp as number | undefined) ??
-        metric.pieceworkWageRp,
+        (rawJson.upahBorongRp as number | undefined) ?? metric.pieceworkWageRp,
       pieceworkWageRp: metric.pieceworkWageRp,
       cabutRumahRatePerUnitRp:
         (rawJson.cabutRumahRatePerUnitRp as number | undefined) ?? null,
