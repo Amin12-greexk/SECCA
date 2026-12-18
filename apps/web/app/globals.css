@@ -117,6 +117,30 @@ body {
   background: rgb(156 163 175);
 }
 
+/* Override Radix Select's hidden scrollbar so overflowing dropdowns stay visibly scrollable */
+.secca-select-viewport[data-radix-select-viewport] {
+  scrollbar-width: thin;
+  -ms-overflow-style: auto;
+}
+
+.secca-select-viewport[data-radix-select-viewport]::-webkit-scrollbar {
+  display: block;
+  width: 6px;
+}
+
+.secca-select-viewport[data-radix-select-viewport]::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.secca-select-viewport[data-radix-select-viewport]::-webkit-scrollbar-thumb {
+  background: rgb(209 213 219);
+  border-radius: 3px;
+}
+
+.secca-select-viewport[data-radix-select-viewport]::-webkit-scrollbar-thumb:hover {
+  background: rgb(156 163 175);
+}
+
 /* Animations */
 @layer utilities {
   .animate-spin-slow {
