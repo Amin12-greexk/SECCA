@@ -305,14 +305,14 @@ function UsersContent() {
               </svg>
               Tambah Akun
             </Button>
-            <DialogContent className="max-h-[88vh] max-w-2xl overflow-y-auto">
-              <DialogHeader>
+            <DialogContent className="max-h-[88vh] max-w-2xl">
+              <DialogHeader className="shrink-0">
                 <DialogTitle>Register Akun Baru</DialogTitle>
                 <DialogDescription>
                   Isi data akun, role, dan relasi mitra bila diperlukan.
                 </DialogDescription>
               </DialogHeader>
-              <div className="space-y-4">
+              <div className="min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
               <div className="space-y-2">
                 <Label>Nama</Label>
                 <Input
@@ -647,12 +647,12 @@ function UsersContent() {
       </div>
 
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
+        <DialogContent className="max-h-[88vh] max-w-2xl">
+          <DialogHeader className="shrink-0">
             <DialogTitle>Edit Akun</DialogTitle>
             <DialogDescription>Perbarui data akun dan role pengguna.</DialogDescription>
           </DialogHeader>
-          <div className="space-y-4">
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
             <div className="space-y-2">
               <Label>Nama</Label>
               <Input
@@ -840,7 +840,7 @@ function UsersContent() {
               ) : null}
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="shrink-0 pt-2">
             <Button variant="outline" onClick={() => setEditOpen(false)}>
               Batal
             </Button>
