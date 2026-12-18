@@ -15,7 +15,7 @@ import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 
 @ApiTags('production-rooms')
 @ApiBearerAuth()
-@Roles('manager', 'baku', 'koreksi', 'trainer', 'admin')
+@Roles('manager', 'baku', 'koreksi', 'trainer', 'admin', 'supervisor_produksi')
 @Controller('production-rooms')
 export class ProductionRoomsController {
   constructor(
@@ -29,13 +29,27 @@ export class ProductionRoomsController {
   }
 
   @Get()
-  @Roles('manager', 'baku', 'koreksi', 'trainer', 'admin')
+  @Roles(
+    'manager',
+    'baku',
+    'koreksi',
+    'trainer',
+    'admin',
+    'supervisor_produksi',
+  )
   findAll() {
     return this.productionRoomsService.findAll();
   }
 
   @Get(':id')
-  @Roles('manager', 'baku', 'koreksi', 'trainer', 'admin')
+  @Roles(
+    'manager',
+    'baku',
+    'koreksi',
+    'trainer',
+    'admin',
+    'supervisor_produksi',
+  )
   findOne(@Param('id') id: string) {
     return this.productionRoomsService.findOne(id);
   }

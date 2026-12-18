@@ -36,7 +36,7 @@ export class AuditDashboardController {
    * public agar halaman /performa bisa dibuka tanpa login.
    */
   @Post('import')
-  @Roles('manager')
+  @Roles('manager', 'supervisor_produksi')
   @ApiBearerAuth()
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: 'Upload workbook Excel berisi data periode' })
@@ -59,7 +59,7 @@ export class AuditDashboardController {
   }
 
   @Post('reset')
-  @Roles('manager')
+  @Roles('manager', 'supervisor_produksi')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Reset semua data dashboard performa' })
   async resetData() {
@@ -159,7 +159,7 @@ export class AuditDashboardController {
   }
 
   @Patch('persons/:id/color')
-  @Roles('manager')
+  @Roles('manager', 'supervisor_produksi')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Set warna custom untuk satu mitra' })
   updatePersonColor(

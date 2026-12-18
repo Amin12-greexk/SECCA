@@ -15,8 +15,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/lib/toast';
-import { UI_ACCESS_MODULES } from '@/lib/access-control';
-import type { UiAccessModuleKey } from '@/lib/types/auth';
+import { formatRoleLabel, UI_ACCESS_MODULES } from '@/lib/access-control';
+import type { UiAccessModuleKey, UserRole } from '@/lib/types/auth';
 import {
   createUser,
   createWorker,
@@ -30,7 +30,17 @@ import {
   type Worker,
 } from '@/lib/api';
 
-type RoleOption = 'baku' | 'mitra' | 'koreksi' | 'manager' | 'trainer' | 'admin';
+type RoleOption = UserRole;
+
+const ROLE_OPTIONS: Array<{ value: RoleOption; label: string }> = [
+  { value: 'baku', label: 'Baku' },
+  { value: 'mitra', label: 'Mitra' },
+  { value: 'koreksi', label: 'Koreksi' },
+  { value: 'manager', label: 'Manager' },
+  { value: 'trainer', label: 'Trainer' },
+  { value: 'supervisor_produksi', label: 'Supervisor Produksi' },
+  { value: 'admin', label: 'Admin' },
+];
 type UiAccessDraft = Partial<Record<UiAccessModuleKey, number>>;
 
 function buildUiAccessDraft(
@@ -336,12 +346,11 @@ function UsersContent() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="baku">Baku</SelectItem>
-                    <SelectItem value="mitra">Mitra</SelectItem>
-                    <SelectItem value="koreksi">Koreksi</SelectItem>
-                    <SelectItem value="manager">Manager</SelectItem>
-                    <SelectItem value="trainer">Trainer</SelectItem>
-                    <SelectItem value="admin">Admin</SelectItem>
+                    {ROLE_OPTIONS.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -566,6 +575,8 @@ function UsersContent() {
                         mitra: 'bg-indigo-50 text-indigo-700 border-indigo-200',
                         koreksi: 'bg-teal-50 text-teal-700 border-teal-200',
                         trainer: 'bg-blue-50 text-blue-700 border-blue-200',
+                        supervisor_produksi: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                        admin: 'bg-rose-50 text-rose-700 border-rose-200',
                       };
                       const roleColor = roleColors[user.role] ?? 'bg-gray-100 text-gray-600 border-gray-200';
                       return (
@@ -574,8 +585,8 @@ function UsersContent() {
                           <td className="px-6 py-3.5 text-gray-500">{user.email}</td>
                           <td className="px-6 py-3.5">
                             <div className="flex flex-col gap-1">
-                              <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${roleColor} w-fit capitalize`}>
-                                {user.role}
+                              <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${roleColor} w-fit`}>
+                                {formatRoleLabel(user.role)}
                               </span>
                               {user.useCustomUiAccess ? (
                                 <span className="text-xs text-emerald-600 font-medium">Akses UI khusus</span>
@@ -675,12 +686,11 @@ function UsersContent() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="baku">Baku</SelectItem>
-                  <SelectItem value="mitra">Mitra</SelectItem>
-                  <SelectItem value="koreksi">Koreksi</SelectItem>
-                  <SelectItem value="manager">Manager</SelectItem>
-                  <SelectItem value="trainer">Trainer</SelectItem>
-                  <SelectItem value="admin">Admin</SelectItem>
+                  {ROLE_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>

@@ -7,7 +7,7 @@ import { CapacityQueryDto } from './dto/capacity-query.dto';
 
 @ApiTags('Analytics')
 @ApiBearerAuth()
-@Roles('manager')
+@Roles('manager', 'supervisor_produksi')
 @Controller('analytics')
 export class AnalyticsController {
   constructor(private readonly analyticsService: AnalyticsService) {}
@@ -33,7 +33,7 @@ export class AnalyticsController {
   }
 
   @Get('trainer/summary')
-  @Roles('trainer', 'manager')
+  @Roles('trainer', 'manager', 'supervisor_produksi')
   getTrainerSummary(@Query('trainerId') trainerId?: string) {
     return this.analyticsService.getTrainerSummary(trainerId);
   }

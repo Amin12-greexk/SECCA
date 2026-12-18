@@ -31,7 +31,7 @@ export class PayrollMonthlyController {
   constructor(private readonly service: PayrollMonthlyService) {}
 
   @Post('import')
-  @Roles('manager')
+  @Roles('manager', 'supervisor_produksi')
   @ApiConsumes('multipart/form-data')
   @ApiOperation({
     summary: 'Upload Excel penggajian bulanan (menimpa bulan yang sama)',
@@ -48,28 +48,28 @@ export class PayrollMonthlyController {
   }
 
   @Get('months')
-  @Roles('manager')
+  @Roles('manager', 'supervisor_produksi')
   @ApiOperation({ summary: 'Daftar bulan penggajian yang tersimpan' })
   listMonths() {
     return this.service.listMonths();
   }
 
   @Get()
-  @Roles('manager')
+  @Roles('manager', 'supervisor_produksi')
   @ApiOperation({ summary: 'Penggajian satu bulan (mitra + anak harian)' })
   getMonth(@Query() query: MonthQueryDto) {
     return this.service.getMonth(query.month);
   }
 
   @Delete('reset')
-  @Roles('manager')
+  @Roles('manager', 'supervisor_produksi')
   @ApiOperation({ summary: 'Hapus semua data penggajian bulanan' })
   reset() {
     return this.service.reset();
   }
 
   @Delete(':month')
-  @Roles('manager')
+  @Roles('manager', 'supervisor_produksi')
   @ApiOperation({ summary: 'Hapus satu bulan' })
   deleteMonth(@Param('month') month: string) {
     return this.service.deleteMonth(month);

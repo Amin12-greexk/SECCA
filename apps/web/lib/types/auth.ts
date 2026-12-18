@@ -1,4 +1,11 @@
-export type UserRole = 'baku' | 'mitra' | 'koreksi' | 'manager' | 'trainer' | 'admin';
+export type UserRole =
+    | 'baku'
+    | 'mitra'
+    | 'koreksi'
+    | 'manager'
+    | 'trainer'
+    | 'admin'
+    | 'supervisor_produksi';
 
 export type UiAccessModuleKey =
     | 'dashboard'

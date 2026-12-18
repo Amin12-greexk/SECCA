@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { useAuth } from '@/lib/auth/AuthContext';
+import { formatRoleLabel } from '@/lib/access-control';
 import { changePassword } from '@/lib/api';
 import { useToast } from '@/lib/toast';
 
@@ -96,7 +97,7 @@ function ProfileContent() {
                         <div>
                             <p className="text-xs text-gray-500">Role</p>
                             <p className="mt-1 inline-flex rounded-md bg-green-50 px-2 py-1 text-xs font-semibold text-green-700">
-                                {user.role.toUpperCase()}
+                                {formatRoleLabel(user.role).toUpperCase()}
                             </p>
                         </div>
                         <div>

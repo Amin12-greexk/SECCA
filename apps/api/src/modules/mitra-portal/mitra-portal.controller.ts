@@ -98,7 +98,7 @@ export class MitraPortalController {
   }
 
   @Post('pins')
-  @Roles('manager')
+  @Roles('manager', 'supervisor_produksi')
   @ApiBearerAuth()
   @ApiConsumes('multipart/form-data')
   @ApiOperation({
@@ -117,7 +117,7 @@ export class MitraPortalController {
   }
 
   @Post('pins/link')
-  @Roles('manager')
+  @Roles('manager', 'supervisor_produksi')
   @ApiBearerAuth()
   @HttpCode(200)
   @ApiOperation({
@@ -136,7 +136,7 @@ export class MitraPortalController {
    * sini tidak mengubah dashboard performa, dan sebaliknya.
    */
   @Post('data')
-  @Roles('manager')
+  @Roles('manager', 'supervisor_produksi')
   @ApiBearerAuth()
   @ApiConsumes('multipart/form-data')
   @ApiOperation({
@@ -160,7 +160,7 @@ export class MitraPortalController {
   }
 
   @Get('data/periods')
-  @Roles('manager')
+  @Roles('manager', 'supervisor_produksi')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Daftar periode data pembayaran mitra' })
   getPaymentPeriods() {
@@ -170,7 +170,7 @@ export class MitraPortalController {
   }
 
   @Post('data/reset')
-  @Roles('manager')
+  @Roles('manager', 'supervisor_produksi')
   @ApiBearerAuth()
   @HttpCode(200)
   @ApiOperation({ summary: 'Hapus semua data pembayaran mitra' })
@@ -181,7 +181,7 @@ export class MitraPortalController {
   }
 
   @Post('pins/reset-password')
-  @Roles('manager')
+  @Roles('manager', 'supervisor_produksi')
   @ApiBearerAuth()
   @HttpCode(200)
   @ApiOperation({
@@ -192,7 +192,7 @@ export class MitraPortalController {
   }
 
   @Get('pins/status')
-  @Roles('manager')
+  @Roles('manager', 'supervisor_produksi')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Jumlah PIN terdaftar & nama yang belum cocok' })
   getPinStatus() {

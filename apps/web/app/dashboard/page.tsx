@@ -7,6 +7,7 @@ import { useAuth } from '@/lib/auth/AuthContext';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import PageTransition from '@/components/animations/PageTransition';
 import { useToast } from '@/lib/toast';
+import { formatRoleLabel } from '@/lib/access-control';
 import { getWorkerWeeklyStats, type WorkerWeeklyStatsResponse } from '@/lib/api';
 import ManagerAnalytics from './components/ManagerAnalytics';
 import TrainerAnalytics from './components/TrainerAnalytics';
@@ -62,6 +63,8 @@ function DashboardContent() {
                 return 'Atur order mitra berdasarkan capaian setoran aktual';
             case 'manager':
                 return 'Monitor Baku, kapasitas mitra dan juga kapasitas mingguan';
+            case 'supervisor_produksi':
+                return 'Monitor kapasitas produksi, performa mitra, dan analitik lintas ruang produksi';
             default:
                 return 'Selamat datang di sistem SECCA';
         }
@@ -131,7 +134,7 @@ function DashboardContent() {
                                 SECCA System • Dashboard
                             </span>
                             <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold text-white uppercase">
-                                {user.role}
+                                {formatRoleLabel(user.role)}
                             </span>
                         </div>
                         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">

@@ -664,7 +664,7 @@ export interface MitraAttendanceResponse {
 export type MitraOrderRequestStatus =
   "REQUESTED" | "APPROVED" | "REJECTED" | "FULFILLED";
 export type MitraOrderRequesterRole =
-  "MITRA" | "TRAINER" | "BAKU" | "MANAGER" | "KOREKSI";
+  "MITRA" | "TRAINER" | "BAKU" | "MANAGER" | "KOREKSI" | "SUPERVISOR_PRODUKSI";
 
 export interface MitraOrderRequest {
   id: string;
