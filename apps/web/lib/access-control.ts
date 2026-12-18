@@ -148,6 +148,9 @@ export const ROLE_DEFAULT_ACCESS: Record<UserRole, Partial<Record<UiAccessModule
         mitra_management: 2,
         trainer_orders: 2,
     },
+    supervisor_produksi: {
+        dashboard: 2,
+    },
     // Admin sistem: hanya administrasi (data master, akun, assign pengawas) +
     // settings. Tanpa `dashboard`, sehingga /dashboard (analytics manager) dan
     // menu sidebar-nya tidak muncul.
@@ -274,4 +277,30 @@ export function getDefaultAuthorizedPath(user: User | null | undefined) {
 
 export function getModuleDefinition(moduleKey: UiAccessModuleKey) {
     return UI_ACCESS_MODULES.find((module) => module.key === moduleKey) ?? null;
+}
+
+const ROLE_LABELS: Record<string, string> = {
+    baku: 'Baku',
+    mitra: 'Mitra',
+    koreksi: 'Koreksi',
+    manager: 'Manager',
+    trainer: 'Trainer',
+    admin: 'Admin',
+    supervisor_produksi: 'Supervisor Produksi',
+};
+
+export function formatRoleLabel(role: string | null | undefined) {
+    if (!role) {
+        return '-';
+    }
+
+    const normalized = role.trim().toLowerCase();
+    return (
+        ROLE_LABELS[normalized] ??
+        normalized
+            .split('_')
+            .filter(Boolean)
+            .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+            .join(' ')
+    );
 }

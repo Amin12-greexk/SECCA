@@ -15,7 +15,15 @@ import { WorkersService } from './workers.service';
 
 @ApiTags('workers')
 @ApiBearerAuth()
-@Roles('manager', 'baku', 'mitra', 'koreksi', 'trainer', 'admin')
+@Roles(
+  'manager',
+  'baku',
+  'mitra',
+  'koreksi',
+  'trainer',
+  'admin',
+  'supervisor_produksi',
+)
 @Controller('workers')
 export class WorkersController {
   constructor(private readonly workersService: WorkersService) {}
@@ -38,7 +46,7 @@ export class WorkersController {
 
   @Get(':id/weekly-stats')
   @ApiParam({ name: 'id' })
-  @Roles('manager', 'trainer', 'mitra')
+  @Roles('manager', 'trainer', 'mitra', 'supervisor_produksi')
   weeklyStats(@Param('id') id: string, @Query('weeks') weeks?: string) {
     const parsed = weeks ? Number(weeks) : undefined;
     return this.workersService.getWeeklyStats(id, parsed);

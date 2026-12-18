@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { useAuth } from '@/lib/auth/AuthContext';
+import { formatRoleLabel } from '@/lib/access-control';
 
 export default function UserMenu() {
     const [isOpen, setIsOpen] = useState(false);
@@ -31,6 +32,7 @@ export default function UserMenu() {
             case 'mitra':
             case 'koreksi':
             case 'trainer':
+            case 'supervisor_produksi':
                 return 'bg-green-100 text-[#059833]';
             default:
                 return 'bg-green-100 text-[#059833]';
@@ -61,7 +63,7 @@ export default function UserMenu() {
                 {/* User Info */}
                 <div className="hidden md:block text-left">
                     <p className="text-sm font-medium text-white">{user.name}</p>
-                    <p className="text-xs text-white/85 capitalize">{user.role}</p>
+                    <p className="text-xs text-white/85">{formatRoleLabel(user.role)}</p>
                 </div>
 
                 {/* Dropdown Icon */}
@@ -86,7 +88,7 @@ export default function UserMenu() {
                         <p className="text-sm font-medium text-gray-900">{user.name}</p>
                         <p className="text-xs text-gray-500">{user.email}</p>
                         <span className={`inline-block mt-2 px-2 py-1 text-xs font-medium rounded-full ${getRoleBadgeColor(user.role)}`}>
-                            {user.role.toUpperCase()}
+                            {formatRoleLabel(user.role).toUpperCase()}
                         </span>
                     </div>
 

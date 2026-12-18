@@ -1034,9 +1034,13 @@ export class MitraOrdersService {
       return notFound('Order request not found', { requestId: id });
     }
 
-    const isPrivileged = ['BAKU', 'MANAGER', 'TRAINER', 'KOREKSI'].includes(
-      actorUser.role.toUpperCase(),
-    );
+    const isPrivileged = [
+      'BAKU',
+      'MANAGER',
+      'TRAINER',
+      'KOREKSI',
+      'SUPERVISOR_PRODUKSI',
+    ].includes(actorUser.role.toUpperCase());
 
     if (!isPrivileged) {
       if (request.status !== MitraOrderRequestStatus.REQUESTED) {
@@ -1095,9 +1099,13 @@ export class MitraOrdersService {
       return notFound('Order request not found', { requestId: id });
     }
 
-    const isPrivileged = ['BAKU', 'MANAGER', 'TRAINER', 'KOREKSI'].includes(
-      actorUser.role.toUpperCase(),
-    );
+    const isPrivileged = [
+      'BAKU',
+      'MANAGER',
+      'TRAINER',
+      'KOREKSI',
+      'SUPERVISOR_PRODUKSI',
+    ].includes(actorUser.role.toUpperCase());
 
     if (!isPrivileged) {
       if (request.status !== MitraOrderRequestStatus.REQUESTED) {

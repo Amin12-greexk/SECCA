@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { useAuth } from '@/lib/auth/AuthContext';
+import { formatRoleLabel } from '@/lib/access-control';
 
 function SettingsContent() {
     const { user } = useAuth();
@@ -32,7 +33,7 @@ function SettingsContent() {
                 <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
                     <h2 className="text-lg font-semibold text-gray-900">Akun</h2>
                     <p className="mt-1 text-sm text-gray-600">
-                        Anda login sebagai <span className="font-semibold">{user.name}</span> ({user.role}).
+                        Anda login sebagai <span className="font-semibold">{user.name}</span> ({formatRoleLabel(user.role)}).
                     </p>
                     <div className="mt-4 grid gap-4 md:grid-cols-2">
                         <div className="rounded-xl border border-gray-200 p-4">
