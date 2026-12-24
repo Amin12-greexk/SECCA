@@ -316,6 +316,8 @@ function UsersContent() {
               <div className="space-y-2">
                 <Label>Nama</Label>
                 <Input
+                  name="account-name"
+                  autoComplete="off"
                   value={form.name}
                   onChange={(event) => setForm((prev) => ({ ...prev, name: event.target.value }))}
                 />
@@ -324,6 +326,8 @@ function UsersContent() {
                 <Label>Email</Label>
                 <Input
                   type="email"
+                  name="account-email"
+                  autoComplete="off"
                   value={form.email}
                   onChange={(event) => setForm((prev) => ({ ...prev, email: event.target.value }))}
                 />
@@ -332,6 +336,8 @@ function UsersContent() {
                 <Label>Password</Label>
                 <Input
                   type="password"
+                  name="account-password"
+                  autoComplete="new-password"
                   value={form.password}
                   onChange={(event) => setForm((prev) => ({ ...prev, password: event.target.value }))}
                 />
@@ -661,6 +667,8 @@ function UsersContent() {
             <div className="space-y-2">
               <Label>Nama</Label>
               <Input
+                name="account-name"
+                autoComplete="off"
                 value={editForm.name}
                 onChange={(event) => setEditForm((prev) => ({ ...prev, name: event.target.value }))}
               />
@@ -669,6 +677,8 @@ function UsersContent() {
               <Label>Email</Label>
               <Input
                 type="email"
+                name="account-email"
+                autoComplete="off"
                 value={editForm.email}
                 onChange={(event) => setEditForm((prev) => ({ ...prev, email: event.target.value }))}
               />
@@ -677,6 +687,8 @@ function UsersContent() {
               <Label>Password (opsional)</Label>
               <Input
                 type="password"
+                name="account-password"
+                autoComplete="new-password"
                 value={editForm.password}
                 onChange={(event) => setEditForm((prev) => ({ ...prev, password: event.target.value }))}
               />
