@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '@/lib/auth/AuthContext';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import PageTransition from '@/components/animations/PageTransition';
@@ -8,6 +8,8 @@ import StaggerCards from '@/components/animations/StaggerCards';
 import LoadingCircle from '@/components/LoadingCircle';
 import { useToast } from '@/lib/toast';
 import {
+    ChevronLeft,
+    ChevronRight,
     Clock3,
     Grid3X3,
     PackageOpen,
@@ -89,6 +91,18 @@ const getCardAgeInfo = (card: MitraWorkCard) => {
     };
 };
 
+const PAGE_SIZE_OPTIONS = [24, 48, 96];
+
+// Nomor halaman yang ditampilkan: halaman pertama, terakhir, dan sekitar halaman aktif.
+const getPageItems = (current: number, total: number): (number | 'gap')[] => {
+    const pages = Array.from({ length: total }, (_, index) => index + 1).filter(
+        (page) => page === 1 || page === total || Math.abs(page - current) <= 1,
+    );
+    return pages.flatMap((page, index) =>
+        index > 0 && page - pages[index - 1] > 1 ? ['gap' as const, page] : [page],
+    );
+};
+
 // ---------- Main content ----------
 
 function TrainerBoardContent() {
@@ -98,6 +112,9 @@ function TrainerBoardContent() {
     const [board, setBoard] = useState<WorkOrderBoard | null>(null);
     const [loading, setLoading] = useState(true);
     const [cardSearch, setCardSearch] = useState('');
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]);
+    const cardsTopRef = useRef<HTMLDivElement>(null);
 
     const [cancelDialog, setCancelDialog] = useState<{
       open: boolean;
@@ -158,6 +175,17 @@ function TrainerBoardContent() {
             ].some((value) => value?.toLowerCase().includes(query)),
         );
     }, [board?.cards, cardSearch]);
+
+    // Halaman aktif dibatasi agar tetap valid setelah order di-cancel.
+    const totalPages = Math.max(1, Math.ceil(visibleCards.length / pageSize));
+    const currentPage = Math.min(page, totalPages);
+    const pageStart = (currentPage - 1) * pageSize;
+    const pageCards = visibleCards.slice(pageStart, pageStart + pageSize);
+
+    const goToPage = (nextPage: number) => {
+        setPage(nextPage);
+        cardsTopRef.current?.scrollIntoView({ block: 'start' });
+    };
 
     const groupedCards = useMemo(() => {
         const groups: Record<string, MitraWorkCard[]> = {};
@@ -228,7 +256,7 @@ function TrainerBoardContent() {
                 <div className="bg-white border border-gray-200 rounded-lg p-3 flex flex-wrap items-center justify-between gap-4 text-xs card-hover">
                     <div className="flex items-center gap-3">
                         <span className="text-gray-500">Total LP Aktif:</span>
-                        <span className="font-bold text-blue-600 text-sm">
+                        <span className="font-bold text-teal-700 text-sm">
                             {board.cards.length}
                         </span>
                     </div>
@@ -252,19 +280,22 @@ function TrainerBoardContent() {
 
             {/* Card board */}
             {!loading && board?.cards && board.cards.length > 0 && (
-                <div className="space-y-4">
+                <div ref={cardsTopRef} className="scroll-mt-24 space-y-4">
                     <div className="flex flex-wrap items-center justify-center gap-2 border-b border-slate-200 pb-4">
-                        <button type="button" className="inline-flex h-9 w-10 items-center justify-center rounded-md bg-blue-600 text-white shadow-sm" title="Tampilan kartu">
+                        <button type="button" className="inline-flex h-9 w-10 items-center justify-center rounded-md bg-emerald-600 text-white shadow-sm" title="Tampilan kartu">
                             <Grid3X3 className="h-4 w-4" />
                         </button>
-                        <div className="flex h-9 w-full max-w-sm overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm">
+                        <div className="flex h-9 w-full max-w-sm overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm focus-within:border-emerald-500">
                             <input
                                 value={cardSearch}
-                                onChange={(event) => setCardSearch(event.target.value)}
+                                onChange={(event) => {
+                                    setCardSearch(event.target.value);
+                                    setPage(1);
+                                }}
                                 placeholder="Cari Nama Atau ID"
                                 className="min-w-0 flex-1 px-3 text-xs text-slate-700 outline-none placeholder:text-slate-400"
                             />
-                            <button type="button" className="inline-flex w-10 items-center justify-center bg-blue-600 text-white" title="Cari">
+                            <button type="button" className="inline-flex w-10 items-center justify-center bg-emerald-600 text-white" title="Cari">
                                 <Search className="h-4 w-4" />
                             </button>
                         </div>
@@ -275,8 +306,8 @@ function TrainerBoardContent() {
                             LP tidak ditemukan.
                         </div>
                     ) : (
-                        <StaggerCards className="flex flex-wrap gap-3" triggerKey={`cards-${visibleCards.length}`}>
-                            {visibleCards.map((card) => {
+                        <StaggerCards className="flex flex-wrap gap-3" triggerKey={`cards-${visibleCards.length}-${currentPage}-${pageSize}`}>
+                            {pageCards.map((card) => {
                                 const ageInfo = getCardAgeInfo(card);
                                 return (
                                     <article key={card.id} className={`w-[260px] flex flex-col justify-between rounded-lg border p-3 shadow-sm transition-all hover:shadow-md ${ageInfo.tone}`}>
@@ -299,7 +330,7 @@ function TrainerBoardContent() {
                                             <dl className="mt-1.5 space-y-0.5 text-[11px]">
                                                 <div className="flex justify-between gap-2">
                                                     <dt className="text-slate-500">ID Stok</dt>
-                                                    <dd className="font-semibold text-blue-600 truncate">{card.stockId ?? '-'}</dd>
+                                                    <dd className="font-semibold text-teal-700 truncate">{card.stockId ?? '-'}</dd>
                                                 </div>
                                                 <div className="flex justify-between gap-2">
                                                     <dt className="flex items-center gap-0.5 text-slate-500">
@@ -339,6 +370,72 @@ function TrainerBoardContent() {
                             })}
                         </StaggerCards>
                     )}
+
+                    {/* Paginasi */}
+                    {visibleCards.length > 0 && (
+                        <div className="flex flex-col items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white p-3 text-xs text-slate-600 sm:flex-row">
+                            <div className="flex flex-wrap items-center justify-center gap-3">
+                                <span>
+                                    Menampilkan {pageStart + 1}–{pageStart + pageCards.length} dari {visibleCards.length} LP
+                                </span>
+                                <label className="flex items-center gap-1.5">
+                                    Per halaman
+                                    <select
+                                        value={pageSize}
+                                        onChange={(event) => {
+                                            setPageSize(Number(event.target.value));
+                                            setPage(1);
+                                        }}
+                                        className="h-8 rounded-md border border-slate-200 bg-white px-2 outline-none focus:border-emerald-500"
+                                    >
+                                        {PAGE_SIZE_OPTIONS.map((size) => (
+                                            <option key={size} value={size}>
+                                                {size}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </label>
+                            </div>
+
+                            <nav className="flex items-center gap-1" aria-label="Paginasi">
+                                <button
+                                    type="button"
+                                    onClick={() => goToPage(currentPage - 1)}
+                                    disabled={currentPage === 1}
+                                    className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 hover:border-emerald-400 disabled:cursor-not-allowed disabled:opacity-40"
+                                    aria-label="Halaman sebelumnya"
+                                >
+                                    <ChevronLeft className="h-4 w-4" />
+                                </button>
+                                {getPageItems(currentPage, totalPages).map((item, index) =>
+                                    item === 'gap' ? (
+                                        <span key={`gap-${index}`} className="px-1 text-slate-400">
+                                            …
+                                        </span>
+                                    ) : (
+                                        <button
+                                            key={item}
+                                            type="button"
+                                            onClick={() => goToPage(item)}
+                                            aria-current={item === currentPage ? 'page' : undefined}
+                                            className={`h-8 min-w-8 rounded-md border px-2 font-semibold ${item === currentPage ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-200 hover:border-emerald-400'}`}
+                                        >
+                                            {item}
+                                        </button>
+                                    ),
+                                )}
+                                <button
+                                    type="button"
+                                    onClick={() => goToPage(currentPage + 1)}
+                                    disabled={currentPage === totalPages}
+                                    className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 hover:border-emerald-400 disabled:cursor-not-allowed disabled:opacity-40"
+                                    aria-label="Halaman berikutnya"
+                                >
+                                    <ChevronRight className="h-4 w-4" />
+                                </button>
+                            </nav>
+                        </div>
+                    )}
                 </div>
             )}
 
@@ -355,7 +452,7 @@ function TrainerBoardContent() {
                     <div className="flex gap-3">
                       <button
                         onClick={() => setCancelMode('return')}
-                        className={`flex-1 rounded-lg border-2 p-3 text-sm font-medium transition ${cancelMode === 'return' ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-200 text-gray-600 hover:border-gray-300'}`}
+                        className={`flex-1 rounded-lg border-2 p-3 text-sm font-medium transition ${cancelMode === 'return' ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-gray-200 text-gray-600 hover:border-gray-300'}`}
                       >
                         Kembalikan ke Rak
                       </button>
