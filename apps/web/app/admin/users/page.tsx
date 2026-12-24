@@ -5,7 +5,7 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
-  DialogContent,
+  DialogBody, DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
@@ -312,7 +312,7 @@ function UsersContent() {
                   Isi data akun, role, dan relasi mitra bila diperlukan.
                 </DialogDescription>
               </DialogHeader>
-              <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain pr-1">
+              <DialogBody className="space-y-4">
               <div className="space-y-2">
                 <Label>Nama</Label>
                 <Input
@@ -343,7 +343,7 @@ function UsersContent() {
                   onValueChange={(value) => setForm((prev) => ({ ...prev, role: value as RoleOption }))}
                 >
                   <SelectTrigger>
-                    <SelectValue />
+                    <SelectValue placeholder="Pilih role" />
                   </SelectTrigger>
                   <SelectContent>
                     {ROLE_OPTIONS.map((option) => (
@@ -500,8 +500,8 @@ function UsersContent() {
                   </div>
                 ) : null}
               </div>
-              </div>
-              <DialogFooter className="shrink-0 pt-2">
+              </DialogBody>
+              <DialogFooter>
                 <Button variant="outline" onClick={() => setCreateOpen(false)}>
                   Batal
                 </Button>
@@ -657,7 +657,7 @@ function UsersContent() {
             <DialogTitle>Edit Akun</DialogTitle>
             <DialogDescription>Perbarui data akun dan role pengguna.</DialogDescription>
           </DialogHeader>
-          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain pr-1">
+          <DialogBody className="space-y-4">
             <div className="space-y-2">
               <Label>Nama</Label>
               <Input
@@ -688,7 +688,7 @@ function UsersContent() {
                 onValueChange={(value) => setEditForm((prev) => ({ ...prev, role: value as RoleOption }))}
               >
                 <SelectTrigger>
-                  <SelectValue />
+                  <SelectValue placeholder="Pilih role" />
                 </SelectTrigger>
                 <SelectContent>
                   {ROLE_OPTIONS.map((option) => (
@@ -844,8 +844,8 @@ function UsersContent() {
                 </div>
               ) : null}
             </div>
-          </div>
-          <DialogFooter className="shrink-0 pt-2">
+          </DialogBody>
+          <DialogFooter>
             <Button variant="outline" onClick={() => setEditOpen(false)}>
               Batal
             </Button>

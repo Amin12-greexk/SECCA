@@ -226,7 +226,7 @@ function LocationsContent() {
 
       {/* Add Dialog */}
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Tambah Lokasi Baru</DialogTitle>
             <DialogDescription>Masukkan detail lokasi penyimpanan atau rak kerja baru.</DialogDescription>
@@ -278,7 +278,7 @@ function LocationsContent() {
 
       {/* Edit Dialog */}
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Edit Lokasi</DialogTitle>
             <DialogDescription>Ubah detail lokasi {editTarget?.code}.</DialogDescription>

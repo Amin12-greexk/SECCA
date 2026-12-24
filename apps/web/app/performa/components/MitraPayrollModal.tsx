@@ -112,9 +112,9 @@ export default function MitraPayrollModal({
 
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto p-0 border border-gray-200 shadow-2xl">
+            <DialogContent className="sm:max-w-2xl max-h-[90vh] gap-0 overflow-hidden p-0 border border-gray-200 shadow-2xl">
                 {/* Header Modal */}
-                <div className="relative bg-slate-900 px-6 py-5 text-white">
+                <div className="relative shrink-0 bg-slate-900 px-6 py-5 text-white">
                     <DialogClose
                         onClick={onClose}
                         className="absolute right-4 top-4 rounded-full p-1 text-slate-400 hover:bg-slate-800 hover:text-white transition-colors cursor-pointer"
@@ -170,7 +170,7 @@ export default function MitraPayrollModal({
                 </div>
 
                 {/* Body Content */}
-                <div className="p-6 space-y-6 bg-slate-50/50">
+                <div className="min-h-0 flex-1 overflow-y-auto p-6 space-y-6 bg-slate-50/50">
                     {/* Status Warning Alert (jika ada) */}
                     {warningInfo?.hasWarning ? (
                         <div className="rounded-xl border border-amber-200 bg-amber-50/90 p-3.5 text-xs text-amber-900 shadow-xs flex items-start gap-2.5">
@@ -505,7 +505,7 @@ export default function MitraPayrollModal({
                 {/* Footer Modal. Tautan "Lihat Grafik Tren" dihapus: pilihan grafik
                     vs pembayaran sekarang ditanyakan di depan lewat MitraActionChooser
                     saat kartu di grid diklik. */}
-                <div className="bg-slate-100 px-6 py-3.5 border-t border-slate-200 flex items-center justify-end">
+                <div className="shrink-0 bg-slate-100 px-6 py-3.5 border-t border-slate-200 flex items-center justify-end">
                     <DialogClose
                         onClick={onClose}
                         className="rounded-lg border border-slate-300 bg-white px-4 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer"

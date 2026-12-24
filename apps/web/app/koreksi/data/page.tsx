@@ -1056,7 +1056,7 @@ function KoreksiDataContent() {
                 Periksa kembali hasil kalkulasi sebelum menyimpan setoran ini.
               </DialogDescription>
             </DialogHeader>
-            <div className="py-4 space-y-3">
+            <div className="space-y-3">
               <div className="flex justify-between rounded-lg bg-emerald-50 px-4 py-3 border border-emerald-100">
                 <span className="font-medium text-emerald-800">Total Barang Jadi</span>
                 <span className="font-bold tabular-nums text-emerald-900">{fmtNum(totalBarangJadi, 2)} gr</span>
@@ -1074,7 +1074,7 @@ function KoreksiDataContent() {
                 <span className="font-bold tabular-nums text-rose-900">{fmtNum(susutHilangPct, 2)}%</span>
               </div>
             </div>
-            <DialogFooter className="gap-2 sm:gap-0 mt-2">
+            <DialogFooter className="gap-2">
               <Button variant="outline" onClick={() => setConfirmModalOpen(false)}>
                 Batal
               </Button>
@@ -1108,7 +1108,7 @@ function KoreksiDataContent() {
             </DialogHeader>
 
             {submitResult && (
-              <div className="space-y-4 py-2">
+              <div className="space-y-4">
                 {/* Metrik Persentase utama */}
                 <div className="grid grid-cols-2 gap-2.5">
                   <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 p-3 text-center">
@@ -1147,7 +1147,7 @@ function KoreksiDataContent() {
               </div>
             )}
 
-            <DialogFooter className="mt-2">
+            <DialogFooter>
               <Button
                 className="w-full bg-[#059833] hover:bg-[#047a29] font-semibold h-10 text-sm"
                 onClick={() => {
@@ -1179,7 +1179,7 @@ function KoreksiDataContent() {
               </DialogDescription>
             </DialogHeader>
 
-            <div className="space-y-3 py-2">
+            <div className="space-y-3">
               <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs text-amber-900 leading-relaxed">
                 <p className="font-semibold text-amber-900 mb-1">Status: SUDAH SETOR ✓</p>
                 <p>Kartu LP ini telah diproses dan stok barang telah dimasukkan ke Rak Finished. Anda tidak perlu melakukan penimbangan atau setoran ulang untuk LP ini.</p>
@@ -1209,7 +1209,7 @@ function KoreksiDataContent() {
               )}
             </div>
 
-            <DialogFooter className="mt-2">
+            <DialogFooter>
               <Button
                 className="w-full bg-[#059833] hover:bg-[#047a29] font-semibold h-10 text-sm"
                 onClick={() => {

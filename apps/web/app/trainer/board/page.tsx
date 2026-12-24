@@ -441,14 +441,14 @@ function TrainerBoardContent() {
 
             {cancelDialog && (
               <Dialog open={cancelDialog.open} onOpenChange={(open) => !open && setCancelDialog(null)}>
-                <DialogContent>
+                <DialogContent className="sm:max-w-md">
                   <DialogHeader>
                     <DialogTitle>Cancel Order</DialogTitle>
                     <DialogDescription>
                       Cancel semua {cancelDialog.itemCount} LP dari order {cancelDialog.workerName}?
                     </DialogDescription>
                   </DialogHeader>
-                  <div className="space-y-4 py-4">
+                  <div className="space-y-4">
                     <div className="flex gap-3">
                       <button
                         onClick={() => setCancelMode('return')}

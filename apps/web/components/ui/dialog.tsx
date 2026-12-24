@@ -36,7 +36,7 @@ const DialogContent = React.forwardRef<
       ref={ref}
       className={cn(
         // Mobile: anchored to bottom, slide up
-        "fixed inset-x-0 bottom-0 z-[60] flex max-h-[92dvh] w-full flex-col overflow-y-auto overscroll-contain rounded-t-2xl bg-white p-6 shadow-2xl",
+        "fixed inset-x-0 bottom-0 z-[60] flex max-h-[92dvh] w-full flex-col gap-4 overflow-y-auto overscroll-contain rounded-t-2xl bg-white p-6 shadow-2xl",
         "data-[state=open]:animate-[slide-up-mobile_0.3s_ease-out] data-[state=open]:fade-in-0",
         "data-[state=closed]:animate-[slide-down-mobile_0.2s_ease-in] data-[state=closed]:fade-out-0",
         // Desktop: centered dialog with zoom
@@ -55,16 +55,32 @@ const DialogHeader = ({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("flex flex-col gap-1", className)} {...props} />
+  <div className={cn("flex shrink-0 flex-col gap-1", className)} {...props} />
 );
 DialogHeader.displayName = "DialogHeader";
+
+// Isi modal yang bisa di-scroll. Margin negatif + padding membuat area scroll
+// selebar modal, sehingga garis fokus dan bayangan input tidak terpotong.
+const DialogBody = ({
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement>) => (
+  <div
+    className={cn(
+      "-mx-6 min-h-0 flex-1 overflow-y-auto overscroll-contain border-y border-gray-100 px-6 py-4",
+      className,
+    )}
+    {...props}
+  />
+);
+DialogBody.displayName = "DialogBody";
 
 const DialogFooter = ({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
-    className={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)}
+    className={cn("flex shrink-0 flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)}
     {...props}
   />
 );
@@ -99,6 +115,7 @@ export {
   DialogTrigger,
   DialogContent,
   DialogHeader,
+  DialogBody,
   DialogFooter,
   DialogTitle,
   DialogDescription,

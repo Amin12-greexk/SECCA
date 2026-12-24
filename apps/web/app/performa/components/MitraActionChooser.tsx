@@ -52,7 +52,7 @@ export default function MitraActionChooser({
     return (
         <Dialog open onOpenChange={(open) => !open && onClose()}>
             <DialogContent
-                className="sm:max-w-sm p-0 border border-gray-200 shadow-2xl"
+                className="sm:max-w-sm gap-0 p-0 border border-gray-200 shadow-2xl"
                 // Fokus TIDAK dikembalikan ke kartu pemicu: untuk aksi "lihat
                 // grafik" halaman langsung digulir ke panel di bawah, dan
                 // pengembalian fokus bawaan Radix akan menariknya balik ke atas.

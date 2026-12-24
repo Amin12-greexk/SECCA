@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import {
     Dialog,
-    DialogContent,
+    DialogBody, DialogContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,
@@ -467,7 +467,7 @@ function TrainerOrdersContent() {
             </div>
 
             <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-                <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-3xl">
+                <DialogContent className="sm:max-w-3xl">
                     <DialogHeader>
                         <DialogTitle>Orderkan Mitra Terpilih</DialogTitle>
                         <DialogDescription>
@@ -475,7 +475,7 @@ function TrainerOrdersContent() {
                         </DialogDescription>
                     </DialogHeader>
 
-                    <div className="space-y-4">
+                    <DialogBody className="space-y-4">
                         <div className="overflow-hidden rounded-lg border border-gray-200">
                             <table className="w-full text-sm">
                                 <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
@@ -572,7 +572,7 @@ function TrainerOrdersContent() {
                                     : preview.groupedLines.map(([weightGram, lpCount]) => `${weightGram}g x ${lpCount} LP`).join(' | ')}
                             </p>
                         </div>
-                    </div>
+                    </DialogBody>
 
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setModalOpen(false)}>

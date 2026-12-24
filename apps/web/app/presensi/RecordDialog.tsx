@@ -97,7 +97,7 @@ export default function RecordDialog({
                     </DialogDescription>
                 </DialogHeader>
 
-                <div className="grid grid-cols-2 gap-3 py-2">
+                <div className="grid grid-cols-2 gap-3">
                     <label className="text-sm font-medium text-gray-700">
                         Jam masuk
                         <input
