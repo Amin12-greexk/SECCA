@@ -212,7 +212,7 @@ function RoomsContent() {
 
       {/* Add Dialog */}
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Tambah Ruang Produksi</DialogTitle>
             <DialogDescription>Masukkan detail ruang produksi baru.</DialogDescription>
@@ -263,7 +263,7 @@ function RoomsContent() {
 
       {/* Edit Dialog */}
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Edit Ruang Produksi</DialogTitle>
             <DialogDescription>Ubah detail ruang produksi {editTarget?.code}.</DialogDescription>

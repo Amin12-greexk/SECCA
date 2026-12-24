@@ -1054,7 +1054,7 @@ function AdminRulesContent() {
                     <DialogHeader>
                         <DialogTitle>Edit Tarif Grade Hasil: {editingResultTariff?.resultGradeType?.name}</DialogTitle>
                     </DialogHeader>
-                    <div className="space-y-4 py-3">
+                    <div className="space-y-4">
                         <div className="space-y-1.5">
                             <Label>Tarif (Rp / Gram)</Label>
                             <Input
@@ -1090,7 +1090,7 @@ function AdminRulesContent() {
                             Edit Tarif Baku ({[editingGradeTariff?.shapeGrade?.code, editingGradeTariff?.featherGrade?.code, editingGradeTariff?.colorGrade?.code].filter(Boolean).join(' / ')})
                         </DialogTitle>
                     </DialogHeader>
-                    <div className="space-y-4 py-3">
+                    <div className="space-y-4">
                         <div className="space-y-1.5">
                             <Label>Tarif (Rp / Gram)</Label>
                             <Input

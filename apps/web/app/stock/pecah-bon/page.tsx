@@ -33,7 +33,7 @@ import {
 } from "@/components/ui/select";
 import {
   Dialog,
-  DialogContent,
+  DialogBody, DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
@@ -2705,8 +2705,8 @@ export function PecahBonContent({ embedded = false }: { embedded?: boolean }) {
 
       {/* Pecah Bon Dialog - Improved Multi Entry */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-6xl max-h-[90vh] overflow-hidden flex flex-col">
-          <DialogHeader className="border-b pb-4">
+        <DialogContent className="overflow-hidden sm:max-w-6xl">
+          <DialogHeader className="border-b border-gray-200 pb-4">
             <DialogTitle className="text-xl">Input Pecah Bon</DialogTitle>
             <DialogDescription>
               Batch:{" "}
@@ -2723,7 +2723,7 @@ export function PecahBonContent({ embedded = false }: { embedded?: boolean }) {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4 flex-1 overflow-hidden flex flex-col">
+          <div className="-mx-6 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-1">
             {/* Mode Toggle & Shared Fields */}
             <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
               <div className="flex items-center justify-between mb-4">
@@ -2840,7 +2840,7 @@ export function PecahBonContent({ embedded = false }: { embedded?: boolean }) {
             </div>
 
             {/* Multi-entry table */}
-            <div className="flex-1 overflow-hidden flex flex-col rounded-lg border border-gray-200 bg-white">
+            <div className="flex min-h-[13rem] flex-1 shrink-0 flex-col overflow-hidden rounded-lg border border-gray-200 bg-white">
               <div className="bg-green-50 border-b border-green-200 px-4 py-2 flex items-center justify-between">
                 <h3 className="text-sm font-semibold text-green-800">
                   Daftar LP yang Akan Dibuat
@@ -3069,7 +3069,7 @@ export function PecahBonContent({ embedded = false }: { embedded?: boolean }) {
               </div>
             </div>
           </div>
-          <DialogFooter className="border-t pt-4">
+          <DialogFooter className="border-t border-gray-200 pt-4">
             <Button
               type="button"
               variant="outline"
@@ -3101,7 +3101,7 @@ export function PecahBonContent({ embedded = false }: { embedded?: boolean }) {
       </Dialog>
 
       <Dialog open={cameraScanOpen} onOpenChange={setCameraScanOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Scan Kamera</DialogTitle>
             <DialogDescription>
@@ -3138,7 +3138,7 @@ export function PecahBonContent({ embedded = false }: { embedded?: boolean }) {
 
       {/* Edit Pecah Bon Dialog */}
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="max-w-3xl">
+        <DialogContent className="sm:max-w-3xl">
           <DialogHeader>
             <DialogTitle>Edit Pecah Bon</DialogTitle>
             <DialogDescription>
@@ -3148,7 +3148,8 @@ export function PecahBonContent({ embedded = false }: { embedded?: boolean }) {
           </DialogHeader>
 
           {editEntry && (
-            <div className="space-y-4">
+            <>
+<DialogBody className="space-y-4">
               <div className="grid gap-4 md:grid-cols-3">
                 <div className="space-y-2">
                   <Label>Grade Bentuk</Label>
@@ -3339,6 +3340,7 @@ export function PecahBonContent({ embedded = false }: { embedded?: boolean }) {
                 )}
               </div>
 
+          </DialogBody>
               <DialogFooter>
                 <Button
                   type="button"
@@ -3356,14 +3358,14 @@ export function PecahBonContent({ embedded = false }: { embedded?: boolean }) {
                   {editSaving ? "Menyimpan..." : "Simpan Perubahan"}
                 </Button>
               </DialogFooter>
-            </div>
+          </>
           )}
         </DialogContent>
       </Dialog>
 
       {/* Print Dialog */}
       <Dialog open={printOpen} onOpenChange={setPrintOpen}>
-        <DialogContent className="max-w-5xl">
+        <DialogContent className="sm:max-w-5xl">
           <DialogHeader>
             <DialogTitle>Print Preview</DialogTitle>
             <DialogDescription>
@@ -3372,7 +3374,7 @@ export function PecahBonContent({ embedded = false }: { embedded?: boolean }) {
           </DialogHeader>
 
           {printContext && (
-            <div className="grid gap-6 md:grid-cols-[1fr_280px]">
+            <DialogBody className="grid gap-6 md:grid-cols-[1fr_280px]">
               <div className="flex items-start justify-center rounded-lg border border-dashed border-gray-200 bg-gray-50 p-4">
                 <PecahBonCard
                   entry={{
@@ -3448,14 +3450,14 @@ export function PecahBonContent({ embedded = false }: { embedded?: boolean }) {
                   </Button>
                 </DialogFooter>
               </div>
-            </div>
+            </DialogBody>
           )}
         </DialogContent>
       </Dialog>
 
       {/* Setoran Print Dialog */}
       <Dialog open={setoranOpen} onOpenChange={setSetoranOpen}>
-        <DialogContent className="max-w-5xl max-h-[92vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-5xl">
           <DialogHeader>
             <DialogTitle>Preview Setoran</DialogTitle>
             <DialogDescription>
@@ -3465,7 +3467,7 @@ export function PecahBonContent({ embedded = false }: { embedded?: boolean }) {
           </DialogHeader>
 
           {setoranContext && (
-            <div className="grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
+            <DialogBody className="grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
               <div className="space-y-3">
                 <div className="flex items-start justify-center rounded-lg border border-dashed border-gray-200 bg-gray-50 p-3">
                   <div
@@ -3573,7 +3575,7 @@ export function PecahBonContent({ embedded = false }: { embedded?: boolean }) {
                   </Button>
                 </DialogFooter>
               </div>
-            </div>
+            </DialogBody>
           )}
         </DialogContent>
       </Dialog>

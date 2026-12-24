@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/select';
 import {
     Dialog,
-    DialogContent,
+    DialogBody, DialogContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,
@@ -813,7 +813,7 @@ export function StockAsalContent({ embedded = false }: { embedded?: boolean }) {
 
             {/* Print Dialog */}
             <Dialog open={printOpen} onOpenChange={setPrintOpen}>
-                <DialogContent className="max-w-5xl">
+                <DialogContent className="sm:max-w-5xl">
                     <DialogHeader>
                         <DialogTitle>Print Preview</DialogTitle>
                         <DialogDescription>
@@ -822,7 +822,7 @@ export function StockAsalContent({ embedded = false }: { embedded?: boolean }) {
                     </DialogHeader>
 
                     {printBatch && (
-                        <div className="grid gap-6 md:grid-cols-[1fr_280px]">
+                        <DialogBody className="grid gap-6 md:grid-cols-[1fr_280px]">
                             <div className="flex items-start justify-center rounded-lg border border-dashed border-gray-200 bg-gray-50 p-4">
                                 <BatchCard batch={printBatch} />
                             </div>
@@ -868,14 +868,14 @@ export function StockAsalContent({ embedded = false }: { embedded?: boolean }) {
                                     </Button>
                                 </DialogFooter>
                             </div>
-                        </div>
+                        </DialogBody>
                     )}
                 </DialogContent>
             </Dialog>
 
             {/* Merge Dialog */}
             <Dialog open={mergeOpen} onOpenChange={setMergeOpen}>
-                <DialogContent className="max-w-3xl">
+                <DialogContent className="sm:max-w-3xl">
                     <DialogHeader>
                         <DialogTitle>Gabung Kartu Baku</DialogTitle>
                         <DialogDescription>
@@ -883,7 +883,7 @@ export function StockAsalContent({ embedded = false }: { embedded?: boolean }) {
                         </DialogDescription>
                     </DialogHeader>
 
-                    <div className="space-y-4">
+                    <DialogBody className="space-y-4">
                         <div className="rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm text-gray-700">
                             <p className="font-medium text-gray-900">Ringkasan kartu sumber</p>
                             <p className="mt-1">
@@ -996,6 +996,7 @@ export function StockAsalContent({ embedded = false }: { embedded?: boolean }) {
                             </label>
                         </div>
 
+                    </DialogBody>
                         <DialogFooter>
                             <Button variant="outline" onClick={() => setMergeOpen(false)} disabled={mergeSaving}>
                                 Batal
@@ -1004,13 +1005,12 @@ export function StockAsalContent({ embedded = false }: { embedded?: boolean }) {
                                 {mergeSaving ? 'Menggabungkan...' : 'Gabung Kartu'}
                             </Button>
                         </DialogFooter>
-                    </div>
                 </DialogContent>
             </Dialog>
 
             {/* Edit Dialog */}
             <Dialog open={editOpen} onOpenChange={setEditOpen}>
-                <DialogContent className="max-w-3xl">
+                <DialogContent className="sm:max-w-3xl">
                     <DialogHeader>
                         <DialogTitle>Edit Stock Asal</DialogTitle>
                         <DialogDescription>
@@ -1019,7 +1019,8 @@ export function StockAsalContent({ embedded = false }: { embedded?: boolean }) {
                     </DialogHeader>
 
                     {editBatch && (
-                        <div className="space-y-4">
+                        <>
+<DialogBody className="space-y-4">
                             <div className="grid gap-4 md:grid-cols-2">
                                 <div className="space-y-2">
                                     <Label>Batch Number</Label>
@@ -1139,6 +1140,7 @@ export function StockAsalContent({ embedded = false }: { embedded?: boolean }) {
                                 />
                             </div>
 
+                        </DialogBody>
                             <DialogFooter className="flex flex-col gap-2 sm:flex-row sm:justify-between">
                                 <Button
                                     variant="destructive"
@@ -1156,7 +1158,7 @@ export function StockAsalContent({ embedded = false }: { embedded?: boolean }) {
                                     </Button>
                                 </div>
                             </DialogFooter>
-                        </div>
+                        </>
                     )}
                 </DialogContent>
             </Dialog>

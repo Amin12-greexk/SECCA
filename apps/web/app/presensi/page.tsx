@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { CalendarCheck, Clock, Pencil, Plus, RefreshCw, Search, Upload, Users } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { getPresensi, type PresensiPerson, type PresensiRecord, type PresensiResponse } from '@/lib/api';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { useToast } from '@/lib/toast';
@@ -431,7 +431,7 @@ function PresensiContent() {
                                 : 'Memuat...'}
                         </DialogDescription>
                     </DialogHeader>
-                    <div className="max-h-[60vh] overflow-y-auto">
+                    <DialogBody>
                         <table className="w-full text-sm">
                             <thead>
                                 <tr className="border-b border-gray-100 text-left text-[11px] font-medium uppercase tracking-wide text-gray-500">
@@ -476,7 +476,7 @@ function PresensiContent() {
                                 Tidak ada catatan bulan ini.
                             </p>
                         ) : null}
-                    </div>
+                    </DialogBody>
                 </DialogContent>
             </Dialog>
 

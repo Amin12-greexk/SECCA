@@ -62,8 +62,8 @@ export default function TotalUpahModal({
 
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="sm:max-w-xl max-h-[85vh] overflow-y-auto p-0 border border-gray-200 shadow-2xl">
-                <div className="relative bg-slate-900 px-6 py-5 text-white">
+            <DialogContent className="sm:max-w-xl max-h-[85vh] gap-0 overflow-hidden p-0 border border-gray-200 shadow-2xl">
+                <div className="relative shrink-0 bg-slate-900 px-6 py-5 text-white">
                     <DialogClose
                         onClick={onClose}
                         className="absolute right-4 top-4 rounded-full p-1 text-slate-400 hover:bg-slate-800 hover:text-white transition-colors cursor-pointer"
@@ -78,7 +78,7 @@ export default function TotalUpahModal({
                     </p>
                 </div>
 
-                <div className="p-6 space-y-5 bg-slate-50/50">
+                <div className="min-h-0 flex-1 overflow-y-auto p-6 space-y-5 bg-slate-50/50">
                     {/* Highlighted Top Cards Grid */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div className="relative overflow-hidden rounded-xl border border-green-200 bg-gradient-to-br from-[#047f2b] to-emerald-600 p-4 text-white shadow-sm">

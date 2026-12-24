@@ -437,7 +437,7 @@ function BakuOrdersContent() {
             </div>
 
             <Dialog open={rejectOpen} onOpenChange={setRejectOpen}>
-                <DialogContent>
+                <DialogContent className="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle>Tolak Order Mitra</DialogTitle>
                     </DialogHeader>
@@ -462,11 +462,11 @@ function BakuOrdersContent() {
 
             {/* Edit Order Dialog */}
             <Dialog open={editOpen} onOpenChange={setEditOpen}>
-                <DialogContent>
+                <DialogContent className="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle>Edit Order Mitra</DialogTitle>
                     </DialogHeader>
-                    <div className="space-y-4 py-2">
+                    <div className="space-y-4">
                         <div className="space-y-1.5">
                             <Label>Gram Target Per LP</Label>
                             <Input
@@ -509,11 +509,11 @@ function BakuOrdersContent() {
 
             {/* Delete Order Confirmation Dialog */}
             <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
-                <DialogContent>
+                <DialogContent className="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle>Hapus / Batal Order</DialogTitle>
                     </DialogHeader>
-                    <div className="space-y-2 py-2">
+                    <div className="space-y-2">
                         <p className="text-sm text-gray-700">
                             Apakah Anda yakin ingin menghapus order dari{' '}
                             <span className="font-bold text-gray-900">
