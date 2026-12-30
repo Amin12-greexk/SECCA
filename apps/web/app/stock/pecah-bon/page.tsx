@@ -2064,7 +2064,7 @@ export function PecahBonContent({ embedded = false }: { embedded?: boolean }) {
             </p>
           </div>
           <div className="flex flex-wrap items-end gap-2">
-            <div className="flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2 py-1">
+            <div className="flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-2 py-1">
               <span className="text-xs font-semibold text-gray-600">TEI-</span>
               <Input
                 value={lpDigits}
@@ -2130,13 +2130,13 @@ export function PecahBonContent({ embedded = false }: { embedded?: boolean }) {
 
         {pendingTrainerOrders.length > 0 && (
           <section className="mb-4 rounded-lg border border-amber-300 bg-white">
-            <h2 className="border-b border-gray-200 px-4 py-3 text-sm font-semibold text-gray-900">
+            <h2 className="rounded-t-lg border-b border-gray-300 bg-band px-4 py-3 text-sm font-semibold text-gray-900">
               {pendingTrainerOrders.length} order trainer/mitra menunggu
               <span className="block font-normal text-gray-600">
                 Setelah disetujui, order bisa dipakai sebagai template saat Pecah Bon.
               </span>
             </h2>
-            <div className="divide-y divide-gray-100">
+            <div className="divide-y divide-gray-200">
               {pendingTrainerOrders.map((request) => (
                 <div
                   key={request.id}
@@ -2168,7 +2168,7 @@ export function PecahBonContent({ embedded = false }: { embedded?: boolean }) {
           </section>
         )}
 
-        <div className="rounded-lg border border-gray-200 bg-white overflow-hidden">
+        <div className="rounded-lg border border-gray-300 bg-white overflow-hidden">
           {rawBatches.length === 0 ? (
             <div className="p-12 text-center text-gray-500">
               <p className="text-sm font-medium text-gray-900">Belum ada batch</p>
@@ -2181,36 +2181,36 @@ export function PecahBonContent({ embedded = false }: { embedded?: boolean }) {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="bg-gray-50 border-b border-gray-200">
-                      <th className="px-2 py-3 sm:px-4 text-left text-xs font-medium text-gray-500 w-10"></th>
-                      <th className="px-2 py-3 sm:px-4 text-left text-xs font-medium text-gray-500">
+                    <tr className="bg-thead border-b border-gray-200">
+                      <th className="px-2 py-3 sm:px-4 text-left text-xs font-medium text-gray-700 w-10"></th>
+                      <th className="px-2 py-3 sm:px-4 text-left text-xs font-medium text-gray-700">
                         Batch
                       </th>
-                      <th className="hidden px-2 py-3 sm:px-4 text-left text-xs font-medium text-gray-500 md:table-cell">
+                      <th className="hidden px-2 py-3 sm:px-4 text-left text-xs font-medium text-gray-700 md:table-cell">
                         Supplier
                       </th>
-                      <th className="hidden px-2 py-3 sm:px-4 text-left text-xs font-medium text-gray-500 md:table-cell">
+                      <th className="hidden px-2 py-3 sm:px-4 text-left text-xs font-medium text-gray-700 md:table-cell">
                         Kondisi Baku
                       </th>
-                      <th className="px-2 py-3 sm:px-4 text-right text-xs font-medium text-gray-500">
+                      <th className="px-2 py-3 sm:px-4 text-right text-xs font-medium text-gray-700">
                         Sisa Berat (gr)
                       </th>
-                      <th className="hidden px-2 py-3 sm:px-4 text-right text-xs font-medium text-gray-500 md:table-cell">
+                      <th className="hidden px-2 py-3 sm:px-4 text-right text-xs font-medium text-gray-700 md:table-cell">
                         Kadar Air
                       </th>
-                      <th className="hidden px-2 py-3 sm:px-4 text-left text-xs font-medium text-gray-500 md:table-cell">
+                      <th className="hidden px-2 py-3 sm:px-4 text-left text-xs font-medium text-gray-700 md:table-cell">
                         Tanggal
                       </th>
-                      <th className="px-2 py-3 sm:px-4 text-center text-xs font-medium text-gray-500">
+                      <th className="px-2 py-3 sm:px-4 text-center text-xs font-medium text-gray-700">
                         Aksi
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-gray-200">
                     {rawBatches.map((batch) => (
                       <React.Fragment key={batch.id}>
                         <tr
-                          className="hover:bg-gray-50 transition-colors cursor-pointer"
+                          className="hover:bg-brand-50 transition-colors cursor-pointer"
                           onClick={() => toggleExpand(batch.id)}
                         >
                           <td className="py-3 pl-2 sm:pl-4">
@@ -2335,8 +2335,8 @@ export function PecahBonContent({ embedded = false }: { embedded?: boolean }) {
                                   };
 
                                   return (
-                                    <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
-                                      <div className="flex items-center justify-between flex-wrap gap-2 border-b border-gray-200 px-3 py-2">
+                                    <div className="overflow-x-auto rounded-lg border border-gray-300 bg-white">
+                                      <div className="flex items-center justify-between flex-wrap gap-2 rounded-t-lg border-b border-gray-300 bg-band px-3 py-2">
                                         <span className="text-sm text-gray-700">
                                           Menampilkan{" "}
                                           <strong>{startIdx}</strong> -{" "}
@@ -2438,8 +2438,8 @@ export function PecahBonContent({ embedded = false }: { embedded?: boolean }) {
                                       </div>
                                       <table className="w-full text-sm">
                                         <thead>
-                                          <tr className="bg-gray-50 border-b border-gray-200">
-                                            <th className="px-3 py-2 text-center text-xs font-medium text-gray-600 w-10">
+                                          <tr className="bg-thead border-b border-gray-200">
+                                            <th className="px-3 py-2 text-center text-xs font-medium text-gray-700 w-10">
                                               <input
                                                 type="checkbox"
                                                 aria-label="Pilih semua di halaman"
@@ -2453,41 +2453,41 @@ export function PecahBonContent({ embedded = false }: { embedded?: boolean }) {
                                                 }
                                               />
                                             </th>
-                                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-600">
+                                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-700">
                                               ID Pecah Bon
                                             </th>
-                                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-600">
+                                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-700">
                                               Tanggal Pecah
                                             </th>
-                                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-600">
+                                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-700">
                                               Grade (Bentuk / Bulu / Warna)
                                             </th>
-                                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-600">
+                                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-700">
                                               Kondisi
                                             </th>
-                                            <th className="px-3 py-2 text-center text-xs font-medium text-gray-600">
+                                            <th className="px-3 py-2 text-center text-xs font-medium text-gray-700">
                                               Keping
                                             </th>
-                                            <th className="px-3 py-2 text-right text-xs font-medium text-gray-600">
+                                            <th className="px-3 py-2 text-right text-xs font-medium text-gray-700">
                                               Berat Awal
                                             </th>
-                                            <th className="px-3 py-2 text-right text-xs font-medium text-gray-600">
+                                            <th className="px-3 py-2 text-right text-xs font-medium text-gray-700">
                                               Kadar Air
                                             </th>
-                                            <th className="px-3 py-2 text-right text-xs font-medium text-gray-600">
+                                            <th className="px-3 py-2 text-right text-xs font-medium text-gray-700">
                                               Berat Kering
                                             </th>
-                                            <th className="px-3 py-2 text-center text-xs font-medium text-gray-600">
+                                            <th className="px-3 py-2 text-center text-xs font-medium text-gray-700">
                                               Aksi
                                             </th>
                                           </tr>
                                         </thead>
-                                        <tbody className="divide-y divide-gray-100">
+                                        <tbody className="divide-y divide-gray-200">
                                           {paginatedEntries.map((entry) => (
                                             <tr
                                               id={`pecah-row-${entry.id}`}
                                               key={entry.id}
-                                              className={`transition-colors ${entry.id === highlightedEntryId ? "bg-brand-100 hover:bg-brand-100" : "hover:bg-gray-50"}`}
+                                              className={`transition-colors ${entry.id === highlightedEntryId ? "bg-brand-100 hover:bg-brand-100" : "hover:bg-brand-50"}`}
                                             >
                                               <td className="px-3 py-2 text-center">
                                                 <input
@@ -2836,8 +2836,8 @@ export function PecahBonContent({ embedded = false }: { embedded?: boolean }) {
             </div>
 
             {/* Multi-entry table */}
-            <div className="flex min-h-[13rem] flex-1 shrink-0 flex-col overflow-hidden rounded-lg border border-gray-200 bg-white">
-              <div className="border-b border-gray-200 px-4 py-2 flex items-center justify-between">
+            <div className="flex min-h-[13rem] flex-1 shrink-0 flex-col overflow-hidden rounded-lg border border-gray-300 bg-white">
+              <div className="rounded-t-lg border-b border-gray-300 bg-band px-4 py-2 flex items-center justify-between">
                 <h3 className="text-sm font-semibold text-gray-900">
                   Daftar LP yang Akan Dibuat
                 </h3>
@@ -2855,7 +2855,7 @@ export function PecahBonContent({ embedded = false }: { embedded?: boolean }) {
 
               <div className="flex-1 overflow-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-gray-100 sticky top-0 z-10">
+                  <thead className="bg-thead sticky top-0 z-10">
                     <tr>
                       <th className="px-3 py-2 text-left w-20 text-xs font-semibold text-gray-700">
                         Aksi
@@ -2883,7 +2883,7 @@ export function PecahBonContent({ embedded = false }: { embedded?: boolean }) {
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-gray-200">
                     {multiEntries.map((entry, index) => {
                       const isValid =
                         entry.gradeId &&
@@ -2899,7 +2899,7 @@ export function PecahBonContent({ embedded = false }: { embedded?: boolean }) {
                         <tr
                           key={entry.id}
                           id={`pecah-row-${entry.id}`}
-                          className={`hover:bg-gray-50 ${!isValid ? "bg-red-50/30" : ""}`}
+                          className={`hover:bg-brand-50 ${!isValid ? "bg-red-50/30" : ""}`}
                         >
                           <td className="px-3 py-2">
                             <div className="flex items-center gap-1">

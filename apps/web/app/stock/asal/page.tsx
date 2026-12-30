@@ -660,7 +660,7 @@ export function StockAsalContent({ embedded = false }: { embedded?: boolean }) {
                     </div>
                 </div>
 
-                <div className="rounded-lg border border-gray-200 bg-white overflow-hidden">
+                <div className="rounded-lg border border-gray-300 bg-white overflow-hidden">
                     {rawBatches.length === 0 ? (
                         <div className="p-12 text-center text-gray-500">
                             <p className="text-sm font-medium text-gray-900">Belum ada penerimaan baku</p>
@@ -671,8 +671,8 @@ export function StockAsalContent({ embedded = false }: { embedded?: boolean }) {
                             <div className="overflow-x-auto">
                                 <table className="w-full text-sm">
                                 <thead>
-                                    <tr className="bg-gray-50 border-b border-gray-200">
-                                        <th className="px-2 py-3 sm:px-4 text-center text-xs font-medium text-gray-500">
+                                    <tr className="bg-thead border-b border-gray-200">
+                                        <th className="px-2 py-3 sm:px-4 text-center text-xs font-medium text-gray-700">
                                             <input
                                                 type="checkbox"
                                                 checked={
@@ -683,35 +683,35 @@ export function StockAsalContent({ embedded = false }: { embedded?: boolean }) {
                                                 aria-label="Pilih semua batch di halaman ini"
                                             />
                                         </th>
-                                        <th className="px-2 py-3 sm:px-4 text-left text-xs font-medium text-gray-500">
+                                        <th className="px-2 py-3 sm:px-4 text-left text-xs font-medium text-gray-700">
                                             Batch
                                         </th>
-                                        <th className="hidden px-2 py-3 sm:px-4 text-left text-xs font-medium text-gray-500 md:table-cell">
+                                        <th className="hidden px-2 py-3 sm:px-4 text-left text-xs font-medium text-gray-700 md:table-cell">
                                             Supplier
                                         </th>
-                                        <th className="hidden px-2 py-3 sm:px-4 text-left text-xs font-medium text-gray-500 md:table-cell">
+                                        <th className="hidden px-2 py-3 sm:px-4 text-left text-xs font-medium text-gray-700 md:table-cell">
                                             Kondisi Baku
                                         </th>
-                                        <th className="px-2 py-3 sm:px-4 text-right text-xs font-medium text-gray-500">
+                                        <th className="px-2 py-3 sm:px-4 text-right text-xs font-medium text-gray-700">
                                             Berat (gr)
                                         </th>
-                                        <th className="hidden px-2 py-3 sm:px-4 text-right text-xs font-medium text-gray-500 md:table-cell">
+                                        <th className="hidden px-2 py-3 sm:px-4 text-right text-xs font-medium text-gray-700 md:table-cell">
                                             Kadar Air
                                         </th>
-                                        <th className="hidden px-2 py-3 sm:px-4 text-left text-xs font-medium text-gray-500 lg:table-cell">
+                                        <th className="hidden px-2 py-3 sm:px-4 text-left text-xs font-medium text-gray-700 lg:table-cell">
                                             Catatan
                                         </th>
-                                        <th className="hidden px-2 py-3 sm:px-4 text-left text-xs font-medium text-gray-500 md:table-cell">
+                                        <th className="hidden px-2 py-3 sm:px-4 text-left text-xs font-medium text-gray-700 md:table-cell">
                                             Tanggal
                                         </th>
-                                        <th className="px-2 py-3 sm:px-4 text-center text-xs font-medium text-gray-500">
+                                        <th className="px-2 py-3 sm:px-4 text-center text-xs font-medium text-gray-700">
                                             Aksi
                                         </th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-gray-100">
+                                <tbody className="divide-y divide-gray-200">
                                     {rawBatches.map((batch) => (
-                                        <tr key={batch.id} className="hover:bg-gray-50 transition-colors">
+                                        <tr key={batch.id} className="hover:bg-brand-50 transition-colors">
                                             <td className="px-2 py-3 sm:px-4 text-center">
                                                 <input
                                                     type="checkbox"
@@ -854,7 +854,7 @@ export function StockAsalContent({ embedded = false }: { embedded?: boolean }) {
                                         </span>
                                     </div>
                                     {printBatch.notes && (
-                                        <div className="mt-3 pt-3 border-t border-gray-100">
+                                        <div className="mt-3 pt-3 border-t border-gray-200">
                                             <span className="text-gray-500 block mb-1">Catatan:</span>
                                             <span className="text-gray-700">{printBatch.notes}</span>
                                         </div>

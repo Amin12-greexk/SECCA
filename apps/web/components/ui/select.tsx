@@ -36,7 +36,7 @@ const SelectScrollUpButton = React.forwardRef<
   <SelectPrimitive.ScrollUpButton
     ref={ref}
     className={cn(
-      "flex cursor-default items-center justify-center border-b border-gray-100 bg-white py-1 text-gray-500",
+      "flex cursor-default items-center justify-center border-b border-gray-200 bg-white py-1 text-gray-500",
       className,
     )}
     {...props}
@@ -53,7 +53,7 @@ const SelectScrollDownButton = React.forwardRef<
   <SelectPrimitive.ScrollDownButton
     ref={ref}
     className={cn(
-      "flex cursor-default items-center justify-center border-t border-gray-100 bg-white py-1 text-gray-500",
+      "flex cursor-default items-center justify-center border-t border-gray-200 bg-white py-1 text-gray-500",
       className,
     )}
     {...props}
@@ -74,7 +74,7 @@ const SelectContent = React.forwardRef<
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       className={cn(
-        "z-[70] max-h-[min(24rem,var(--radix-select-content-available-height))] min-w-[8rem] overflow-hidden rounded-md border border-gray-200 bg-white shadow-md",
+        "z-[70] max-h-[min(24rem,var(--radix-select-content-available-height))] min-w-[8rem] overflow-hidden rounded-md border border-gray-300 bg-white shadow-md",
         position === "popper" && "min-w-[var(--radix-select-trigger-width)] max-w-[calc(100vw-2rem)]",
         className,
       )}

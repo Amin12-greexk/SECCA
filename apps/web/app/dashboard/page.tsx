@@ -136,7 +136,7 @@ function DashboardContent() {
             {userRole === 'mitra' ? (
                 !user.workerId ? (
                     <EmptyState
-                        className="rounded-lg border border-gray-200 bg-white"
+                        className="rounded-lg border border-gray-300 bg-white"
                         title="Akun belum terhubung ke data mitra"
                         description="Hubungi admin untuk menghubungkan akun ini."
                     />
@@ -160,11 +160,11 @@ function DashboardContent() {
                             ]}
                         />
 
-                        <div className="rounded-lg border border-gray-200 bg-white">
-                            <h2 className="border-b border-gray-200 px-4 py-3 text-sm font-semibold text-gray-900">
+                        <div className="rounded-lg border border-gray-300 bg-white">
+                            <h2 className="rounded-t-lg border-b border-gray-300 bg-band px-4 py-3 text-sm font-semibold text-gray-900">
                                 Per minggu
                             </h2>
-                            <ul className="divide-y divide-gray-100">
+                            <ul className="divide-y divide-gray-200">
                                 {[...weeklyStats.weeks].reverse().map((week) => (
                                     <li key={week.weekStart} className="flex items-center gap-4 px-4 py-3 text-sm">
                                         <span className="w-32 shrink-0 text-gray-600">
@@ -186,12 +186,12 @@ function DashboardContent() {
                     </div>
                 ) : (
                     <EmptyState
-                        className="rounded-lg border border-gray-200 bg-white"
+                        className="rounded-lg border border-gray-300 bg-white"
                         title="Belum ada data minggu ini"
                     />
                 )
             ) : userRole !== 'manager' && quickActions.length > 0 ? (
-                <ul className="divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white sm:max-w-md">
+                <ul className="divide-y divide-gray-200 rounded-lg border border-gray-300 bg-white sm:max-w-md">
                     {quickActions.map((action) => (
                         <li key={action.href}>
                             <Link

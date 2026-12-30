@@ -78,7 +78,7 @@ function ProfileContent() {
         <div className="mx-auto max-w-3xl space-y-5 px-4 py-6 sm:px-6">
             <PageHeader title="Profil Saya" />
 
-            <dl className="divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white text-sm">
+            <dl className="divide-y divide-gray-200 rounded-lg border border-gray-300 bg-white text-sm">
                 {details.map(([label, value]) => (
                     <div key={label} className="grid gap-1 px-4 py-3 sm:grid-cols-[10rem_1fr]">
                         <dt className="text-gray-600">{label}</dt>
@@ -87,7 +87,7 @@ function ProfileContent() {
                 ))}
             </dl>
 
-            <form onSubmit={handleChangePassword} className="rounded-lg border border-gray-200 bg-white p-4">
+            <form onSubmit={handleChangePassword} className="rounded-lg border border-gray-300 bg-white p-4">
                 <h2 className="text-base font-semibold text-gray-900">Ganti password</h2>
                 <p className="mt-1 text-sm text-gray-600">Minimal 6 karakter.</p>
                 <div className="mt-4 max-w-sm space-y-4">

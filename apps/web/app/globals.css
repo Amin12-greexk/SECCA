@@ -15,6 +15,30 @@
   --color-brand-700: #047a29;
   --color-brand-800: #066122;
   --color-brand-900: #084d1c;
+
+  /* Lapisan halaman, dari yang paling gelap: latar, kepala tabel, judul kartu. */
+  --color-canvas: #e4eae6;
+  --color-thead: #dbe4de;
+  --color-band: #eff4f0;
+}
+
+/* Tabel di luar Performa. Di layer base supaya kelas utility tetap menang. */
+@layer base {
+  main:not([data-page='performa']) thead {
+    background-color: var(--color-thead);
+  }
+
+  main:not([data-page='performa']) tbody > tr:nth-child(even) {
+    background-color: #f5f8f6;
+  }
+
+  main:not([data-page='performa']) :is(th, td):first-child {
+    padding-left: 0.75rem;
+  }
+
+  main:not([data-page='performa']) :is(th, td):last-child {
+    padding-right: 0.75rem;
+  }
 }
 
 :root {

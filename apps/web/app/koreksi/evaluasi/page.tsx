@@ -86,7 +86,7 @@ function KoreksiEvaluasiContent() {
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h1 className="text-xl font-semibold text-gray-900">Evaluasi Koreksi</h1>
-                    <p className="mt-1 max-w-2xl text-sm text-gray-600">
+                    <p className="mt-1 max-w-2xl text-sm text-gray-700">
                         Rekap rendemen, susut, dan by-product dari hasil setoran (per {GROUP_LABEL[groupBy].toLowerCase()}).
                     </p>
                 </div>
@@ -97,7 +97,7 @@ function KoreksiEvaluasiContent() {
             </div>
 
             {/* Filters */}
-            <div className="rounded-lg border border-gray-200 bg-white p-4">
+            <div className="rounded-lg border border-gray-300 bg-white p-4">
                 <div className="grid gap-3 md:grid-cols-[1fr_1fr_1fr_auto]">
                     <div className="space-y-1.5">
                         <label className="text-xs font-medium text-gray-600">Dari Tanggal</label>
@@ -157,13 +157,13 @@ function KoreksiEvaluasiContent() {
             />
 
             {/* Breakdown table */}
-            <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
-                <div className="border-b border-gray-200 px-4 py-3">
+            <div className="overflow-hidden rounded-lg border border-gray-300 bg-white">
+                <div className="rounded-t-lg border-b border-gray-300 bg-band px-4 py-3">
                     <p className="text-sm font-semibold text-gray-900">Rincian per {GROUP_LABEL[groupBy]}</p>
                 </div>
                 <div className="overflow-x-auto">
                     <table className="w-full text-sm">
-                        <thead className="bg-gray-50 text-xs text-gray-500">
+                        <thead className="bg-thead text-xs text-gray-700">
                             <tr>
                                 <th className="px-3 py-2 text-left">{GROUP_COLUMN_HEAD[groupBy]}</th>
                                 <th className="px-3 py-2 text-right">LP</th>
@@ -175,7 +175,7 @@ function KoreksiEvaluasiContent() {
                                 <th className="px-3 py-2 text-right">Rend. Bersih</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-100">
+                        <tbody className="divide-y divide-gray-200">
                             {loading ? (
                                 <tr>
                                     <td colSpan={8} className="px-3 py-10 text-center text-sm text-gray-500">
@@ -190,7 +190,7 @@ function KoreksiEvaluasiContent() {
                                 </tr>
                             ) : (
                                 data.groups.map((row: EvaluationMetricRow) => (
-                                    <tr key={row.key} className="hover:bg-gray-50">
+                                    <tr key={row.key} className="hover:bg-brand-50">
                                         <td className="px-3 py-2 font-medium text-gray-900">{row.label}</td>
                                         <td className="px-3 py-2 text-right tabular-nums">{row.lpCount}</td>
                                         <td className="px-3 py-2 text-right tabular-nums">{fmtGram(row.dryInGram)}</td>

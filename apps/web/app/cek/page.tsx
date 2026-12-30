@@ -99,7 +99,7 @@ export default function CekMitraPage() {
     }, []);
 
     return (
-        <div className="min-h-[100dvh] bg-gray-50">
+        <div className="min-h-[100dvh] bg-canvas">
             {!ready ? null : session ? (
                 <MitraHome session={session} onLogout={logout} onPasswordChanged={passwordChanged} />
             ) : (
@@ -158,7 +158,7 @@ function LoginForm({
             type="button"
             onClick={() => setShowSecret((v) => !v)}
             aria-label={showSecret ? 'Sembunyikan' : 'Tampilkan'}
-            className="absolute right-1.5 top-1.5 flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-gray-500 hover:bg-gray-50 hover:text-gray-700"
+            className="absolute right-1.5 top-1.5 flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-gray-600 hover:bg-gray-50 hover:text-gray-700"
         >
             {showSecret ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
         </button>
@@ -166,14 +166,14 @@ function LoginForm({
 
     return (
         <div className="mx-auto flex min-h-[100dvh] max-w-sm flex-col justify-center px-5 py-10">
-            <Link href="/" className="mb-6 inline-flex items-center gap-1 self-start text-sm text-gray-500 hover:text-gray-800">
+            <Link href="/" className="mb-6 inline-flex items-center gap-1 self-start text-sm text-gray-600 hover:text-gray-800">
                 <ArrowLeft className="h-4 w-4" /> Beranda
             </Link>
             <div className="mb-6 flex items-center gap-3">
                 <Image src="/Assets/Logo-secca.png" alt="" width={44} height={44} className="h-11 w-11 object-contain" />
                 <div>
                     <h1 className="text-xl font-semibold text-gray-900">Cek Performa &amp; Gaji</h1>
-                    <p className="text-sm text-gray-500">Khusus mitra SECCA</p>
+                    <p className="text-sm text-gray-600">Khusus mitra SECCA</p>
                 </div>
             </div>
 
@@ -189,7 +189,7 @@ function LoginForm({
                         <label htmlFor="mitra-pin" className="mb-1.5 block text-sm font-medium text-gray-700">
                             PIN
                         </label>
-                        <p className="mb-2 text-xs text-gray-500">Masukkan PIN dari perusahaan.</p>
+                        <p className="mb-2 text-xs text-gray-600">Masukkan PIN dari perusahaan.</p>
                         <div className="relative">
                             <input
                                 id="mitra-pin"
@@ -270,7 +270,7 @@ function LoginForm({
             >
                 {mode === 'pin' ? 'Sudah punya password? Masuk dengan password' : 'Belum punya password? Masuk dengan PIN'}
             </button>
-            <p className="mt-2 text-center text-xs text-gray-500">
+            <p className="mt-2 text-center text-xs text-gray-600">
                 {mode === 'pin' ? 'Lupa PIN? Tanyakan ke admin.' : 'Lupa password? Minta admin mereset.'}
             </p>
         </div>
@@ -341,7 +341,7 @@ function MitraHome({
                 </span>
                 <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold text-gray-900">{session.name}</p>
-                    <p className="truncate text-xs text-gray-500">
+                    <p className="truncate text-xs text-gray-600">
                         {isHarian ? (harianWeeks.at(-1)?.bagian ?? 'Anak harian') : (week?.level ?? 'Mitra')}
                     </p>
                 </div>
@@ -395,7 +395,7 @@ function MitraHome({
             ) : weeks.length === 0 ? (
                 <div className="rounded-lg bg-white p-6 text-center border border-gray-200">
                     <p className="font-medium text-gray-800">Data performa belum ada.</p>
-                    <p className="mt-1 text-sm text-gray-500">
+                    <p className="mt-1 text-sm text-gray-600">
                         Nama Anda belum ditemukan di rekap mingguan. Hubungi admin.
                     </p>
                 </div>
@@ -429,7 +429,7 @@ function MitraHome({
                 </>
             )}
 
-            <p className="mt-8 text-center text-xs text-gray-500">
+            <p className="mt-8 text-center text-xs text-gray-600">
                 Data dari rekap mingguan perusahaan. Ada yang salah? Hubungi admin.
             </p>
         </div>
@@ -480,12 +480,12 @@ function WeekPicker({
 function WeekSummary({ week }: { week: MitraWeek }) {
     const gap = week.capacity != null && week.target != null ? week.capacity - week.target : null;
     return (
-        <section className="overflow-hidden rounded-lg bg-white border border-gray-200">
+        <section className="overflow-hidden rounded-lg bg-white border border-gray-300">
             <div className="bg-brand-700 px-5 py-4 text-white">
                 <p className="text-xs font-medium text-white/90">Total gaji minggu ini</p>
                 <p className="mt-0.5 text-3xl font-semibold">{fmtRp(week.pay.total)}</p>
             </div>
-            <div className="grid grid-cols-3 divide-x divide-gray-100">
+            <div className="grid grid-cols-3 divide-x divide-gray-200">
                 <Stat label="Kapasitas">
                     {week.isBulanan ? (
                         'Bulanan'
@@ -497,20 +497,20 @@ function WeekSummary({ week }: { week: MitraWeek }) {
                             {fmtId(week.capacity, 1)}
                         </span>
                     )}
-                    <span className="block text-xs font-normal text-gray-500">g / HK</span>
+                    <span className="block text-xs font-normal text-gray-600">g / HK</span>
                 </Stat>
                 <Stat label="Barang jadi">
                     {week.bjd == null ? '–' : fmtId(week.bjd, 1)}
-                    <span className="block text-xs font-normal text-gray-500">gram</span>
+                    <span className="block text-xs font-normal text-gray-600">gram</span>
                 </Stat>
                 <Stat label="Hari kerja">
                     {week.hk == null ? '–' : fmtId(week.hk, 0)}
-                    <span className="block text-xs font-normal text-gray-500">hari</span>
+                    <span className="block text-xs font-normal text-gray-600">hari</span>
                 </Stat>
             </div>
             {gap != null ? (
                 <p
-                    className={`border-t border-gray-100 px-5 py-2.5 text-sm ${gap >= 0 ? 'text-brand-700' : 'text-amber-700'}`}
+                    className={`border-t border-gray-200 px-5 py-2.5 text-sm ${gap >= 0 ? 'text-brand-700' : 'text-amber-700'}`}
                 >
                     Target {fmtId(week.target ?? 0, 0)} g/HK ·{' '}
                     <b>{gap >= 0 ? 'Tercapai' : `Kurang ${fmtId(-gap, 1)} g/HK`}</b>
@@ -523,7 +523,7 @@ function WeekSummary({ week }: { week: MitraWeek }) {
 function Stat({ label, children }: { label: string; children: React.ReactNode }) {
     return (
         <div className="px-3 py-3 text-center">
-            <p className="text-xs text-gray-500">{label}</p>
+            <p className="text-xs text-gray-600">{label}</p>
             <p className="mt-0.5 text-lg font-semibold text-gray-900">{children}</p>
         </div>
     );
@@ -539,7 +539,7 @@ function PerformaTab({ weeks }: { weeks: MitraWeek[] }) {
             {hasCapacity ? (
                 <>
                     <LazyEChart option={option} height={240} />
-                    <div className="mt-2 flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-gray-500">
+                    <div className="mt-2 flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-gray-600">
                         {CAPACITY_BANDS.filter((b) => b.key !== 'purple').map((band) => (
                             <span key={band.key} className="inline-flex items-center gap-1">
                                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: band.color }} />
@@ -549,7 +549,7 @@ function PerformaTab({ weeks }: { weeks: MitraWeek[] }) {
                     </div>
                 </>
             ) : (
-                <p className="py-8 text-center text-sm text-gray-500">Belum ada data kapasitas.</p>
+                <p className="py-8 text-center text-sm text-gray-600">Belum ada data kapasitas.</p>
             )}
         </section>
     );
@@ -568,10 +568,10 @@ function GajiTab({
 }) {
     const total = weeks.reduce((sum, w) => sum + (w.pay.total ?? 0), 0);
     return (
-        <section className="overflow-hidden rounded-lg bg-white border border-gray-200">
-            <div className="flex items-baseline justify-between border-b border-gray-100 px-4 py-3">
-                <span className="text-sm text-gray-500">{weeks.length} minggu</span>
-                <span className="text-sm text-gray-500">
+        <section className="overflow-hidden rounded-lg bg-white border border-gray-300">
+            <div className="flex items-baseline justify-between rounded-t-lg border-b border-gray-300 bg-band px-4 py-3">
+                <span className="text-sm text-gray-600">{weeks.length} minggu</span>
+                <span className="text-sm text-gray-600">
                     Total <b className="text-gray-900">{fmtRp(total)}</b>
                 </span>
             </div>
@@ -604,11 +604,11 @@ function PayDetail({ week }: { week: MitraWeek }) {
                 .filter(([, value]) => value != null && value !== 0)
                 .map(([label, value, cls]) => (
                     <div key={label} className="flex justify-between">
-                        <dt className="text-gray-500">{label}</dt>
+                        <dt className="text-gray-600">{label}</dt>
                         <dd className={cls ?? 'text-gray-800'}>{fmtRp(value)}</dd>
                     </div>
                 ))}
-            <div className="flex justify-between border-t border-gray-100 pt-1.5 font-semibold">
+            <div className="flex justify-between border-t border-gray-200 pt-1.5 font-semibold">
                 <dt>Total</dt>
                 <dd className="text-brand-700">{fmtRp(pay.total)}</dd>
             </div>
@@ -629,10 +629,10 @@ function BjdTab({
 }) {
     const total = weeks.reduce((sum, w) => sum + (w.bjd ?? 0), 0);
     return (
-        <section className="overflow-hidden rounded-lg bg-white border border-gray-200">
-            <div className="flex items-baseline justify-between border-b border-gray-100 px-4 py-3">
-                <span className="text-sm text-gray-500">{weeks.length} minggu</span>
-                <span className="text-sm text-gray-500">
+        <section className="overflow-hidden rounded-lg bg-white border border-gray-300">
+            <div className="flex items-baseline justify-between rounded-t-lg border-b border-gray-300 bg-band px-4 py-3">
+                <span className="text-sm text-gray-600">{weeks.length} minggu</span>
+                <span className="text-sm text-gray-600">
                     Total <b className="text-gray-900">{fmtId(total, 1)} g</b>
                 </span>
             </div>
@@ -644,7 +644,7 @@ function BjdTab({
                     <span className="text-right">
                         <b className="text-gray-900">{w.bjd == null ? '–' : `${fmtId(w.bjd, 1)} g`}</b>
                         {w.capacity != null ? (
-                            <span className="ml-1.5 inline-flex items-center gap-1 text-xs text-gray-500">
+                            <span className="ml-1.5 inline-flex items-center gap-1 text-xs text-gray-600">
                                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: w.band?.color }} />
                                 {fmtId(w.capacity, 1)}/HK
                             </span>
@@ -672,8 +672,8 @@ function BjdDetail({ week }: { week: MitraWeek }) {
             {week.lpRows.length > 0 ? (
                 <div className="overflow-x-auto">
                     <table className="w-full text-xs">
-                        <thead className="text-gray-500">
-                            <tr className="border-b border-gray-100">
+                        <thead className="text-gray-700">
+                            <tr className="border-b border-gray-200">
                                 <th className="py-1.5 text-left font-medium">No. LP</th>
                                 <th className="py-1.5 text-right font-medium">Baku (g)</th>
                                 <th className="py-1.5 text-right font-medium">BJD (g)</th>
@@ -686,7 +686,7 @@ function BjdDetail({ week }: { week: MitraWeek }) {
                                     <td className="py-1.5 text-gray-700">
                                         {lp.lpNumber ?? '–'}
                                         {lp.workerNames.length > 1 ? (
-                                            <span className="ml-1 text-xs text-gray-500">(bersama)</span>
+                                            <span className="ml-1 text-xs text-gray-600">(bersama)</span>
                                         ) : null}
                                     </td>
                                     <td className="py-1.5 text-right">{lp.totalBakuBasah == null ? '–' : fmtId(lp.totalBakuBasah, 1)}</td>
@@ -705,7 +705,7 @@ function BjdDetail({ week }: { week: MitraWeek }) {
 function Mini({ label, value }: { label: string; value: string }) {
     return (
         <div className="rounded-lg bg-gray-50 px-2 py-2">
-            <p className="text-xs text-gray-500">{label}</p>
+            <p className="text-xs text-gray-600">{label}</p>
             <p className="font-semibold text-gray-800">{value}</p>
         </div>
     );
@@ -722,15 +722,15 @@ function HarianView({ weeks }: { weeks: HarianWeek[] }) {
     return (
         <>
             <WeekPicker weeks={weeks} current={current} onChange={setIndex} />
-            <section className="overflow-hidden rounded-lg bg-white border border-gray-200">
+            <section className="overflow-hidden rounded-lg bg-white border border-gray-300">
                 <div className="bg-brand-700 px-5 py-4 text-white">
                     <p className="text-xs font-medium text-white/90">Total gaji minggu ini</p>
                     <p className="mt-0.5 text-3xl font-semibold">{fmtRp(week.total)}</p>
                 </div>
-                <div className="grid grid-cols-2 divide-x divide-gray-100">
+                <div className="grid grid-cols-2 divide-x divide-gray-200">
                     <Stat label="Hari kerja">
                         {week.hariKerja == null ? (week.hariKerjaRaw ?? '–') : fmtId(week.hariKerja, 0)}
-                        <span className="block text-xs font-normal text-gray-500">hari</span>
+                        <span className="block text-xs font-normal text-gray-600">hari</span>
                     </Stat>
                     <Stat label="Bagian">
                         <span className="text-base">{week.bagian ?? '–'}</span>
@@ -738,12 +738,12 @@ function HarianView({ weeks }: { weeks: HarianWeek[] }) {
                 </div>
             </section>
 
-            <section className="mt-4 overflow-hidden rounded-lg bg-white border border-gray-200">
-                <div className="flex items-baseline justify-between border-b border-gray-100 px-4 py-3">
+            <section className="mt-4 overflow-hidden rounded-lg bg-white border border-gray-300">
+                <div className="flex items-baseline justify-between rounded-t-lg border-b border-gray-300 bg-band px-4 py-3">
                     <span className="flex items-center gap-1.5 text-sm font-medium text-gray-700">
                         Riwayat gaji
                     </span>
-                    <span className="text-sm text-gray-500">
+                    <span className="text-sm text-gray-600">
                         {weeks.length} minggu · <b className="text-gray-900">{fmtRp(total)}</b>
                     </span>
                 </div>
@@ -767,17 +767,17 @@ function HarianPayDetail({ week }: { week: HarianWeek }) {
                 .filter(([, value]) => value != null && value !== 0)
                 .map(([label, value]) => (
                     <div key={label} className="flex justify-between">
-                        <dt className="text-gray-500">{label}</dt>
+                        <dt className="text-gray-600">{label}</dt>
                         <dd className="text-gray-800">{fmtRp(value)}</dd>
                     </div>
                 ))}
             {week.potongan ? (
                 <div className="flex justify-between">
-                    <dt className="text-gray-500">Potongan</dt>
+                    <dt className="text-gray-600">Potongan</dt>
                     <dd className="text-red-700">−{fmtRp(week.potongan)}</dd>
                 </div>
             ) : null}
-            <div className="flex justify-between border-t border-gray-100 pt-1.5 font-semibold">
+            <div className="flex justify-between border-t border-gray-200 pt-1.5 font-semibold">
                 <dt>Total</dt>
                 <dd className="text-brand-700">{fmtRp(week.total)}</dd>
             </div>
@@ -806,7 +806,7 @@ function HistoryList<W extends { key: string; label: string }>({
     // Terbaru di atas.
     const ordered = weeks.map((w, i) => ({ w, i })).reverse();
     return (
-        <ul className="divide-y divide-gray-100">
+        <ul className="divide-y divide-gray-200">
             {ordered.map(({ w, i }) => {
                 const isOpen = open === w.key;
                 return (
@@ -821,11 +821,11 @@ function HistoryList<W extends { key: string; label: string }>({
                         >
                             <span className="min-w-0 flex-1">
                                 <span className="block truncate text-sm font-medium text-gray-800">{w.label}</span>
-                                <span className="block text-xs text-gray-500">{sub(w)}</span>
+                                <span className="block text-xs text-gray-600">{sub(w)}</span>
                             </span>
                             <span className="shrink-0 text-sm">{right(w)}</span>
                             <ChevronDown
-                                className={`h-4 w-4 shrink-0 text-gray-500 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                                className={`h-4 w-4 shrink-0 text-gray-600 transition-transform ${isOpen ? 'rotate-180' : ''}`}
                             />
                         </button>
                         {isOpen ? <div className="px-4 pb-4">{detail(w)}</div> : null}

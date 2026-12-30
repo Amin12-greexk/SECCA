@@ -524,7 +524,7 @@ function BarangJadiContent() {
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 className="text-xl font-semibold text-gray-900">Master Barang Jadi</h1>
-            <p className="mt-1 max-w-2xl text-sm text-gray-600">
+            <p className="mt-1 max-w-2xl text-sm text-gray-700">
               Pilih barang jadi, lalu atur by product dan grade hasilnya.
             </p>
           </div>
@@ -536,7 +536,7 @@ function BarangJadiContent() {
         <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
           {/* Kolom Kiri: Master List Barang Jadi */}
           <div className="space-y-4">
-            <div className="rounded-lg border border-gray-200 bg-white p-4">
+            <div className="rounded-lg border border-gray-300 bg-white p-4">
               <h2 className="mb-3 text-sm font-semibold text-gray-900">Tambah barang jadi</h2>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
                 <div className="flex-1 space-y-1">
@@ -555,7 +555,7 @@ function BarangJadiContent() {
               </div>
             </div>
 
-            <div className="rounded-lg border border-gray-200 bg-white p-4">
+            <div className="rounded-lg border border-gray-300 bg-white p-4">
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-gray-900">Daftar Barang Jadi</h2>
                 <span className="text-sm text-gray-600">{sortedBarangJadi.length}</span>
@@ -651,7 +651,7 @@ function BarangJadiContent() {
           </div>
 
           {/* Kolom Kanan: Detail Komponen */}
-          <div className="rounded-lg border border-gray-200 bg-white p-4 lg:sticky lg:top-[88px]">
+          <div className="rounded-lg border border-gray-300 bg-white p-4 lg:sticky lg:top-[88px]">
             <h2 className="mb-4 text-base font-semibold text-gray-900">
               {selectedBarangJadi ? selectedBarangJadi.name : 'Komponen'}
             </h2>
@@ -669,7 +669,7 @@ function BarangJadiContent() {
                        Belum ada by product.
                      </div>
                   ) : (
-                    <div className="divide-y divide-gray-100 border-y border-gray-100">
+                    <div className="divide-y divide-gray-200 border-y border-gray-200">
                        {attachedByProducts.map((item) => (
                          <div key={item.id} className="flex flex-wrap items-center justify-between gap-x-3 py-1.5">
                            {editingByProductId === item.id ? (
@@ -735,7 +735,7 @@ function BarangJadiContent() {
                       Belum ada grade hasil.
                     </div>
                   ) : (
-                    <div className="divide-y divide-gray-100 border-y border-gray-100">
+                    <div className="divide-y divide-gray-200 border-y border-gray-200">
                       {attachedResultGrades.map((item) => (
                         <div key={item.id} className="flex flex-wrap items-center justify-between gap-x-3 py-1.5">
                           {editingResultGradeId === item.id ? (

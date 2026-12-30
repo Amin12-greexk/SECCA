@@ -107,7 +107,7 @@ function MitraOrderContent() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                         <h1 className="text-xl font-semibold text-gray-900">Rak Mitra Order</h1>
-                        <p className="mt-1 max-w-2xl text-sm text-gray-600">
+                        <p className="mt-1 max-w-2xl text-sm text-gray-700">
                             LP dari baku yang menunggu dialokasikan ke mitra sesuai order.
                         </p>
                     </div>
@@ -130,7 +130,7 @@ function MitraOrderContent() {
                     ]}
                 />
 
-                <div className="rounded-lg border border-gray-200 bg-white p-4">
+                <div className="rounded-lg border border-gray-300 bg-white p-4">
                     <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
                         <div className="space-y-1.5 xl:col-span-2">
                             <p className="text-xs font-medium text-gray-600">Cari LP / Grade</p>
@@ -220,7 +220,7 @@ function MitraOrderContent() {
                         </div>
                     ) : (
                         lots.map((lot) => (
-                            <div key={lot.id} className="rounded-lg border border-gray-200 bg-white p-4">
+                            <div key={lot.id} className="rounded-lg border border-gray-300 bg-white p-4">
                                 <div className="flex items-start justify-between gap-2">
                                     <div>
                                         <p className="font-medium text-gray-900">{lot.externalId ?? lot.lotNumber}</p>
@@ -239,10 +239,10 @@ function MitraOrderContent() {
                     )}
                 </div>
 
-                <div className="hidden overflow-hidden rounded-lg border border-gray-200 bg-white md:block">
+                <div className="hidden overflow-hidden rounded-lg border border-gray-300 bg-white md:block">
                     <div className="max-h-[65vh] overflow-auto">
                         <table className="w-full text-sm">
-                            <thead className="sticky top-0 bg-gray-50 text-xs text-gray-500">
+                            <thead className="sticky top-0 bg-thead text-xs text-gray-700">
                                 <tr>
                                     <th className="px-3 py-2 text-left">Nomor LP</th>
                                     <th className="px-3 py-2 text-left">Grade</th>
@@ -252,7 +252,7 @@ function MitraOrderContent() {
                                     <th className="px-3 py-2 text-left">Cetak</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-gray-100">
+                            <tbody className="divide-y divide-gray-200">
                                 {loading ? (
                                     <tr>
                                         <td colSpan={6} className="px-3 py-8 text-center text-sm text-gray-500">
@@ -285,7 +285,7 @@ function MitraOrderContent() {
                     </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gray-200 bg-white p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gray-300 bg-white p-3">
                     <p className="text-xs text-gray-500">
                         Halaman {page} dari {totalPages}
                     </p>

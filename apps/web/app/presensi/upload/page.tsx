@@ -101,7 +101,7 @@ function UploadContent() {
                         </button>
                     </div>
 
-                    <div className="rounded-lg border border-gray-200 bg-white p-4 text-sm text-gray-600">
+                    <div className="rounded-lg border border-gray-300 bg-white p-4 text-sm text-gray-600">
                         <p className="font-semibold text-gray-800">Format file</p>
                         <ul className="mt-2 list-disc space-y-1 pl-5 leading-relaxed">
                             <li>Satu sheet per bulan (AGUSTUS, SEPTEMBER, OKTOBER, ...).</li>

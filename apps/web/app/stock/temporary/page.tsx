@@ -10,7 +10,7 @@ export default function TemporaryPage() {
             <div className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
                 <PageHeader title="Rak Penempatan Sementara" />
                 <EmptyState
-                    className="rounded-lg border border-gray-200 bg-white"
+                    className="rounded-lg border border-gray-300 bg-white"
                     title="Halaman ini belum tersedia"
                     description="Isi rak bisa dilihat di menu Stock, bagian Rak."
                 />

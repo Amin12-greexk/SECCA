@@ -459,16 +459,16 @@ function AdminRulesContent() {
                     <h1 className="text-xl font-semibold text-gray-900">
                         Manajemen Data
                     </h1>
-                    <p className="mt-1 max-w-2xl text-sm text-gray-600">
+                    <p className="mt-1 max-w-2xl text-sm text-gray-700">
                         Tarif grade, aturan kelembaban, preset pecah bon, dan basis perhitungan upah mitra.
                     </p>
                 </div>
 
                 {/* ── CARD: Manager Preference Setting (WET vs DRY) ── */}
-                <div className="flex flex-col gap-3 rounded-lg border border-gray-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-3 rounded-lg border border-gray-300 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h2 className="text-sm font-semibold text-gray-900">Basis pembelian bahan baku mitra</h2>
-                        <p className="mt-1 max-w-2xl text-sm text-gray-600">
+                        <p className="mt-1 max-w-2xl text-sm text-gray-700">
                             Berat yang &quot;dibeli&quot; mitra saat ambil LP: basah (sebelum potong kadar air) atau kering (sesudahnya).
                         </p>
                     </div>
@@ -513,7 +513,7 @@ function AdminRulesContent() {
 
                 {/* Result Grade Tariffs Tab */}
                 {activeTab === 'resultTariffs' && (
-                    <div className="rounded-lg border border-gray-200 bg-white p-4">
+                    <div className="rounded-lg border border-gray-300 bg-white p-4">
                         <div className="flex items-center justify-between mb-4">
                             <div>
                                 <h2 className="text-base font-semibold text-gray-900">Tarif Grade Hasil Barang Jadi</h2>
@@ -563,7 +563,7 @@ function AdminRulesContent() {
                         {/* Tabel Tarif Grade Hasil */}
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
-                                <thead className="bg-gray-50 font-semibold text-gray-600">
+                                <thead className="bg-thead font-semibold text-gray-700">
                                     <tr>
                                         <th className="px-4 py-3 text-left">Nama Grade Hasil</th>
                                         <th className="px-4 py-3 text-right">Tarif (Rp / Gram)</th>
@@ -571,7 +571,7 @@ function AdminRulesContent() {
                                         <th className="px-4 py-3 text-center">Aksi</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-gray-100">
+                                <tbody className="divide-y divide-gray-200">
                                     {resultTariffsLoading ? (
                                         <tr>
                                             <td colSpan={4} className="px-4 py-8 text-center text-gray-500">Memuat tarif grade hasil...</td>
@@ -582,7 +582,7 @@ function AdminRulesContent() {
                                         </tr>
                                     ) : (
                                         resultTariffs.map((item) => (
-                                            <tr key={item.id} className="hover:bg-gray-50">
+                                            <tr key={item.id} className="hover:bg-brand-50">
                                                 <td className="px-4 py-3 font-semibold text-gray-900">{item.resultGradeType?.name ?? '-'}</td>
                                                 <td className="px-4 py-3 text-right font-medium tabular-nums text-gray-900">{formatCurrency(item.rateRpPerGram)} / g</td>
                                                 <td className="px-4 py-3 text-gray-600">{formatDate(item.effectiveFrom)}</td>
@@ -623,7 +623,7 @@ function AdminRulesContent() {
 
                 {/* Grade Tariffs Tab */}
                 {activeTab === 'tariffs' && (
-                    <div className="rounded-lg border border-gray-200 bg-white p-4">
+                    <div className="rounded-lg border border-gray-300 bg-white p-4">
                         <div className="flex items-center justify-between mb-4">
                             <h2 className="text-base font-semibold text-gray-900">Tarif Grade Baku</h2>
                             <Button type="button" variant="outline" size="sm" onClick={loadTariffs}>
@@ -774,7 +774,7 @@ function AdminRulesContent() {
                             <div className="overflow-x-auto">
                                 <table className="w-full whitespace-nowrap text-sm">
                                     <thead>
-                                        <tr className="border-b border-gray-200 text-left text-gray-500">
+                                        <tr className="border-b border-gray-200 text-left text-gray-700">
                                             <th className="py-3 pr-4 font-medium">Bentuk</th>
                                             <th className="py-3 pr-4 font-medium">Bulu</th>
                                             <th className="py-3 pr-4 font-medium">Warna</th>
@@ -786,7 +786,7 @@ function AdminRulesContent() {
                                     </thead>
                                     <tbody>
                                         {tariffs.map((item) => (
-                                            <tr key={item.id} className="border-b border-gray-100">
+                                            <tr key={item.id} className="border-b border-gray-200">
                                                 <td className="py-3 pr-4 font-medium text-gray-900">
                                                     {item.shapeGrade?.code || item.shapeGradeId}
                                                 </td>
@@ -838,7 +838,7 @@ function AdminRulesContent() {
 
                 {/* Moisture Rules Tab */}
                 {activeTab === 'moisture' && (
-                    <div className="rounded-lg border border-gray-200 bg-white p-4">
+                    <div className="rounded-lg border border-gray-300 bg-white p-4">
                         <div className="flex items-center justify-between mb-4">
                             <h2 className="text-base font-semibold text-gray-900">Daftar Aturan Kelembaban</h2>
                             <Button type="button" variant="outline" size="sm" onClick={loadMoistureRules}>
@@ -863,7 +863,7 @@ function AdminRulesContent() {
                             <div className="overflow-x-auto">
                                 <table className="w-full whitespace-nowrap text-sm">
                                     <thead>
-                                        <tr className="border-b border-gray-200 text-left text-gray-500">
+                                        <tr className="border-b border-gray-200 text-left text-gray-700">
                                             <th className="py-3 pr-4 font-medium">Grade</th>
                                             <th className="py-3 pr-4 font-medium">Supplier</th>
                                             <th className="py-3 pr-4 font-medium">Kelembaban (bps)</th>
@@ -873,7 +873,7 @@ function AdminRulesContent() {
                                     </thead>
                                     <tbody>
                                         {moistureRules.map((item) => (
-                                            <tr key={item.id} className="border-b border-gray-100">
+                                            <tr key={item.id} className="border-b border-gray-200">
                                                 <td className="py-3 pr-4 text-gray-700">
                                                     {item.grade?.name || item.gradeId || '-'}
                                                 </td>
@@ -908,7 +908,7 @@ function AdminRulesContent() {
 
                 {/* Pecah Bon Presets Tab */}
                 {activeTab === 'presets' && (
-                    <div className="rounded-lg border border-gray-200 bg-white p-4">
+                    <div className="rounded-lg border border-gray-300 bg-white p-4">
                         <div className="flex items-center justify-between mb-4">
                             <h2 className="text-base font-semibold text-gray-900">Daftar Preset Pecah Bon</h2>
                             <Button type="button" variant="outline" size="sm" onClick={loadPresets}>
@@ -933,7 +933,7 @@ function AdminRulesContent() {
                             <div className="overflow-x-auto">
                                 <table className="w-full whitespace-nowrap text-sm">
                                     <thead>
-                                        <tr className="border-b border-gray-200 text-left text-gray-500">
+                                        <tr className="border-b border-gray-200 text-left text-gray-700">
                                             <th className="py-3 pr-4 font-medium">Nama</th>
                                             <th className="py-3 pr-4 font-medium">Berat (gram)</th>
                                             <th className="py-3 pr-4 font-medium">Status</th>
@@ -942,7 +942,7 @@ function AdminRulesContent() {
                                     </thead>
                                     <tbody>
                                         {presets.map((item) => (
-                                            <tr key={item.id} className="border-b border-gray-100">
+                                            <tr key={item.id} className="border-b border-gray-200">
                                                 <td className="py-3 pr-4 font-medium text-gray-900">
                                                     {item.name}
                                                 </td>
@@ -972,7 +972,7 @@ function AdminRulesContent() {
                     </div>
                 )}
 
-                <div className="rounded-lg border border-gray-200 bg-white p-4">
+                <div className="rounded-lg border border-gray-300 bg-white p-4">
                     <div className="mb-4 flex items-center justify-between">
                         <div>
                             <h2 className="text-base font-semibold text-gray-900">Histori Perubahan Tarif</h2>
@@ -989,7 +989,7 @@ function AdminRulesContent() {
                     ) : (
                         <div className="max-h-80 overflow-auto">
                             <table className="w-full text-sm">
-                                <thead className="sticky top-0 bg-gray-50 text-left text-xs text-gray-500">
+                                <thead className="sticky top-0 bg-thead text-left text-xs text-gray-700">
                                     <tr>
                                         <th className="px-3 py-2">Tanggal</th>
                                         <th className="px-3 py-2">Pengguna</th>
@@ -998,7 +998,7 @@ function AdminRulesContent() {
                                         <th className="px-3 py-2">Aksi</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-gray-100">
+                                <tbody className="divide-y divide-gray-200">
                                     {tariffAudits.map((audit) => (
                                         <tr key={audit.id}>
                                             <td className="px-3 py-2 text-gray-600">{new Date(audit.changedAt).toLocaleString('id-ID')}</td>

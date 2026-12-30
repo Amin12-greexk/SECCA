@@ -147,7 +147,7 @@ function RoomsContent() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 className="text-xl font-semibold text-gray-900">Manajemen Ruang Produksi</h1>
-            <p className="mt-1 max-w-2xl text-sm text-gray-600">
+            <p className="mt-1 max-w-2xl text-sm text-gray-700">
               Ruang di pabrik atau miniplant.
             </p>
           </div>
@@ -157,18 +157,18 @@ function RoomsContent() {
           </Button>
         </div>
 
-        <div className="rounded-lg border border-gray-200 bg-white overflow-hidden">
+        <div className="rounded-lg border border-gray-300 bg-white overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-200 bg-gray-50 text-left text-xs text-gray-600">
+                <tr className="border-b border-gray-200 bg-thead text-left text-xs text-gray-700">
                   <th className="px-4 py-3">Kode</th>
                   <th className="px-4 py-3">Nama</th>
                   <th className="px-4 py-3">Tipe</th>
                   <th className="px-4 py-3 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-gray-200">
                 {loading ? (
                   <tr>
                     <td colSpan={4} className="px-4 py-8 text-center text-gray-500">
@@ -183,7 +183,7 @@ function RoomsContent() {
                   </tr>
                 ) : (
                   rooms.map((room) => (
-                    <tr key={room.id} className="hover:bg-gray-50 text-gray-700 transition-colors">
+                    <tr key={room.id} className="hover:bg-brand-50 text-gray-700 transition-colors">
                       <td className="px-4 py-3 font-medium text-gray-900">{room.code}</td>
                       <td className="px-4 py-3">{room.name}</td>
                       <td className="px-4 py-3">

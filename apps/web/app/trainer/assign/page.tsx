@@ -175,7 +175,7 @@ function TrainerAssignContent() {
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h1 className="text-xl font-semibold text-gray-900">Assign LP ke Mitra</h1>
-                    <p className="mt-1 max-w-2xl text-sm text-gray-600">
+                    <p className="mt-1 max-w-2xl text-sm text-gray-700">
                         Ambil LP dari Rak Order Mitra lalu assign ke mitra binaan.
                     </p>
                 </div>
@@ -195,7 +195,7 @@ function TrainerAssignContent() {
                 ]}
             />
 
-            <div className="rounded-lg border border-gray-200 bg-white p-4">
+            <div className="rounded-lg border border-gray-300 bg-white p-4">
                 <div className="grid gap-3 md:grid-cols-[1fr_1fr_auto]">
                     <div className="space-y-1.5">
                         <p className="text-xs font-medium text-gray-600">Mitra Tujuan</p>
@@ -232,8 +232,8 @@ function TrainerAssignContent() {
                 </div>
             </div>
 
-            <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
-                <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
+            <div className="overflow-hidden rounded-lg border border-gray-300 bg-white">
+                <div className="flex items-center justify-between rounded-t-lg border-b border-gray-300 bg-band px-4 py-3">
                     <div>
                         <p className="text-sm font-semibold text-gray-900">LP di Rak Order Mitra</p>
                     </div>
@@ -243,7 +243,7 @@ function TrainerAssignContent() {
                 </div>
                 <div className="max-h-[65vh] overflow-auto">
                     <table className="w-full text-sm">
-                        <thead className="sticky top-0 bg-gray-50 text-xs text-gray-500">
+                        <thead className="sticky top-0 bg-thead text-xs text-gray-700">
                             <tr>
                                 <th className="px-3 py-2 text-left">Pilih</th>
                                 <th className="px-3 py-2 text-left">Nomor LP</th>
@@ -252,7 +252,7 @@ function TrainerAssignContent() {
                                 <th className="hidden px-3 py-2 text-left sm:table-cell">Status</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-100">
+                        <tbody className="divide-y divide-gray-200">
                             {loading ? (
                                 <tr>
                                     <td colSpan={5} className="px-3 py-8 text-center text-sm text-gray-500">

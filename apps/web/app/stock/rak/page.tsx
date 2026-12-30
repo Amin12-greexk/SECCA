@@ -645,8 +645,8 @@ function RackContent() {
                     const stats = totals[key];
 
                     return (
-                        <section key={key} className="rounded-lg border border-gray-200 bg-white">
-                            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-gray-200 px-4 py-3">
+                        <section key={key} className="rounded-lg border border-gray-300 bg-white">
+                            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 rounded-t-lg border-b border-gray-300 bg-band px-4 py-3">
                                 <h2 className="text-sm font-semibold text-gray-900">
                                     {rack.title}
                                     <span className="block font-normal text-gray-600">{rack.description}</span>
@@ -691,7 +691,7 @@ function RackContent() {
                             ) : (
                                 <div className="max-h-[calc(100vh-300px)] min-h-64 overflow-auto">
                                     <table className="w-full text-left text-sm">
-                                        <thead className="sticky top-0 z-10 bg-gray-50 text-xs text-gray-600">
+                                        <thead className="sticky top-0 z-10 bg-thead text-xs text-gray-700">
                                             <tr>
                                                 <th className="px-4 py-2.5 font-medium">LP</th>
                                                 <th className="hidden px-3 py-2.5 font-medium sm:table-cell">Grade</th>
@@ -705,7 +705,7 @@ function RackContent() {
                                                 </th>
                                             </tr>
                                         </thead>
-                                        <tbody className="divide-y divide-gray-100">
+                                        <tbody className="divide-y divide-gray-200">
                                             {lots.map((lot) => (
                                                 <tr
                                                     key={lot.id}
@@ -784,7 +784,7 @@ function RackContent() {
             {/* Context Menu */}
             {contextMenu && (
                 <div
-                    className="fixed z-[100] min-w-[200px] overflow-hidden rounded-md border border-gray-200 bg-white p-1 shadow-md animate-in fade-in zoom-in-95 duration-100"
+                    className="fixed z-[100] min-w-[200px] overflow-hidden rounded-md border border-gray-300 bg-white p-1 shadow-md animate-in fade-in zoom-in-95 duration-100"
                     style={{
                         top: Math.min(contextMenu.y, window.innerHeight - 140),
                         left: Math.min(contextMenu.x, window.innerWidth - 216),

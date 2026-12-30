@@ -235,7 +235,7 @@ function BakuOrdersContent() {
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h1 className="text-xl font-semibold text-gray-900">Order Mitra</h1>
-                        <p className="mt-1 max-w-2xl text-sm text-gray-600">
+                        <p className="mt-1 max-w-2xl text-sm text-gray-700">
                             Order dari trainer diproses lebih dulu.
                         </p>
                     </div>
@@ -298,7 +298,7 @@ function BakuOrdersContent() {
                             return (
                                 <div
                                     key={request.id}
-                                    className="rounded-lg border border-gray-200 bg-white p-4"
+                                    className="rounded-lg border border-gray-300 bg-white p-4"
                                 >
                                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                                         <div className="space-y-1">

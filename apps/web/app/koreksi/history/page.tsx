@@ -633,7 +633,7 @@ function KoreksiHistoryContent() {
             <h1 className="text-xl font-semibold text-gray-900">
               Riwayat Setoran & Pecah Bon
             </h1>
-            <p className="mt-1 max-w-2xl text-sm text-gray-600">
+            <p className="mt-1 max-w-2xl text-sm text-gray-700">
               {viewTab === "manager"
                 ? "Rekap setoran, tarif grade, dan upah."
                 : "Penimbangan pecah bon, kadar air, dan status setoran."}
@@ -683,7 +683,7 @@ function KoreksiHistoryContent() {
         )}
 
         {/* ── Filters Bar ── */}
-        <div className="rounded-lg border border-gray-200 bg-white p-4">
+        <div className="rounded-lg border border-gray-300 bg-white p-4">
           <div className="grid gap-3 md:grid-cols-[1.5fr_1fr_1fr_auto]">
             <div className="space-y-1">
               <Label htmlFor="searchQuery">Cari LP / Pekerja / Grade</Label>
@@ -741,7 +741,7 @@ function KoreksiHistoryContent() {
           </div>
 
           {viewTab === "operasional" ? (
-            <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-gray-100 pt-3">
+            <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-gray-200 pt-3">
               <Label className="text-xs font-medium text-gray-500">
                 Status Setoran:
               </Label>
@@ -783,7 +783,7 @@ function KoreksiHistoryContent() {
         </div>
 
         {/* ── Main Data Table ── */}
-        <div className="rounded-lg border border-gray-200 bg-white p-4">
+        <div className="rounded-lg border border-gray-300 bg-white p-4">
           <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-sm font-semibold text-gray-900">
@@ -856,7 +856,7 @@ function KoreksiHistoryContent() {
               /* ── TABLE VIEW: MANAGER (TARIF & PAYROLL) ── */
               <table className="w-full min-w-[1220px] text-sm">
                 <thead>
-                  <tr className="border-b border-gray-200 bg-gray-50 text-xs text-gray-600">
+                  <tr className="border-b border-gray-200 bg-thead text-xs text-gray-700">
                     <th className="px-3 py-2.5 text-center">
                       <input
                         type="checkbox"
@@ -905,7 +905,7 @@ function KoreksiHistoryContent() {
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-gray-200">
                   {loading ? (
                     <tr>
                       <td
@@ -947,7 +947,7 @@ function KoreksiHistoryContent() {
                         dryIn > 0 ? (mainOut / dryIn) * 100 : 0;
 
                       return (
-                        <tr key={item.id} className="hover:bg-gray-50">
+                        <tr key={item.id} className="hover:bg-brand-50">
                           <td className="px-3 py-2.5 text-center">
                             <input
                               type="checkbox"
@@ -1034,7 +1034,7 @@ function KoreksiHistoryContent() {
               /* ── TABLE VIEW: KOREKSI (OPERASIONAL) ── */
               <table className="w-full min-w-[1500px] text-sm">
                 <thead>
-                  <tr className="border-b border-gray-200 bg-gray-50 text-xs text-gray-600">
+                  <tr className="border-b border-gray-200 bg-thead text-xs text-gray-700">
                     <th className="px-3 py-2.5 text-center">
                       <input
                         type="checkbox"
@@ -1087,7 +1087,7 @@ function KoreksiHistoryContent() {
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-gray-200">
                   {loading ? (
                     <tr>
                       <td
@@ -1140,7 +1140,7 @@ function KoreksiHistoryContent() {
                           .join("/") || "-";
 
                       return (
-                        <tr key={entry.id} className="hover:bg-gray-50">
+                        <tr key={entry.id} className="hover:bg-brand-50">
                           <td className="px-3 py-2.5 text-center">
                             <input
                               type="checkbox"

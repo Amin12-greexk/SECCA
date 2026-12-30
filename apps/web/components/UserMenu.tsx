@@ -45,24 +45,24 @@ export default function UserMenu() {
                 onClick={() => setIsOpen(!isOpen)}
                 aria-expanded={isOpen}
                 aria-label={`Menu akun ${user.name}`}
-                className="flex min-h-11 items-center gap-2.5 rounded-md px-2 hover:bg-gray-100"
+                className="flex min-h-11 items-center gap-2.5 rounded-md px-2 hover:bg-white/15"
             >
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-100 text-xs font-semibold text-brand-800">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-xs font-semibold text-brand-800">
                     {getInitials(user.name)}
                 </span>
                 <span className="hidden text-left md:block">
-                    <span className="block text-sm font-medium text-gray-900">{user.name}</span>
-                    <span className="block text-xs text-gray-600">{formatRoleLabel(user.role)}</span>
+                    <span className="block text-sm font-medium text-white">{user.name}</span>
+                    <span className="block text-xs text-white/85">{formatRoleLabel(user.role)}</span>
                 </span>
                 <ChevronDown
                     aria-hidden
-                    className={`h-4 w-4 text-gray-500 transition-transform duration-150 ${isOpen ? 'rotate-180' : ''}`}
+                    className={`h-4 w-4 text-white transition-transform duration-150 ${isOpen ? 'rotate-180' : ''}`}
                 />
             </button>
 
             {isOpen && (
-                <div className="absolute right-0 z-50 mt-1 w-64 rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
-                    <div className="border-b border-gray-200 px-4 py-3">
+                <div className="absolute right-0 z-50 mt-1 w-64 rounded-lg border border-gray-300 bg-white py-1 shadow-lg">
+                    <div className="rounded-t-lg border-b border-gray-300 bg-band px-4 py-3">
                         <p className="truncate text-sm font-medium text-gray-900">{user.name}</p>
                         <p className="truncate text-xs text-gray-600">{user.email}</p>
                         <p className="mt-0.5 text-xs text-gray-600">{formatRoleLabel(user.role)}</p>

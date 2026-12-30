@@ -332,7 +332,7 @@ function TrainerOrdersContent() {
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h1 className="text-xl font-semibold text-gray-900">Orderkan Mitra</h1>
-                    <p className="mt-1 max-w-2xl text-sm text-gray-600">
+                    <p className="mt-1 max-w-2xl text-sm text-gray-700">
                         Pilih mitra, isi target LP, lalu kirim ke baku. LP yang dipecah otomatis ter-assign sesuai order.
                     </p>
                 </div>
@@ -356,7 +356,7 @@ function TrainerOrdersContent() {
                 ]}
             />
 
-            <div className="rounded-lg border border-gray-200 bg-white p-4">
+            <div className="rounded-lg border border-gray-300 bg-white p-4">
                 <div className="grid gap-3 md:grid-cols-[1fr_auto]">
                     <div className="space-y-1.5">
                         <p className="text-xs font-medium text-gray-600">Cari Mitra</p>
@@ -374,10 +374,10 @@ function TrainerOrdersContent() {
                 </div>
             </div>
 
-            <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
+            <div className="overflow-hidden rounded-lg border border-gray-300 bg-white">
                 <div className="max-h-[65vh] overflow-auto">
                     <table className="w-full text-sm">
-                        <thead className="sticky top-0 bg-gray-50 text-xs text-gray-500">
+                        <thead className="sticky top-0 bg-thead text-xs text-gray-700">
                             <tr>
                                 <th className="px-3 py-2 text-left">Pilih</th>
                                 <th className="px-3 py-2 text-left">Mitra</th>
@@ -387,7 +387,7 @@ function TrainerOrdersContent() {
                                 <th className="hidden px-3 py-2 text-left sm:table-cell">Order Pending</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-100">
+                        <tbody className="divide-y divide-gray-200">
                             {loading ? (
                                 <tr>
                                     <td colSpan={6} className="px-3 py-8 text-center text-sm text-gray-500">
@@ -462,7 +462,7 @@ function TrainerOrdersContent() {
                     <DialogBody className="space-y-4">
                         <div className="overflow-x-auto rounded-lg border border-gray-200">
                             <table className="w-full min-w-[20rem] text-sm">
-                                <thead className="bg-gray-50 text-xs text-gray-500">
+                                <thead className="bg-thead text-xs text-gray-700">
                                     <tr>
                                         <th className="px-2 py-2 sm:px-3 text-left">Mitra</th>
                                         <th className="px-2 py-2 sm:px-3 text-left">Berat / LP</th>
@@ -470,7 +470,7 @@ function TrainerOrdersContent() {
                                         <th className="px-2 py-2 sm:px-3 text-left">Total (gr)</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-gray-100">
+                                <tbody className="divide-y divide-gray-200">
                                     {selectedEligibleWorkers.map((worker) => {
                                         const draft = draftByWorker[worker.id] ?? { weightGram: '', lpCount: '' };
                                         const weightGram = Number(draft.weightGram);
