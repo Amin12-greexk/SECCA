@@ -26,7 +26,7 @@ export default function CapacityBadge({
 
     return (
         <span
-            className="inline-flex shrink-0 items-center rounded-full px-1.5 py-0.5 text-[9px] font-bold whitespace-nowrap"
+            className="inline-flex shrink-0 items-center rounded-full px-1.5 py-0.5 text-[11px] font-bold whitespace-nowrap"
             style={{ backgroundColor: withAlpha(band.color, 0.15), color: band.color }}
             title={`Kapasitas ${band.label}`}
         >

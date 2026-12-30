@@ -50,7 +50,7 @@ function TargetBulananContent() {
     return (
         <div className="p-4 sm:p-8">
             <div className="mx-auto max-w-6xl space-y-5">
-                <div className="rounded-xl border border-gray-200 bg-white px-5 pt-5 pb-4 shadow-sm">
+                <div className="rounded-xl border border-gray-300 bg-white px-5 pt-5 pb-4">
                     <Link
                         href="/performa"
                         className="mb-1 inline-flex items-center gap-1 text-xs font-medium text-gray-500 hover:text-gray-700"
@@ -59,21 +59,21 @@ function TargetBulananContent() {
                         Kembali ke Dashboard Performa
                     </Link>
                     <h1 className="flex items-center gap-2 text-lg font-bold text-gray-900">
-                        <TrendingUp className="h-5 w-5 text-green-600" />
+                        <TrendingUp className="h-5 w-5 text-gray-500" />
                         Rekap Bulanan · Target Kapasitas
                     </h1>
                     <p className="mt-0.5 text-xs text-gray-500">Tiap mitra ditagih sesuai umur kerjanya</p>
                 </div>
 
                 {loading && periods.length === 0 ? (
-                    <div className="flex h-[300px] items-center justify-center rounded-xl border border-gray-200 bg-white text-sm text-gray-400">
+                    <div className="flex h-[300px] items-center justify-center rounded-xl border border-gray-200 bg-white text-sm text-gray-600">
                         Memuat...
                     </div>
                 ) : periods.length === 0 ? (
                     <div className="rounded-xl border border-dashed border-gray-200 bg-white p-12 text-center">
                         <TrendingUp className="mx-auto h-8 w-8 text-gray-300" />
                         <p className="mt-3 text-sm font-medium text-gray-700">Belum ada data periode</p>
-                        <p className="mt-1 text-xs text-gray-400">
+                        <p className="mt-1 text-xs text-gray-600">
                             Upload data dulu di halaman Dashboard Performa.
                         </p>
                     </div>

@@ -84,7 +84,7 @@ function PayrollContent() {
     return (
         <div className="p-4 sm:p-8">
             <div className="mx-auto max-w-6xl space-y-5">
-                <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div className="overflow-hidden rounded-xl border border-gray-300 bg-white">
                     <div className="flex flex-col gap-3 px-5 pt-5 pb-4 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <Link
@@ -95,7 +95,7 @@ function PayrollContent() {
                                 Kembali ke Dashboard Performa
                             </Link>
                             <h1 className="flex items-center gap-2 text-lg font-bold text-gray-900">
-                                <Wallet className="h-5 w-5 text-green-600" />
+                                <Wallet className="h-5 w-5 text-gray-500" />
                                 Payroll &amp; Biaya Borong/Bulanan
                             </h1>
                             <p className="mt-0.5 text-xs text-gray-500">{periodLabel ?? 'Data periode'}</p>
@@ -113,7 +113,7 @@ function PayrollContent() {
                                 type="button"
                                 onClick={() => loadForPeriod(periodId)}
                                 disabled={loading}
-                                className="inline-flex items-center gap-1.5 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-green-700 disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-brand-800 disabled:opacity-50"
                             >
                                 <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
                                 {loading ? 'Memuat...' : 'Refresh'}
@@ -132,7 +132,7 @@ function PayrollContent() {
                     <div className="rounded-xl border border-dashed border-gray-200 bg-white p-12 text-center">
                         <Wallet className="mx-auto h-8 w-8 text-gray-300" />
                         <p className="mt-3 text-sm font-medium text-gray-700">Belum ada data periode</p>
-                        <p className="mt-1 text-xs text-gray-400">
+                        <p className="mt-1 text-xs text-gray-600">
                             Upload data dulu di halaman Dashboard Performa.
                         </p>
                     </div>

@@ -87,13 +87,13 @@ export default function MitraPaymentCard({ onChanged }: { onChanged?: () => void
     const latest = newestFirst[0];
 
     return (
-        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-gray-300 bg-white p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2">
-                    <Wallet className="h-4 w-4 text-green-600" />
+                    <Wallet className="h-4 w-4 text-gray-500" />
                     <div>
                         <h2 className="text-sm font-semibold text-gray-800">Data Pembayaran Mitra</h2>
-                        <p className="text-xs text-gray-400">
+                        <p className="text-xs text-gray-600">
                             {latest
                                 ? `${newestFirst.length} periode • terbaru ${formatPeriodLabel(latest)}`
                                 : 'Yang dilihat mitra di halaman cek • format Excel sama dengan Upload Data'}
@@ -126,7 +126,7 @@ export default function MitraPaymentCard({ onChanged }: { onChanged?: () => void
                         type="button"
                         onClick={() => inputRef.current?.click()}
                         disabled={uploading || resetting}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-green-700 disabled:opacity-50"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-brand-800 disabled:opacity-50"
                     >
                         {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
                         {uploading ? 'Mengunggah...' : 'Upload Pembayaran'}
@@ -141,7 +141,7 @@ export default function MitraPaymentCard({ onChanged }: { onChanged?: () => void
                         {newestFirst.map((period) => (
                             <li key={period.id} className="flex items-center justify-between gap-2 py-1.5">
                                 <span className="min-w-0 truncate">{formatPeriodLabel(period)}</span>
-                                <span className="shrink-0 text-gray-400">
+                                <span className="shrink-0 text-gray-600">
                                     {period.totalMetrics} mitra
                                     {period.totalHarian > 0 ? ` • ${period.totalHarian} harian` : ''}
                                 </span>

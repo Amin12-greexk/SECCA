@@ -52,7 +52,7 @@ export default function MitraActionChooser({
     return (
         <Dialog open onOpenChange={(open) => !open && onClose()}>
             <DialogContent
-                className="sm:max-w-sm gap-0 p-0 border border-gray-200 shadow-2xl"
+                className="sm:max-w-sm gap-0 p-0 border border-gray-200"
                 // Fokus TIDAK dikembalikan ke kartu pemicu: untuk aksi "lihat
                 // grafik" halaman langsung digulir ke panel di bawah, dan
                 // pengembalian fokus bawaan Radix akan menariknya balik ke atas.
@@ -61,14 +61,14 @@ export default function MitraActionChooser({
                 <div className="flex items-start justify-between gap-3 border-b border-gray-100 px-5 py-4">
                     <div className="flex min-w-0 items-center gap-2.5">
                         <span
-                            className="mt-0.5 h-3 w-3 shrink-0 rounded-full ring-2 ring-white shadow-xs"
+                            className="mt-0.5 h-3 w-3 shrink-0 rounded-full ring-2 ring-white"
                             style={{ backgroundColor: dotColor }}
                         />
                         <div className="min-w-0">
                             <DialogTitle className="truncate text-sm font-bold text-gray-900">
                                 {row.name}
                             </DialogTitle>
-                            <DialogDescription className="mt-0.5 truncate text-[11px] text-gray-500">
+                            <DialogDescription className="mt-0.5 truncate text-xs text-gray-500">
                                 {[
                                     periodLabel,
                                     isBulanan ? 'Anak Bulanan' : band?.label,
@@ -80,7 +80,7 @@ export default function MitraActionChooser({
                     </div>
                     <DialogClose
                         onClick={onClose}
-                        className="shrink-0 rounded-full p-1 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 cursor-pointer"
+                        className="shrink-0 rounded-full p-1 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-700 cursor-pointer"
                         aria-label="Tutup"
                     >
                         <X className="h-4 w-4" />
@@ -91,14 +91,14 @@ export default function MitraActionChooser({
                     <button
                         type="button"
                         onClick={() => onViewChart(row)}
-                        className={`${actionClass} border-blue-200 bg-blue-50/50 hover:bg-blue-50`}
+                        className={`${actionClass} border-gray-300 bg-white hover:bg-gray-50`}
                     >
-                        <LineChart className="h-5 w-5 shrink-0 text-blue-600" />
+                        <LineChart className="h-5 w-5 shrink-0 text-gray-600" />
                         <span className="min-w-0">
                             <span className="block text-sm font-semibold text-gray-900">
                                 Grafik Tren
                             </span>
-                            <span className="block text-[11px] text-gray-500">
+                            <span className="block text-xs text-gray-500">
                                 Kapasitas, BJD &amp; rendemen, HK antar periode
                             </span>
                         </span>
@@ -107,14 +107,14 @@ export default function MitraActionChooser({
                     <button
                         type="button"
                         onClick={() => onViewPayroll(row)}
-                        className={`${actionClass} border-green-200 bg-green-50/50 hover:bg-green-50`}
+                        className={`${actionClass} border-gray-300 bg-white hover:bg-gray-50`}
                     >
-                        <Wallet className="h-5 w-5 shrink-0 text-green-600" />
+                        <Wallet className="h-5 w-5 shrink-0 text-gray-600" />
                         <span className="min-w-0">
                             <span className="block text-sm font-semibold text-gray-900">
                                 Detail Pembayaran
                             </span>
-                            <span className="block text-[11px] text-gray-500">
+                            <span className="block text-xs text-gray-500">
                                 Upah, tunjangan, potongan, dan rincian LP
                             </span>
                         </span>

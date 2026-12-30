@@ -16,7 +16,7 @@ export default function DeltaBadge({
 }) {
     if (value === null) {
         return (
-            <span className={`text-[11px] ${tone === 'dark' ? 'text-white/60' : 'text-gray-400'}`}>
+            <span className={`text-xs ${tone === 'dark' ? 'text-white/60' : 'text-gray-600'}`}>
                 periode pertama
             </span>
         );
@@ -26,7 +26,7 @@ export default function DeltaBadge({
     if (rounded === 0) {
         return (
             <span
-                className={`inline-flex items-center gap-1 text-[11px] font-medium ${
+                className={`inline-flex items-center gap-1 text-xs font-medium ${
                     tone === 'dark' ? 'text-white/80' : 'text-gray-500'
                 }`}
             >
@@ -41,12 +41,12 @@ export default function DeltaBadge({
         tone === 'dark'
             ? 'bg-white/15 text-white'
             : up
-              ? 'bg-green-50 text-green-700'
+              ? 'bg-green-50 text-brand-700'
               : 'bg-red-50 text-red-700';
 
     return (
         <span
-            className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] font-semibold ${cls}`}
+            className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-xs font-semibold ${cls}`}
         >
             <Icon className="h-3 w-3" />
             {up ? '+' : ''}

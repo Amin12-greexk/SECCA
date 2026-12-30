@@ -176,7 +176,6 @@ function baseOption(params: {
 function ChartCard(props: {
     title: string;
     subtitle: string;
-    number?: string;
     totalPeriods: number;
     heroValue: string;
     heroUnit?: string;
@@ -190,20 +189,15 @@ function ChartCard(props: {
     legend?: ReactNode;
 }) {
     return (
-        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-gray-300 bg-white p-5">
             <div>
                 <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-800">
                     {props.title}
-                    <span className="rounded-full bg-green-50 px-2 py-0.5 text-[10px] font-semibold text-green-700">
+                    <span className="shrink-0 whitespace-nowrap rounded-full bg-green-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">
                         {props.totalPeriods} periode
                     </span>
-                    {props.number ? (
-                        <span className="font-mono text-[10px] font-normal text-gray-300">
-                            {props.number}
-                        </span>
-                    ) : null}
                 </h2>
-                <p className="mt-0.5 text-xs text-gray-400">{props.subtitle}</p>
+                <p className="mt-0.5 text-xs text-gray-600">{props.subtitle}</p>
                 {props.legend}
             </div>
 
@@ -288,7 +282,6 @@ function ProductionCard({ stats, range }: { stats: PerformaPeriodStat[]; range: 
         <ChartCard
             title="Grafik Produksi"
             subtitle="Total Baku Basah vs Barang Jadi per periode (kg)"
-            number="03"
             totalPeriods={visible.length}
             heroValue={latest ? fmtId(latest.totalBjd / 1000, 1) : '–'}
             heroUnit="Kg"
@@ -403,7 +396,7 @@ function CapacityCard({ stats, range }: { stats: PerformaPeriodStat[]; range: nu
             legend={
                 <div className="mt-1 flex flex-wrap items-center gap-2.5">
                     {CAPACITY_TARGETS.map((t) => (
-                        <span key={t.weeks} className="inline-flex items-center gap-1 text-[10px] text-gray-400">
+                        <span key={t.weeks} className="inline-flex items-center gap-1 text-[11px] text-gray-600">
                             <span className="h-0 w-3 border-t-2 border-dashed" style={{ borderColor: t.color }} />
                             {t.label}
                         </span>
@@ -436,7 +429,7 @@ export default function PeriodTrends({ stats }: { stats: PerformaPeriodStat[] })
                 <select
                     value={range}
                     onChange={(event) => setRange(Number(event.target.value))}
-                    className="rounded-lg border border-gray-300 bg-gray-50 px-3 py-1.5 text-sm transition focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500"
+                    className="rounded-lg border border-gray-300 bg-gray-50 px-3 py-1.5 text-sm transition focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600"
                     aria-label="Rentang periode untuk semua grafik tren"
                 >
                     {RANGE_OPTIONS.map((option) => (

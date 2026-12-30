@@ -64,7 +64,7 @@ function TransitionCard({
         stats.withinTarget !== null && stats.count > 0 ? Math.round((stats.withinTarget / stats.count) * 100) : null;
     return (
         <Card className="overflow-hidden">
-            <div className="h-1" style={{ background: `linear-gradient(90deg, ${COLOR[from]}, ${COLOR[to]})` }} />
+            <div className="h-1" style={{ background: `linear-gradient(90deg, ${COLOR[from]} 50%, ${COLOR[to]} 50%)` }} />
             <div className="px-4 py-3">
                 <p className="flex items-center gap-1 text-xs font-medium text-gray-600">
                     <span className="h-2 w-2 rounded-full" style={{ backgroundColor: COLOR[from] }} />
@@ -77,7 +77,7 @@ function TransitionCard({
                     {fmt1(stats.average)}
                     <span className="ml-1 text-xs font-medium text-gray-500">mgg</span>
                 </p>
-                <p className="text-[11px] text-gray-500">
+                <p className="text-xs text-gray-500">
                     {stats.count} anak
                     {pct !== null && targetWeeks ? (
                         <>
@@ -99,7 +99,7 @@ function ForecastChip({ person }: { person: PersonProgression }) {
     const text = f.pending ? '1 mgg lagi' : f.weeksLeft === null ? 'tren datar' : `±${f.weeksLeft} mgg`;
     return (
         <span
-            className="inline-flex items-center gap-0.5 whitespace-nowrap text-[11px] font-medium"
+            className="inline-flex items-center gap-0.5 whitespace-nowrap text-xs font-medium"
             style={{ color: f.weeksLeft === null ? '#9ca3af' : COLOR[f.toward] }}
             title={`Perkiraan tembus ${BAND_LABEL[f.toward].toLowerCase()}`}
         >
@@ -159,7 +159,7 @@ function JourneyRow({
             {!person.startKnown ? (
                 // Sudah Mandiri sejak sebelum data mulai direkam: minggu kerjanya
                 // tidak diketahui, jadi tidak bisa ditaruh di sumbu minggu.
-                <span className="flex h-4 items-center rounded bg-gray-50 px-2 text-[10px] text-gray-400">
+                <span className="flex h-4 items-center rounded bg-gray-50 px-2 text-[11px] text-gray-600">
                     minggu mulai tidak tercatat
                 </span>
             ) : (
@@ -205,7 +205,7 @@ function JourneyRow({
 /** Legenda batang: satu baris, simbol persis seperti yang digambar di batang. */
 function BarLegend() {
     return (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-gray-600">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-gray-600">
             <span className="flex items-center gap-2">
                 {BANDS.map((band) => (
                     <span key={band} className="flex items-center gap-1">
@@ -228,7 +228,7 @@ function BarLegend() {
                 <span className="h-3 border-l border-dashed border-gray-500" />
                 Target mgg {TARGET_YELLOW_WEEK} &amp; {TARGET_GREEN_WEEK}
             </span>
-            <span className="text-gray-400">Sumbu = minggu kerja</span>
+            <span className="text-gray-600">Sumbu = minggu kerja</span>
         </div>
     );
 }
@@ -356,7 +356,7 @@ export default function BandProgressionPanel({
 
     if (!result) {
         return (
-            <Card className="flex h-[320px] items-center justify-center gap-2 text-sm text-gray-400">
+            <Card className="flex h-[320px] items-center justify-center gap-2 text-sm text-gray-600">
                 <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-200 border-t-green-600" />
                 Menghitung...
             </Card>
@@ -469,7 +469,7 @@ export default function BandProgressionPanel({
                             {exporting ? (
                                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
                             ) : (
-                                <Download className="h-3.5 w-3.5 text-green-600" aria-hidden />
+                                <Download className="h-3.5 w-3.5 text-gray-500" aria-hidden />
                             )}
                             Excel
                         </button>
@@ -512,10 +512,10 @@ export default function BandProgressionPanel({
 
                         <BarLegend />
 
-                        <div className="rounded-lg border border-gray-100">
+                        <div className="rounded-lg border border-gray-200">
                             <div className="grid grid-cols-[minmax(0,7rem)_1fr_4.5rem] gap-2 border-b border-gray-100 px-2 py-1 sm:grid-cols-[minmax(0,10rem)_1fr_5rem] sm:gap-3">
                                 <span />
-                                <span className="relative h-4 text-[10px] text-gray-400 tabular-nums">
+                                <span className="relative h-4 text-[11px] text-gray-600 tabular-nums">
                                     {ticks.map((week) => (
                                         <span
                                             key={week}
@@ -526,11 +526,11 @@ export default function BandProgressionPanel({
                                         </span>
                                     ))}
                                 </span>
-                                <span className="text-right text-[10px] text-gray-400">perkiraan</span>
+                                <span className="text-right text-[11px] text-gray-600">perkiraan</span>
                             </div>
                             <div className="max-h-[360px] overflow-y-auto p-1">
                                 {visible.length === 0 ? (
-                                    <p className="px-3 py-8 text-center text-sm text-gray-400">Tidak ada anak.</p>
+                                    <p className="px-3 py-8 text-center text-sm text-gray-600">Tidak ada anak.</p>
                                 ) : (
                                     visible.map((person) => (
                                         <JourneyRow
