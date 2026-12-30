@@ -16,7 +16,7 @@ const fmtRp = (value: number | null | undefined) =>
           }).format(value);
 
 const SELECT_CLASS =
-    'w-48 rounded-lg border border-gray-300 bg-gray-50 px-3 py-1.5 text-sm focus:border-green-500 focus:ring-1 focus:ring-green-500 focus:outline-none transition';
+    'w-48 rounded-lg border border-gray-300 bg-gray-50 px-3 py-1.5 text-sm focus:border-brand-600 focus:ring-1 focus:ring-brand-600 focus:outline-none transition';
 
 /**
  * Payroll "Anak Harian" — staf pendukung pabrik dibayar harian (Cleaning
@@ -61,7 +61,7 @@ export default function HarianPayrollPanel({
             <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-800">
                 <HardHat className="h-4 w-4 text-amber-600" />
                 Payroll Anak Harian
-                <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
+                <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">
                     {periodLabel ?? 'Periode ini'}
                 </span>
             </h2>
@@ -71,23 +71,19 @@ export default function HarianPayrollPanel({
                     <ExpenseTile
                         label="Jumlah Anak Harian"
                         value={fmtId(summary.totalPeople, 0)}
-                        accent="#2a78d6"
                     />
                     <ExpenseTile
                         label="Gaji Pokok"
                         value={fmtRp(summary.totalGapokRp)}
-                        accent="#8b5cf6"
                     />
                     <ExpenseTile
                         label="Lembur (Weekday + Wkend)"
                         value={fmtRp(summary.totalUpahLemburWeekdayRp + summary.totalUpahLemburWeekendRp)}
-                        accent="#eda100"
                         hint={`Weekday ${fmtRp(summary.totalUpahLemburWeekdayRp)} · Weekend ${fmtRp(summary.totalUpahLemburWeekendRp)}`}
                     />
                     <ExpenseTile
                         label="Total Upah Bersih"
                         value={fmtRp(summary.totalUpahBersihRp)}
-                        accent="#047f2b"
                         hero
                     />
                 </div>
@@ -98,9 +94,9 @@ export default function HarianPayrollPanel({
                     <button
                         type="button"
                         onClick={() => setBagianFilter(null)}
-                        className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                        className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
                             bagianFilter === null
-                                ? 'border-green-600 bg-green-600 text-white'
+                                ? 'border-brand-700 bg-brand-700 text-white'
                                 : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
                         }`}
                     >
@@ -111,9 +107,9 @@ export default function HarianPayrollPanel({
                             key={b.bagian}
                             type="button"
                             onClick={() => setBagianFilter((prev) => (prev === b.bagian ? null : b.bagian))}
-                            className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                            className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
                                 bagianFilter === b.bagian
-                                    ? 'border-green-600 bg-green-600 text-white'
+                                    ? 'border-brand-700 bg-brand-700 text-white'
                                     : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
                             }`}
                         >
@@ -126,7 +122,7 @@ export default function HarianPayrollPanel({
             <button
                 type="button"
                 onClick={() => setShowTable((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 cursor-pointer"
             >
                 {showTable ? (
                     <ChevronUp className="h-4 w-4 text-gray-400" />
@@ -137,7 +133,7 @@ export default function HarianPayrollPanel({
             </button>
 
             {showTable ? (
-                <div className="rounded-xl border border-gray-200 bg-white shadow-sm animate-in fade-in slide-in-from-top-2 duration-200">
+                <div className="rounded-xl border border-gray-300 bg-white animate-in fade-in slide-in-from-top-2 duration-200">
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
                         <p className="text-xs font-medium text-gray-500">{rows.length} anak harian</p>
                         <input
@@ -151,7 +147,7 @@ export default function HarianPayrollPanel({
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm">
                             <thead>
-                                <tr className="border-b border-gray-100 text-left text-[11px] font-medium uppercase tracking-wide text-gray-500">
+                                <tr className="border-b border-gray-100 text-left text-xs font-medium text-gray-500">
                                     <th className="px-4 py-2">Nama</th>
                                     <th className="px-4 py-2">PIN</th>
                                     <th className="px-4 py-2">Bagian</th>
@@ -179,21 +175,21 @@ export default function HarianPayrollPanel({
                                                 {row.pin ?? '–'}
                                             </td>
                                             <td className="px-4 py-2 text-gray-500">{row.bagian ?? '–'}</td>
-                                            <td className="px-4 py-2 text-right text-gray-700 font-medium">
+                                            <td className="whitespace-nowrap px-4 py-2 text-right text-gray-700 font-medium">
                                                 {row.hariKerjaRaw ?? '–'}
                                             </td>
-                                            <td className="px-4 py-2 text-right text-gray-700">{fmtRp(row.gapokRp)}</td>
-                                            <td className="px-4 py-2 text-right text-gray-700">{fmtRp(row.upahRp)}</td>
-                                            <td className="px-4 py-2 text-right text-gray-700">
+                                            <td className="whitespace-nowrap px-4 py-2 text-right text-gray-700">{fmtRp(row.gapokRp)}</td>
+                                            <td className="whitespace-nowrap px-4 py-2 text-right text-gray-700">{fmtRp(row.upahRp)}</td>
+                                            <td className="whitespace-nowrap px-4 py-2 text-right text-gray-700">
                                                 {lemburSum > 0 ? fmtRp(lemburSum) : '–'}
                                             </td>
-                                            <td className="px-4 py-2 text-right text-gray-700">
+                                            <td className="whitespace-nowrap px-4 py-2 text-right text-gray-700">
                                                 {allowanceSum > 0 ? fmtRp(allowanceSum) : '–'}
                                             </td>
-                                            <td className="px-4 py-2 text-right text-red-600">
+                                            <td className="whitespace-nowrap px-4 py-2 text-right text-red-600">
                                                 {row.potonganRp ? fmtRp(Math.abs(row.potonganRp)) : '–'}
                                             </td>
-                                            <td className="px-4 py-2 text-right font-bold text-gray-900">
+                                            <td className="whitespace-nowrap px-4 py-2 text-right font-bold text-gray-900">
                                                 {fmtRp(row.totalUpahRp)}
                                             </td>
                                         </tr>

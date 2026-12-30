@@ -121,9 +121,9 @@ const METRICS: Array<{
 ];
 
 const RANK_CLASS: Record<number, string> = {
-    0: 'text-amber-500 font-bold',
-    1: 'text-gray-500 font-bold',
-    2: 'text-orange-400 font-bold',
+    0: 'text-gray-900 font-bold',
+    1: 'text-gray-900 font-bold',
+    2: 'text-gray-900 font-bold',
 };
 
 /** Tiga chart anak terpilih (kapasitas, BJD & rendemen, HK) memakai sumbu
@@ -280,13 +280,13 @@ function PerDayBreakdown({
     ];
 
     return (
-        <div className="mb-3 rounded-lg border border-gray-100 bg-gray-50/60 p-3">
-            <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-gray-500">
-                <CalendarDays className="h-3.5 w-3.5 text-green-600" />
+        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50/60 p-3">
+            <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-gray-500">
+                <CalendarDays className="h-3.5 w-3.5 text-gray-500" />
                 Rincian per hari kerja{periodLabel ? ` · ${periodLabel}` : ''}
             </p>
             {hk == null || hk <= 0 ? (
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-gray-600">
                     HK tidak tersedia di periode ini, angka harian tidak bisa dihitung.
                 </p>
             ) : (
@@ -300,12 +300,12 @@ function PerDayBreakdown({
                                     : 'border-gray-100 bg-white'
                             }`}
                         >
-                            <p className="text-[10px] uppercase tracking-wide text-gray-400">
+                            <p className="text-[11px] text-gray-600">
                                 {item.label}
                             </p>
                             <p
                                 className={`flex items-center gap-1.5 text-sm font-bold ${
-                                    item.strong ? 'text-green-700' : 'text-gray-900'
+                                    item.strong ? 'text-brand-700' : 'text-gray-900'
                                 }`}
                             >
                                 {item.value}
@@ -336,13 +336,13 @@ function CapacityLegend() {
     return (
         <div className="flex flex-wrap items-center gap-2.5">
             {CAPACITY_BANDS.map((band) => (
-                <span key={band.key} className="inline-flex items-center gap-1 text-[10px] text-gray-500">
+                <span key={band.key} className="inline-flex items-center gap-1 text-[11px] text-gray-500">
                     <span className="h-2 w-2 rounded-full" style={{ backgroundColor: band.color }} />
                     {band.label}
                 </span>
             ))}
             {CAPACITY_TARGETS.map((t) => (
-                <span key={t.weeks} className="inline-flex items-center gap-1 text-[10px] text-gray-500">
+                <span key={t.weeks} className="inline-flex items-center gap-1 text-[11px] text-gray-500">
                     <span className="flex items-center">
                         <span className="h-0 w-2.5 border-t-2 border-dashed" style={{ borderColor: t.color }} />
                         <span className="-ml-0.5 h-1.5 w-1.5 rotate-45" style={{ backgroundColor: t.color }} />
@@ -373,7 +373,7 @@ function CapacityCheckpointVerdicts({
                     key={c.weeks}
                     className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs ${
                         c.achieved
-                            ? 'border-green-200 bg-green-50 text-green-800'
+                            ? 'border-green-200 bg-green-50 text-brand-700'
                             : c.achieved === false
                               ? 'border-red-200 bg-red-50 text-red-800'
                               : 'border-gray-200 bg-white text-gray-500'
@@ -400,11 +400,11 @@ function CapacityCheckpointVerdicts({
                         {c.isApprox ? `≈Mgg ${c.actualWeeks}` : `Mgg ${c.weeks}`}
                     </b>
                     {c.isApprox ? (
-                        <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-semibold text-gray-500">
+                        <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[11px] font-semibold text-gray-500">
                             perkiraan
                         </span>
                     ) : null}
-                    <span className="text-gray-400">·</span>
+                    <span className="text-gray-600">·</span>
                     {c.actual == null ? 'data kosong' : `${fmtId(c.actual, 1)} / ${fmtId(c.target, 0)} g/hk`}
                     <span className="font-semibold">
                         {c.achieved ? '✓ tercapai' : c.achieved === false ? '✗ belum' : ''}
@@ -417,7 +417,7 @@ function CapacityCheckpointVerdicts({
                         34 di antaranya tetap tercapai). Penurunannya tetap
                         disebut di tooltip untuk kedua kasus. */}
                     {c.declineFromPeak && c.achieved === false ? (
-                        <span className="rounded bg-amber-100/80 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                        <span className="rounded bg-amber-100/80 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800">
                             ↓{fmtId(c.declineFromPeak.pct, 0)}% dari puncak
                         </span>
                     ) : null}
@@ -480,7 +480,7 @@ function CapacityNotes({
                     <div className="min-w-0">
                         <p
                             className={`text-[13px] font-semibold ${
-                                ahead ? 'text-emerald-800' : 'text-amber-900'
+                                ahead ? 'text-brand-700' : 'text-amber-900'
                             }`}
                         >
                             {ahead
@@ -556,10 +556,10 @@ function CapacityTrendChart({
     const missingCheckpointNote = explainMissingCheckpoints(pointsWithRow, checkpoints);
 
     return (
-        <div className="rounded-lg border border-gray-100 bg-gray-50/60 p-3">
+        <div className="rounded-lg border border-gray-200 bg-gray-50/60 p-3">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-gray-500">
-                    <TrendingUp className="h-3.5 w-3.5 text-green-600" />
+                <p className="flex items-center gap-1.5 text-xs font-semibold text-gray-500">
+                    <TrendingUp className="h-3.5 w-3.5 text-gray-500" />
                     Tren kapasitas · {columns.length} periode terakhir
                 </p>
                 <CapacityLegend />
@@ -881,23 +881,22 @@ export default function MitraRanking({
     }, [trend]);
 
     return (
-        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-gray-300 bg-white p-5">
             <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                 <div className="flex items-center gap-2">
-                    <Trophy className="h-4 w-4 text-green-600" />
+                    <Trophy className="h-4 w-4 text-gray-500" />
                     <div>
                         <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-800">
                             Kapasitas Mitra
-                            <span className="font-mono text-[10px] font-normal text-gray-300">01</span>
                         </h2>
-                        <p className="text-xs text-gray-400">
+                        <p className="text-xs text-gray-600">
                             {periodLabel ? `${periodLabel} · ` : ''}
                             {rows.length} anak
                         </p>
                     </div>
                     {warningCount > 0 ? (
                         <span
-                            className="ml-2 inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-800 shadow-xs"
+                            className="ml-2 inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-800"
                             title={`Mitra Perlu Perhatian:\n• ${redMonthCount} mitra 1 bulan di badge merah (<25 g/HK)\n• ${under13Count} mitra 2 minggu <13 g/HK`}
                         >
                             <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
@@ -944,7 +943,7 @@ export default function MitraRanking({
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
                             placeholder="Cari anak..."
-                            className="w-44 rounded-lg border border-gray-300 bg-gray-50 py-1.5 pl-8 pr-3 text-sm transition focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500"
+                            className="w-44 rounded-lg border border-gray-300 bg-gray-50 py-1.5 pl-8 pr-3 text-sm transition focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600"
                         />
                     </div>
 
@@ -969,14 +968,14 @@ export default function MitraRanking({
 
             {/* Filter band kapasitas — mempersempit pencarian berdasar warna */}
             <div className="mb-3 flex flex-wrap items-center gap-1.5">
-                <span className="flex items-center gap-1 text-[11px] font-medium text-gray-400">
+                <span className="flex items-center gap-1 text-xs font-medium text-gray-600">
                     <Filter className="h-3 w-3" />
                     Filter kapasitas:
                 </span>
                 <button
                     type="button"
                     onClick={() => setBandFilter(null)}
-                    className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                    className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
                         bandFilter === null
                             ? 'border-gray-800 bg-gray-800 text-white'
                             : 'border-gray-200 text-gray-500 hover:bg-gray-50'
@@ -989,7 +988,7 @@ export default function MitraRanking({
                         key={band.key}
                         type="button"
                         onClick={() => setBandFilter((current) => (current === band.key ? null : band.key))}
-                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
                             bandFilter === band.key
                                 ? 'border-transparent text-white'
                                 : 'border-gray-200 text-gray-500 hover:bg-gray-50'
@@ -1009,8 +1008,8 @@ export default function MitraRanking({
                 {viewMode === 'table' ? (
                     <div className="max-h-[420px] overflow-y-auto rounded-lg border border-gray-200 bg-white">
                         <table className="w-full text-xs">
-                            <thead className="sticky top-0 z-10 bg-gray-50">
-                                <tr className="border-b border-gray-200 text-left text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                            <thead className="sticky top-0 z-10 bg-thead">
+                                <tr className="border-b border-gray-200 text-left text-[11px] font-semibold text-gray-500">
                                     <th className="px-3 py-2.5">#</th>
                                     <th className="px-3 py-2.5">Nama &amp; Status</th>
                                     {canSeePayroll ? <th className="px-3 py-2.5">PIN</th> : null}
@@ -1047,7 +1046,7 @@ export default function MitraRanking({
                                                 isSelected ? 'bg-green-50/60 font-medium' : ''
                                             }`}
                                         >
-                                            <td className="px-3 py-2 font-mono text-gray-400">{index + 1}</td>
+                                            <td className="px-3 py-2 font-mono text-gray-600">{index + 1}</td>
                                             <td className="px-3 py-2">
                                                 <div className="flex items-center gap-2">
                                                     <span
@@ -1056,7 +1055,7 @@ export default function MitraRanking({
                                                     />
                                                     <span className="font-semibold text-gray-800">{row.name}</span>
                                                     {isBulanan ? (
-                                                        <span className="rounded bg-purple-50 px-1.5 py-0.5 text-[9px] font-semibold text-purple-700 border border-purple-200">
+                                                        <span className="rounded bg-purple-50 px-1.5 py-0.5 text-[11px] font-semibold text-purple-700 border border-purple-200">
                                                             Bulanan
                                                         </span>
                                                     ) : null}
@@ -1068,34 +1067,34 @@ export default function MitraRanking({
                                             <td className="px-3 py-2 text-gray-600">
                                                 {isBulanan ? 'Bulanan (60rb/HK)' : (row.rawUserLevel ?? '–')}
                                             </td>
-                                            <td className="px-3 py-2 text-right text-gray-700 font-medium">
+                                            <td className="whitespace-nowrap px-3 py-2 text-right text-gray-700 font-medium">
                                                 {row.hk != null ? fmtId(row.hk, 0) : '–'}
                                             </td>
-                                            <td className="px-3 py-2 text-right text-gray-700">
+                                            <td className="whitespace-nowrap px-3 py-2 text-right text-gray-700">
                                                 {lpCount} LP
                                             </td>
-                                            <td className="px-3 py-2 text-right text-gray-700">
+                                            <td className="whitespace-nowrap px-3 py-2 text-right text-gray-700">
                                                 {row.totalBakuBasah != null ? `${fmtId(row.totalBakuBasah, 1)} g` : '–'}
                                             </td>
-                                            <td className="px-3 py-2 text-right font-bold text-gray-900">
+                                            <td className="whitespace-nowrap px-3 py-2 text-right font-bold text-gray-900">
                                                 {row.totalBjd != null || row.reprocessBjd != null
                                                     ? `${fmtId((row.totalBjd ?? 0) + (row.reprocessBjd ?? 0), 1)} g`
                                                     : '–'}
                                             </td>
-                                            <td className="px-3 py-2 text-right text-blue-700 font-semibold">
+                                            <td className="whitespace-nowrap px-3 py-2 text-right text-gray-900 font-semibold">
                                                 {fmtBpsId(row.rendemenPctBps)}
                                             </td>
                                             {canSeePayroll ? (
                                                 <>
-                                                    <td className="px-3 py-2 text-right font-bold text-emerald-800">
+                                                    <td className="whitespace-nowrap px-3 py-2 text-right font-bold text-gray-900">
                                                         {isBulanan ? fmtRp(row.netWageRp) : fmtRp(row.pieceworkWageRp ?? row.netWageRp)}
                                                     </td>
-                                                    <td className="px-3 py-2 text-right text-gray-600">
+                                                    <td className="whitespace-nowrap px-3 py-2 text-right text-gray-600">
                                                         {isBulanan || row.effectivePieceworkRatePerGramRp == null
                                                             ? '—'
                                                             : `${fmtRp(row.effectivePieceworkRatePerGramRp)}/g`}
                                                     </td>
-                                                    <td className="px-3 py-2 text-right text-gray-600">
+                                                    <td className="whitespace-nowrap px-3 py-2 text-right text-gray-600">
                                                         {isBulanan || row.effectivePieceworkRatePerKgRp == null
                                                             ? '—'
                                                             : `${fmtRp(row.effectivePieceworkRatePerKgRp)}/kg`}
@@ -1107,7 +1106,7 @@ export default function MitraRanking({
                                                                 pickPerson(row.personId);
                                                                 setActivePayrollModalRow(row);
                                                             }}
-                                                            className="inline-flex items-center gap-1 rounded bg-green-50 px-2 py-1 text-[10px] font-semibold text-green-700 hover:bg-green-100 cursor-pointer"
+                                                            className="inline-flex items-center gap-1 rounded bg-green-50 px-2 py-1 text-[11px] font-semibold text-brand-700 hover:bg-green-100 cursor-pointer"
                                                         >
                                                             <Wallet className="h-3 w-3" />
                                                             Detail
@@ -1123,9 +1122,9 @@ export default function MitraRanking({
                     </div>
                 ) : (
                     /* Daftar anak (ranking) — kartu grid, lebar penuh */
-                    <div className="max-h-[360px] overflow-y-auto rounded-lg border border-gray-100 p-2">
+                    <div className="max-h-[360px] overflow-y-auto rounded-lg border border-gray-200 p-2">
                         {sorted.length === 0 ? (
-                            <div className="flex h-[160px] items-center justify-center text-sm text-gray-400">
+                            <div className="flex h-[160px] items-center justify-center text-sm text-gray-600">
                                 {search || bandFilter
                                     ? 'Tidak ada anak cocok filter ini.'
                                     : 'Tidak ada data untuk metrik ini.'}
@@ -1161,17 +1160,17 @@ export default function MitraRanking({
                                             }`}
                                             className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left transition-all cursor-pointer ${
                                                 isSelected
-                                                    ? 'border-green-300 bg-green-50/70 shadow-xs'
+                                                    ? 'border-green-300 bg-green-50/70'
                                                     : isBulanan
                                                       ? 'border-purple-200 bg-purple-50/30 hover:bg-purple-50/60'
                                                       : warn
                                                         ? 'border-amber-200 bg-amber-50/40 hover:bg-amber-50/70'
-                                                        : 'border-gray-100 hover:bg-gray-50 hover:border-gray-200'
+                                                        : 'border-gray-200 hover:bg-gray-50 hover:border-gray-300'
                                             }`}
                                         >
                                             <span
-                                                className={`w-5 shrink-0 text-right font-mono text-[10px] ${
-                                                    RANK_CLASS[index] ?? 'text-gray-300'
+                                                className={`w-5 shrink-0 text-right font-mono text-[11px] ${
+                                                    RANK_CLASS[index] ?? 'text-gray-500'
                                                 }`}
                                             >
                                                 {index + 1}
@@ -1185,7 +1184,7 @@ export default function MitraRanking({
                                                 {item.row.name}
                                             </span>
                                             {isBulanan ? (
-                                                <span className="shrink-0 rounded-md bg-purple-100 px-1.5 py-0.5 text-[10px] font-semibold text-purple-700">
+                                                <span className="shrink-0 rounded-md bg-purple-100 px-1.5 py-0.5 text-[11px] font-semibold text-purple-700">
                                                     Bulanan
                                                 </span>
                                             ) : null}
@@ -1194,7 +1193,7 @@ export default function MitraRanking({
                                                     <AlertTriangle
                                                         className={`h-3 w-3 shrink-0 ${
                                                             warnStatus.isRedMonth && warnStatus.isUnder13TwoWeeks
-                                                                ? 'text-red-600 animate-pulse'
+                                                                ? 'text-red-600'
                                                                 : warnStatus.isRedMonth
                                                                   ? 'text-red-500'
                                                                   : 'text-amber-500'
@@ -1218,14 +1217,14 @@ export default function MitraRanking({
                 <div
                     ref={chartPanelRef}
                     tabIndex={-1}
-                    className="min-w-0 rounded-lg border border-gray-100 p-4 outline-none"
+                    className="min-w-0 rounded-lg border border-gray-200 p-4 outline-none"
                 >
                     {selected ? (
                         <>
                             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                                 <div className="flex min-w-0 items-center gap-2">
                                     <span
-                                        className="h-3.5 w-3.5 shrink-0 rounded-full ring-2 ring-white shadow-xs"
+                                        className="h-3.5 w-3.5 shrink-0 rounded-full ring-2 ring-white"
                                         style={{ backgroundColor: selectedColor }}
                                         title={selected ? (classifyCapacity(perDayOf(selected, 'totalBjd'))?.label ? `Kapasitas: ${classifyCapacity(perDayOf(selected, 'totalBjd'))?.label}` : 'Kapasitas Mitra') : ''}
                                     />
@@ -1239,7 +1238,7 @@ export default function MitraRanking({
                                                 );
                                                 return tenure ? (
                                                     <span
-                                                        className="shrink-0 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700"
+                                                        className="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-semibold text-gray-700"
                                                         title={selected.rawUserLevel ?? undefined}
                                                     >
                                                         {tenure.label}
@@ -1248,7 +1247,7 @@ export default function MitraRanking({
                                             })()}
                                             {selected && warningMap[selected.personId]?.hasWarning ? (
                                                 <span
-                                                    className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800 border border-amber-200"
+                                                    className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 border border-amber-200"
                                                     title={`Warning:\n• ${warningMap[selected.personId].reasons.join('\n• ')}`}
                                                 >
                                                     <AlertTriangle className="h-3 w-3 text-amber-600" />
@@ -1257,7 +1256,7 @@ export default function MitraRanking({
                                             ) : null}
                                         </p>
                                         {trendSummary ? (
-                                            <p className="text-[11px] text-gray-400">
+                                            <p className="text-xs text-gray-600">
                                                 Total BJD {fmtId(trendSummary.total, 1)} ·{' '}
                                                 {trendSummary.periods} periode aktif
                                             </p>
@@ -1268,7 +1267,7 @@ export default function MitraRanking({
                                     <button
                                         type="button"
                                         onClick={() => setActivePayrollModalRow(selected)}
-                                        className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-green-200 bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700 transition-colors hover:bg-green-100 cursor-pointer"
+                                        className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-green-200 bg-green-50 px-2.5 py-1 text-xs font-medium text-brand-700 transition-colors hover:bg-green-100 cursor-pointer"
                                     >
                                         <Wallet className="h-3.5 w-3.5" />
                                         Detail Pembayaran
@@ -1282,7 +1281,7 @@ export default function MitraRanking({
                                 <select
                                     value={periodWindow}
                                     onChange={(event) => setPeriodWindow(Number(event.target.value))}
-                                    className="rounded-md border border-gray-300 bg-white px-2 py-1 text-xs transition focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500"
+                                    className="rounded-md border border-gray-300 bg-white px-2 py-1 text-xs transition focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600"
                                     aria-label="Jumlah periode dibandingkan"
                                 >
                                     <option value={2}>2 periode terakhir</option>
@@ -1305,7 +1304,7 @@ export default function MitraRanking({
                                         <div className="h-[300px] animate-pulse rounded-lg bg-gray-50" />
                                     ) : (
                                         <div>
-                                            <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-400">
+                                            <p className="mb-1 text-xs font-semibold text-gray-600">
                                                 Barang jadi & rendemen per periode
                                             </p>
                                             <LazyEChart
@@ -1332,7 +1331,7 @@ export default function MitraRanking({
 
                             {!loadingWindow && trend ? (
                                 <div className="mt-3">
-                                    <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-400">
+                                    <p className="mb-1 text-xs font-semibold text-gray-600">
                                         HK per periode
                                     </p>
                                     <LazyEChart
@@ -1345,7 +1344,7 @@ export default function MitraRanking({
 
                             {trendSummary?.avgPerHk != null ? (
                                 <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-lg border border-green-100 bg-green-50/50 px-3 py-2 text-xs text-gray-600">
-                                    <Calculator className="h-3.5 w-3.5 shrink-0 text-green-600" />
+                                    <Calculator className="h-3.5 w-3.5 shrink-0 text-gray-500" />
                                     <span>
                                         Rata-rata{' '}
                                         <b className="text-gray-900">
@@ -1359,7 +1358,7 @@ export default function MitraRanking({
                                         onChange={(event) =>
                                             setEstDays(Number(event.target.value))
                                         }
-                                        className="rounded-md border border-gray-300 bg-white px-1.5 py-0.5 text-xs focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500"
+                                        className="rounded-md border border-gray-300 bg-white px-1.5 py-0.5 text-xs focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600"
                                         aria-label="Jumlah hari kerja untuk estimasi"
                                     >
                                         {[1, 2, 3, 4, 5, 6, 7].map((days) => (
@@ -1370,7 +1369,7 @@ export default function MitraRanking({
                                     </select>
                                     <span>
                                         ≈{' '}
-                                        <b className="text-green-700">
+                                        <b className="text-brand-700">
                                             {fmtId(trendSummary.avgPerHk * estDays, 1)} g
                                         </b>{' '}
                                         barang jadi
@@ -1379,7 +1378,7 @@ export default function MitraRanking({
                             ) : null}
                         </>
                     ) : (
-                        <div className="flex h-[300px] items-center justify-center text-sm text-gray-400">
+                        <div className="flex h-[300px] items-center justify-center text-sm text-gray-600">
                             Klik anak di daftar untuk melihat grafik BJD-nya.
                         </div>
                     )}

@@ -83,14 +83,14 @@ export default function PenggajianTab({
             <div className="flex flex-wrap items-center justify-between gap-3">
                 {months.length > 0 ? (
                     <div className="flex flex-wrap items-center gap-2">
-                        <div className="inline-flex rounded-lg border border-gray-200 bg-white p-0.5 text-sm shadow-sm">
+                        <div className="inline-flex rounded-lg border border-gray-300 bg-white p-0.5 text-sm">
                             {(['mingguan', 'bulanan'] as const).map((item) => (
                                 <button
                                     key={item}
                                     type="button"
                                     onClick={() => setSource(item)}
                                     className={`cursor-pointer rounded-md px-3 py-1.5 font-medium transition-colors ${
-                                        source === item ? 'bg-green-600 text-white' : 'text-gray-600 hover:bg-gray-50'
+                                        source === item ? 'bg-brand-700 text-white' : 'text-gray-600 hover:bg-gray-50'
                                     }`}
                                 >
                                     {item === 'mingguan' ? 'Mingguan (Performa)' : 'Bulanan'}
@@ -122,14 +122,14 @@ export default function PenggajianTab({
                     onClick={() =>
                         downloadPayrollExcel(expense, harian, label || 'periode').catch(() => {})
                     }
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 disabled:opacity-50"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
                 >
-                    <FileDown className="h-4 w-4 text-green-600" />
+                    <FileDown className="h-4 w-4 text-gray-500" />
                     Download Rangkuman (Excel)
                 </button>
             </div>
 
-            {isMonthly && loading ? <p className="text-sm text-gray-400">Memuat penggajian bulanan...</p> : null}
+            {isMonthly && loading ? <p className="text-sm text-gray-600">Memuat penggajian bulanan...</p> : null}
 
             <PayrollExpensePanel
                 data={expense}

@@ -16,38 +16,35 @@ const fmtRp = (value: number | null | undefined) =>
           }).format(value);
 
 const SELECT_CLASS =
-    'w-48 rounded-lg border border-gray-300 bg-gray-50 px-3 py-1.5 text-sm focus:border-green-500 focus:ring-1 focus:ring-green-500 focus:outline-none transition';
+    'w-48 rounded-lg border border-gray-300 bg-gray-50 px-3 py-1.5 text-sm focus:border-brand-600 focus:ring-1 focus:ring-brand-600 focus:outline-none transition';
 
 export function ExpenseTile({
     label,
     value,
-    accent,
     hint,
     hero = false,
 }: {
     label: string;
     value: string;
-    accent: string;
     hint?: string;
     hero?: boolean;
 }) {
     if (hero) {
         return (
-            <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#047f2b] to-emerald-600 px-4 py-3 text-white shadow-sm">
-                <p className="text-[11px] font-medium uppercase tracking-wide text-emerald-100">{label}</p>
-                <p className="mt-0.5 truncate text-lg font-bold">{value}</p>
-                {hint ? <p className="mt-0.5 text-[10px] text-emerald-100/80">{hint}</p> : null}
+            <div className="rounded-xl border border-brand-700 bg-brand-700 px-3 py-3 text-white sm:px-4">
+                <p className="text-xs font-medium text-white/90">{label}</p>
+                <p className="mt-0.5 whitespace-nowrap text-base font-bold sm:text-lg">{value}</p>
+                {hint ? <p className="mt-0.5 text-[11px] text-white/90">{hint}</p> : null}
             </div>
         );
     }
     return (
-        <div className="rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-sm">
-            <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-gray-500">
-                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: accent }} />
+        <div className="rounded-xl border border-gray-300 bg-white px-3 py-3 sm:px-4">
+            <p className="text-xs font-medium text-gray-600">
                 {label}
             </p>
-            <p className="mt-0.5 truncate text-lg font-bold text-gray-900">{value}</p>
-            {hint ? <p className="mt-0.5 text-[10px] text-gray-400">{hint}</p> : null}
+            <p className="mt-0.5 whitespace-nowrap text-base font-bold sm:text-lg text-gray-900">{value}</p>
+            {hint ? <p className="mt-0.5 text-[11px] text-gray-600">{hint}</p> : null}
         </div>
     );
 }
@@ -99,9 +96,9 @@ export default function PayrollExpensePanel({
     return (
         <div className="space-y-3">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-800">
-                <Wallet className="h-4 w-4 text-green-600" />
+                <Wallet className="h-4 w-4 text-gray-500" />
                 Payroll &amp; Biaya Perusahaan
-                <span className="rounded-full bg-green-50 px-2 py-0.5 text-[10px] font-semibold text-green-700">
+                <span className="rounded-full bg-green-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">
                     {periodLabel ?? 'Periode ini'}
                 </span>
             </h2>
@@ -111,13 +108,11 @@ export default function PayrollExpensePanel({
                     <ExpenseTile
                         label="Upah Borong"
                         value={fmtRp(summary.totalBorongWageRp ?? summary.totalPieceworkWageRp)}
-                        accent="#2a78d6"
                         hint={summary.totalBorongCount ? `${summary.totalBorongCount} mitra` : undefined}
                     />
                     <ExpenseTile
                         label="Gaji Bulanan"
                         value={fmtRp(summary.totalBulananWageRp ?? 0)}
-                        accent="#8b5cf6"
                         hint={summary.totalBulananCount ? `60rb/HK · ${summary.totalBulananCount} mitra` : 'Rp 60rb/HK'}
                     />
                     <ExpenseTile
@@ -128,13 +123,11 @@ export default function PayrollExpensePanel({
                                 summary.totalMealAllowanceRp -
                                 Math.abs(summary.totalDeductionRp),
                         )}
-                        accent="#eda100"
                         hint={`Subsidi ${fmtRp(summary.totalSubsidyRp)} · Premi ${fmtRp(summary.totalPremiumRp)} · Makan ${fmtRp(summary.totalMealAllowanceRp)} · Potongan -${fmtRp(Math.abs(summary.totalDeductionRp))}`}
                     />
                     <ExpenseTile
                         label="Akumulasi Upah"
                         value={fmtRp(summary.totalNetWageRp)}
-                        accent="#047f2b"
                         hero
                     />
                 </div>
@@ -144,7 +137,7 @@ export default function PayrollExpensePanel({
             <button
                 type="button"
                 onClick={() => setShowTable((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 cursor-pointer"
             >
                 {showTable ? (
                     <ChevronUp className="h-4 w-4 text-gray-400" />
@@ -155,7 +148,7 @@ export default function PayrollExpensePanel({
             </button>
 
             {showTable ? (
-                <div className="rounded-xl border border-gray-200 bg-white shadow-sm animate-in fade-in slide-in-from-top-2 duration-200">
+                <div className="rounded-xl border border-gray-300 bg-white animate-in fade-in slide-in-from-top-2 duration-200">
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
                         <p className="text-xs font-medium text-gray-500">{rows.length} mitra</p>
                         <input
@@ -169,7 +162,7 @@ export default function PayrollExpensePanel({
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm">
                             <thead>
-                                <tr className="border-b border-gray-100 text-left text-[11px] font-medium uppercase tracking-wide text-gray-500">
+                                <tr className="border-b border-gray-100 text-left text-xs font-medium text-gray-500">
                                     <th className="px-4 py-2">Nama</th>
                                     <th className="px-4 py-2">PIN</th>
                                     <th className="px-4 py-2">Level</th>
@@ -212,22 +205,22 @@ export default function PayrollExpensePanel({
                                                     row.normalizedLevel ?? '–'
                                                 )}
                                             </td>
-                                            <td className="px-4 py-2 text-right text-gray-700 font-medium">{fmtId(row.hk ?? 0)}</td>
-                                            <td className="px-4 py-2 text-right text-gray-700">
+                                            <td className="whitespace-nowrap px-4 py-2 text-right text-gray-700 font-medium">{fmtId(row.hk ?? 0)}</td>
+                                            <td className="whitespace-nowrap px-4 py-2 text-right text-gray-700">
                                                 {isBulanan ? fmtRp(row.netWageRp) : fmtRp(row.pieceworkWageRp ?? row.upahBorongRp)}
                                             </td>
-                                            <td className="px-4 py-2 text-right text-xs text-gray-600">
+                                            <td className="whitespace-nowrap px-4 py-2 text-right text-xs text-gray-600">
                                                 {isBulanan || row.effectivePieceworkRatePerGramRp == null
                                                     ? '—'
                                                     : `${fmtRp(row.effectivePieceworkRatePerGramRp)}/g`}
                                             </td>
-                                            <td className="px-4 py-2 text-right text-gray-700">
+                                            <td className="whitespace-nowrap px-4 py-2 text-right text-gray-700">
                                                 {allowanceSum > 0 ? fmtRp(allowanceSum) : '–'}
                                             </td>
-                                            <td className="px-4 py-2 text-right text-red-600">
+                                            <td className="whitespace-nowrap px-4 py-2 text-right text-red-600">
                                                 {row.deductionRp ? fmtRp(row.deductionRp) : '–'}
                                             </td>
-                                            <td className="px-4 py-2 text-right font-bold text-gray-900">
+                                            <td className="whitespace-nowrap px-4 py-2 text-right font-bold text-gray-900">
                                                 {fmtRp(row.netWageRp)}
                                             </td>
                                         </tr>

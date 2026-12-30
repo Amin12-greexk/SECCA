@@ -76,30 +76,30 @@ export default function TurnoverAndShifts({
 
     return (
         <div className="space-y-5">
-            <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div className="rounded-xl border border-gray-300 bg-white p-5">
                 <h3 className="mb-4 text-sm font-semibold text-gray-800">
                     Perubahan & Turnover vs Periode Sebelumnya
                 </h3>
                 
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 mb-6">
-                    <div className="rounded-lg border border-emerald-100 bg-emerald-50 p-4">
+                    <div className="rounded-lg border border-gray-300 bg-white p-4">
                         <div className="flex items-center gap-2 mb-1">
-                            <UserPlus className="h-4 w-4 text-emerald-600" />
-                            <p className="text-[11px] font-medium uppercase tracking-wide text-emerald-700">Mitra Masuk</p>
+                            <UserPlus className="h-4 w-4 text-gray-500" />
+                            <p className="text-xs font-medium text-gray-600">Mitra Masuk</p>
                         </div>
                         <div className="flex items-end gap-2">
-                            <p className="text-2xl font-bold text-emerald-900">{newActiveCount}</p>
-                            <p className="mb-1 text-xs text-emerald-600">orang</p>
+                            <p className="text-2xl font-bold text-gray-900">{newActiveCount}</p>
+                            <p className="mb-1 text-xs text-gray-600">orang</p>
                         </div>
                     </div>
-                    <div className="rounded-lg border border-red-100 bg-red-50 p-4">
+                    <div className="rounded-lg border border-gray-300 bg-white p-4">
                         <div className="flex items-center gap-2 mb-1">
                             <UserMinus className="h-4 w-4 text-red-600" />
-                            <p className="text-[11px] font-medium uppercase tracking-wide text-red-700">Mitra Keluar</p>
+                            <p className="text-xs font-medium text-gray-600">Mitra Keluar</p>
                         </div>
                         <div className="flex items-end gap-2">
-                            <p className="text-2xl font-bold text-red-900">{inactiveCount}</p>
-                            <p className="mb-1 text-xs text-red-600">orang</p>
+                            <p className="text-2xl font-bold text-gray-900">{inactiveCount}</p>
+                            <p className="mb-1 text-xs text-gray-600">orang</p>
                         </div>
                     </div>
                 </div>
@@ -107,15 +107,15 @@ export default function TurnoverAndShifts({
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                     <div>
                         <h4 className="flex items-center gap-2 text-xs font-semibold text-gray-700 mb-3">
-                            <ArrowUpRight className="h-4 w-4 text-green-600" />
+                            <ArrowUpRight className="h-4 w-4 text-brand-700" />
                             Kapasitas Naik Signifikan
                         </h4>
                         {topIncreases.length === 0 ? (
-                            <p className="text-xs text-gray-400 italic">Tidak ada kenaikan signifikan.</p>
+                            <p className="text-xs text-gray-600">Tidak ada kenaikan signifikan.</p>
                         ) : (
                             <div className="space-y-2">
                                 {topIncreases.map((p) => (
-                                    <div key={p.personId} className="flex items-center justify-between rounded-lg border border-gray-100 bg-gray-50/50 p-3">
+                                    <div key={p.personId} className="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-50/50 p-3">
                                         <div className="min-w-0">
                                             <p className="truncate text-sm font-medium text-gray-900">{p.name}</p>
                                             <p className="text-xs text-gray-500">
@@ -123,8 +123,8 @@ export default function TurnoverAndShifts({
                                             </p>
                                         </div>
                                         <div className="text-right">
-                                            <p className="text-sm font-bold text-green-600">+{fmt(p.diffBjd)} gr</p>
-                                            <p className="text-[10px] font-medium text-green-700 bg-green-100 rounded px-1.5 inline-block">+{p.percentage}%</p>
+                                            <p className="text-sm font-bold text-brand-700">+{fmt(p.diffBjd)} gr</p>
+                                            <p className="text-[11px] font-medium text-brand-700 bg-green-100 rounded px-1.5 inline-block">+{p.percentage}%</p>
                                         </div>
                                     </div>
                                 ))}
@@ -137,11 +137,11 @@ export default function TurnoverAndShifts({
                             Kapasitas Turun Signifikan
                         </h4>
                         {topDecreases.length === 0 ? (
-                            <p className="text-xs text-gray-400 italic">Tidak ada penurunan signifikan.</p>
+                            <p className="text-xs text-gray-600">Tidak ada penurunan signifikan.</p>
                         ) : (
                             <div className="space-y-2">
                                 {topDecreases.map((p) => (
-                                    <div key={p.personId} className="flex items-center justify-between rounded-lg border border-gray-100 bg-gray-50/50 p-3">
+                                    <div key={p.personId} className="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-50/50 p-3">
                                         <div className="min-w-0">
                                             <p className="truncate text-sm font-medium text-gray-900">{p.name}</p>
                                             <p className="text-xs text-gray-500">
@@ -150,7 +150,7 @@ export default function TurnoverAndShifts({
                                         </div>
                                         <div className="text-right">
                                             <p className="text-sm font-bold text-red-600">{fmt(p.diffBjd)} gr</p>
-                                            <p className="text-[10px] font-medium text-red-700 bg-red-100 rounded px-1.5 inline-block">{p.percentage}%</p>
+                                            <p className="text-[11px] font-medium text-red-700 bg-red-100 rounded px-1.5 inline-block">{p.percentage}%</p>
                                         </div>
                                     </div>
                                 ))}

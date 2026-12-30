@@ -245,27 +245,27 @@ export default function MonthlyCapacityRecap({
     if (!currentBlock) return null;
 
     return (
-        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-gray-300 bg-white p-5">
             <div className="mb-4 flex justify-end">
                 <div className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50/70 px-2 py-1.5">
                     <button
                         type="button"
                         onClick={() => setBlockIndex((i) => Math.max(0, i - 1))}
                         disabled={blockIndex <= 0}
-                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-white hover:text-green-700 disabled:cursor-not-allowed disabled:opacity-30"
+                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-white hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-30"
                         aria-label="Bulan sebelumnya"
                     >
                         <ChevronLeft className="h-3.5 w-3.5" />
                     </button>
                     <p className="min-w-[11rem] text-center text-xs font-semibold text-gray-900">
                         Bulan {blockIndex + 1}
-                        <span className="block font-normal text-gray-400">{blockLabel(currentBlock)}</span>
+                        <span className="block font-normal text-gray-600">{blockLabel(currentBlock)}</span>
                     </p>
                     <button
                         type="button"
                         onClick={() => setBlockIndex((i) => Math.min(blocks.length - 1, i + 1))}
                         disabled={blockIndex >= blocks.length - 1}
-                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-white hover:text-green-700 disabled:cursor-not-allowed disabled:opacity-30"
+                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-white hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-30"
                         aria-label="Bulan berikutnya"
                     >
                         <ChevronRight className="h-3.5 w-3.5" />
@@ -275,7 +275,7 @@ export default function MonthlyCapacityRecap({
 
             {/* Tangga target — aturannya, di LUAR meter supaya tiap baris
                 meter di bawah tidak perlu mengulang keterangan yang sama. */}
-            <div className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-lg border border-gray-100 bg-gray-50/60 px-3 py-2">
+            <div className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-lg border border-gray-200 bg-gray-50/60 px-3 py-2">
                 {TARGET_TIERS.map((tier, index) => (
                     <div key={tier.key} className="flex items-center gap-2">
                         {index > 0 ? <span className="text-gray-300">→</span> : null}
@@ -305,17 +305,17 @@ export default function MonthlyCapacityRecap({
                                 className={`w-full rounded-lg border p-2.5 text-left transition-colors cursor-pointer ${
                                     isCurrent
                                         ? 'border-green-300 bg-green-50/60'
-                                        : 'border-gray-100 hover:border-gray-200 hover:bg-gray-50'
+                                        : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
                                 }`}
                             >
                                 <div className="mb-1.5 flex items-center justify-between gap-2 text-xs">
                                     <span className="font-semibold text-gray-800">
                                         {point.label}
-                                        <span className="ml-1.5 font-normal text-gray-400">{point.rangeLabel}</span>
+                                        <span className="ml-1.5 font-normal text-gray-600">{point.rangeLabel}</span>
                                     </span>
                                     <span className="shrink-0 font-semibold text-gray-900">
                                         {fmtId(point.actualBjd / 1000, 1)} / {fmtId(point.targetBjd / 1000, 1)} kg
-                                        <span className={`ml-1.5 ${hit ? 'text-green-600' : 'text-amber-600'}`}>
+                                        <span className={`ml-1.5 ${hit ? 'text-brand-700' : 'text-amber-600'}`}>
                                             {point.achievementPct != null ? `${fmtId(point.achievementPct, 0)}%` : '–'}
                                         </span>
                                     </span>
@@ -340,9 +340,9 @@ export default function MonthlyCapacityRecap({
                 singkatan itu ke pembaca yang belum tentu tahu — beda dengan
                 daftar mitra di bawah yang boleh pakai singkatan karena
                 sudah dijelaskan di sini duluan. */}
-            <div className="mb-4 rounded-lg border border-gray-100 bg-gray-50/60 p-4">
+            <div className="mb-4 rounded-lg border border-gray-200 bg-gray-50/60 p-4">
                 <p className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-gray-800">
-                    <Target className="h-4 w-4 shrink-0 text-amber-500" />
+                    <Target className="h-4 w-4 shrink-0 text-gray-500" />
                     Kenapa target bulan ini {currentSummary ? fmtId(currentSummary.targetBjd / 1000, 1) : '–'} kg
                 </p>
                 <p className="mb-3 text-xs leading-relaxed text-gray-500">
@@ -423,7 +423,7 @@ export default function MonthlyCapacityRecap({
                                               Tercapai {fmtId(row.actualGram / 1000, 1)} kg dari target{' '}
                                               {fmtId(row.targetGram / 1000, 1)} kg
                                               {pct != null ? (
-                                                  <span className={pct >= 100 ? 'text-green-600' : 'text-amber-700'}>
+                                                  <span className={pct >= 100 ? 'text-brand-700' : 'text-amber-700'}>
                                                       {' '}
                                                       ({fmtId(pct, 0)}%)
                                                   </span>
@@ -441,32 +441,32 @@ export default function MonthlyCapacityRecap({
             </div>
 
             <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="rounded-lg border border-gray-100 bg-gray-50/60 p-3">
-                    <p className="text-[11px] font-medium uppercase tracking-wide text-gray-500">
+                <div className="rounded-lg border border-gray-200 bg-gray-50/60 p-3">
+                    <p className="text-xs font-medium text-gray-500">
                         Realisasi BJD Bulan Ini
                     </p>
                     <p className="mt-0.5 text-xl font-bold text-gray-900">{fmtId(totalBjd / 1000, 1)} kg</p>
                     {growthBjd != null ? (
-                        <p className={`mt-0.5 text-[11px] font-medium ${growthBjd >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                        <p className={`mt-0.5 text-xs font-medium ${growthBjd >= 0 ? 'text-brand-700' : 'text-red-600'}`}>
                             {growthBjd >= 0 ? '▲' : '▼'} {fmtId(Math.abs(growthBjd) / 1000, 1)} kg
                             {growthPct != null ? ` (${growthPct >= 0 ? '+' : ''}${fmtId(growthPct, 1)}%)` : ''} vs bulan lalu
                         </p>
                     ) : (
-                        <p className="mt-0.5 text-[11px] text-gray-400">Belum ada bulan pembanding</p>
+                        <p className="mt-0.5 text-xs text-gray-600">Belum ada bulan pembanding</p>
                     )}
                 </div>
 
-                <div className="rounded-lg border border-gray-100 bg-gray-50/60 p-3">
-                    <p className="text-[11px] font-medium uppercase tracking-wide text-gray-500">
+                <div className="rounded-lg border border-gray-200 bg-gray-50/60 p-3">
+                    <p className="text-xs font-medium text-gray-500">
                         Target Bulan Ini
                     </p>
                     <p className="mt-0.5 text-xl font-bold text-gray-900">
                         {currentSummary ? fmtId(currentSummary.targetBjd / 1000, 1) : '–'} kg
                     </p>
                     <p
-                        className={`mt-0.5 text-[11px] font-medium ${
+                        className={`mt-0.5 text-xs font-medium ${
                             currentSummary?.achievementPct != null && currentSummary.achievementPct >= 100
-                                ? 'text-green-600'
+                                ? 'text-brand-700'
                                 : 'text-amber-600'
                         }`}
                     >
@@ -480,13 +480,13 @@ export default function MonthlyCapacityRecap({
                 </div>
 
                 <div className="rounded-lg border border-emerald-100 bg-emerald-50/50 p-3">
-                    <p className="text-[11px] font-medium uppercase tracking-wide text-emerald-700">
+                    <p className="text-xs font-medium text-brand-700">
                         Penuhi Target Sendiri
                     </p>
                     <p className="mt-0.5 text-xl font-bold text-gray-900">
                         {currentSummary?.meetPct != null ? `${fmtId(currentSummary.meetPct, 0)}%` : '–'}
                     </p>
-                    <p className="mt-0.5 text-[11px] text-emerald-700">
+                    <p className="mt-0.5 text-xs text-brand-700">
                         {currentSummary
                             ? `${currentSummary.meetCount} dari ${currentSummary.personCount} mitra`
                             : 'Belum ada data'}
@@ -494,19 +494,19 @@ export default function MonthlyCapacityRecap({
                     </p>
                 </div>
 
-                <div className="rounded-lg border border-gray-100 bg-gray-50/60 p-3">
-                    <p className="text-[11px] font-medium uppercase tracking-wide text-gray-500">
+                <div className="rounded-lg border border-gray-200 bg-gray-50/60 p-3">
+                    <p className="text-xs font-medium text-gray-500">
                         Rata-rata Kapasitas
                     </p>
                     <p className="mt-0.5 text-xl font-bold text-gray-900">
                         {currentSummary?.avgGramPerHk != null ? fmtId(currentSummary.avgGramPerHk, 1) : '–'} g/hk
                     </p>
                     {avgGrowth != null ? (
-                        <p className={`mt-0.5 text-[11px] font-medium ${avgGrowth >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                        <p className={`mt-0.5 text-xs font-medium ${avgGrowth >= 0 ? 'text-brand-700' : 'text-red-600'}`}>
                             {avgGrowth >= 0 ? '▲' : '▼'} {fmtId(Math.abs(avgGrowth), 1)} g/hk vs bulan lalu
                         </p>
                     ) : (
-                        <p className="mt-0.5 text-[11px] text-gray-400">Belum ada bulan pembanding</p>
+                        <p className="mt-0.5 text-xs text-gray-600">Belum ada bulan pembanding</p>
                     )}
                 </div>
             </div>
@@ -535,7 +535,7 @@ export default function MonthlyCapacityRecap({
                             }`}
                         >
                             {item.label}
-                            <span className="ml-1 text-gray-400">{item.count}</span>
+                            <span className="ml-1 text-gray-600">{item.count}</span>
                         </button>
                     ))}
                 </div>
@@ -546,17 +546,17 @@ export default function MonthlyCapacityRecap({
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
                         placeholder="Cari anak..."
-                        className="w-44 rounded-lg border border-gray-300 bg-gray-50 py-1.5 pl-8 pr-3 text-sm transition focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500"
+                        className="w-44 rounded-lg border border-gray-300 bg-gray-50 py-1.5 pl-8 pr-3 text-sm transition focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600"
                     />
                 </div>
             </div>
 
             {!ready || loading ? (
-                <div className="flex h-[160px] items-center justify-center text-sm text-gray-400">
+                <div className="flex h-[160px] items-center justify-center text-sm text-gray-600">
                     Memuat rekap bulan ini...
                 </div>
             ) : filteredRows.length === 0 ? (
-                <div className="flex h-[160px] items-center justify-center px-4 text-center text-sm text-gray-400">
+                <div className="flex h-[160px] items-center justify-center px-4 text-center text-sm text-gray-600">
                     {statusFilter === 'naik' && !search
                         ? 'Tidak ada mitra yang targetnya naik bulan depan — semua sudah sesuai angkatannya.'
                         : search || statusFilter !== 'all'
@@ -564,7 +564,7 @@ export default function MonthlyCapacityRecap({
                           : 'Belum ada data di bulan ini.'}
                 </div>
             ) : (
-                <div className="max-h-[460px] space-y-1.5 overflow-y-auto rounded-lg border border-gray-100 p-2">
+                <div className="max-h-[460px] space-y-1.5 overflow-y-auto rounded-lg border border-gray-200 p-2">
                     {filteredRows.map((row) => {
                         const style = READINESS_STYLE[row.readiness];
                         const isOpen = expandedId === row.personId;
@@ -586,13 +586,15 @@ export default function MonthlyCapacityRecap({
                                     aria-expanded={isOpen}
                                     className="w-full cursor-pointer px-3 py-2 text-left"
                                 >
-                                    <div className="flex items-center justify-between gap-2">
-                                        <span className="flex min-w-0 items-center gap-2">
-                                            <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${style.dot}`} />
-                                            <span className="truncate text-sm font-medium text-gray-800">{row.name}</span>
+                                    <div className="flex items-start justify-between gap-2">
+                                        <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+                                            <span className="flex min-w-0 items-baseline gap-2">
+                                                <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${style.dot}`} />
+                                                <span className="min-w-0 break-words text-sm font-medium text-gray-800">{row.name}</span>
+                                            </span>
                                             {row.newlyMeets ? (
                                                 <span
-                                                    className="shrink-0 rounded-md bg-emerald-100 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-700"
+                                                    className="shrink-0 rounded-md bg-emerald-100 px-1.5 py-0.5 text-xs font-semibold text-brand-700"
                                                     title="Baru memenuhi target bulan ini"
                                                 >
                                                     ↑ baru
@@ -607,7 +609,7 @@ export default function MonthlyCapacityRecap({
                                         <span className="flex shrink-0 items-center gap-1.5 text-sm">
                                             <span className="font-semibold text-gray-900">
                                                 {row.avgGramPerHk != null ? fmtId(row.avgGramPerHk, 1) : '–'}
-                                                <span className="font-normal text-gray-400">
+                                                <span className="font-normal text-gray-600">
                                                     {' / '}
                                                     {fmtId(row.nextTarget, 0)}
                                                 </span>
@@ -680,7 +682,7 @@ export default function MonthlyCapacityRecap({
                                                             </td>
                                                             <td
                                                                 className={`py-1 text-right font-medium ${
-                                                                    gapPerHk > 0 ? 'text-amber-700' : 'text-green-600'
+                                                                    gapPerHk > 0 ? 'text-amber-700' : 'text-brand-700'
                                                                 }`}
                                                             >
                                                                 <span className="inline-flex items-center justify-end gap-0.5">
@@ -707,7 +709,7 @@ export default function MonthlyCapacityRecap({
                                             <button
                                                 type="button"
                                                 onClick={() => onSelect(row.personId)}
-                                                className="mt-2.5 inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-green-700 hover:underline"
+                                                className="mt-2.5 inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-brand-700 hover:underline"
                                             >
                                                 Lihat grafik tren {row.name}
                                                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

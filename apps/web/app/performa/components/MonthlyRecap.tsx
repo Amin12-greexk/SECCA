@@ -35,17 +35,17 @@ export default function MonthlyRecap({ months }: { months: PerformaMonthlyExpens
     return (
         <div className="space-y-3">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-800">
-                <CalendarDays className="h-4 w-4 text-green-600" />
+                <CalendarDays className="h-4 w-4 text-gray-500" />
                 Rekap Bulanan
-                <span className="rounded-full bg-green-50 px-2 py-0.5 text-[10px] font-semibold text-green-700">
+                <span className="rounded-full bg-green-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">
                     {sorted.length} bulan
                 </span>
             </h2>
 
-            <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+            <div className="overflow-x-auto rounded-xl border border-gray-300 bg-white">
                 <table className="w-full text-sm">
                     <thead>
-                        <tr className="border-b border-gray-100 text-left text-[11px] font-medium uppercase tracking-wide text-gray-500">
+                        <tr className="border-b border-gray-100 text-left text-xs font-medium text-gray-500">
                             <th className="px-4 py-2">Bulan</th>
                             <th className="px-4 py-2 text-right">Periode</th>
                             <th className="px-4 py-2 text-right">Total HK</th>

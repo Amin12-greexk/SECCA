@@ -77,9 +77,8 @@ function StatTile({
     label,
     value,
     hint,
-    delta = null,
+    delta,
     deltaSuffix = '',
-    accent,
     hero = false,
     onClick,
 }: {
@@ -88,7 +87,6 @@ function StatTile({
     hint?: string;
     delta?: number | null;
     deltaSuffix?: string;
-    accent?: string;
     hero?: boolean;
     /** Kalau diisi, tile jadi bisa diklik (mis. buka modal rincian). */
     onClick?: () => void;
@@ -106,16 +104,15 @@ function StatTile({
         return (
             <Tag
                 {...clickableProps}
-                className={`relative overflow-hidden rounded-xl bg-gradient-to-br from-[#047f2b] to-emerald-500 px-4 py-3 text-white shadow-sm text-left w-full ${onClick ? 'cursor-pointer transition-transform hover:scale-[1.01] hover:shadow-md' : ''}`}
+                className={`rounded-xl border border-brand-700 bg-brand-700 px-4 py-3 text-white text-left w-full ${onClick ? 'cursor-pointer transition-colors hover:bg-brand-800' : ''}`}
             >
-                <div className="absolute -right-6 -top-10 h-28 w-28 rounded-full bg-white/10 blur-2xl" />
-                <p className="text-[11px] font-medium uppercase tracking-wide text-emerald-50/80">
+                <p className="text-xs font-medium text-white/90">
                     {label}
                 </p>
                 <p className="mt-0.5 text-2xl font-bold">{value}</p>
-                <div className="mt-1 flex items-center justify-between gap-2">
-                    <DeltaBadge value={delta} suffix={deltaSuffix} tone="dark" />
-                    {hint ? <p className="text-[10px] text-emerald-50/70">{hint}</p> : null}
+                <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                    {delta === undefined ? null : <DeltaBadge value={delta} suffix={deltaSuffix} tone="dark" />}
+                    {hint ? <p className="text-[11px] text-white/90">{hint}</p> : null}
                 </div>
             </Tag>
         );
@@ -124,18 +121,15 @@ function StatTile({
     return (
         <Tag
             {...clickableProps}
-            className={`rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-sm text-left w-full ${onClick ? 'cursor-pointer transition-shadow hover:shadow-md' : ''}`}
+            className={`rounded-xl border border-gray-300 bg-white px-4 py-3 text-left w-full ${onClick ? 'cursor-pointer transition-colors hover:bg-gray-50' : ''}`}
         >
-            <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-gray-500">
-                {accent ? (
-                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: accent }} />
-                ) : null}
+            <p className="text-xs font-medium text-gray-600">
                 {label}
             </p>
             <p className="mt-0.5 text-2xl font-bold text-gray-900">{value}</p>
-            <div className="mt-1 flex items-center justify-between gap-2">
-                <DeltaBadge value={delta} suffix={deltaSuffix} />
-                {hint ? <p className="text-[10px] text-gray-400">{hint}</p> : null}
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                {delta === undefined ? null : <DeltaBadge value={delta} suffix={deltaSuffix} />}
+                {hint ? <p className="text-[11px] text-gray-600">{hint}</p> : null}
             </div>
         </Tag>
     );
@@ -197,13 +191,13 @@ function UploadCard({
     };
 
     return (
-        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-gray-300 bg-white p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2">
-                    <Upload className="h-4 w-4 text-green-600" />
+                    <Upload className="h-4 w-4 text-gray-500" />
                     <div>
                         <h2 className="text-sm font-semibold text-gray-800">Upload Data Performa</h2>
-                        <p className="text-xs text-gray-400">
+                        <p className="text-xs text-gray-600">
                             Untuk dashboard ini • file .xlsx — satu sheet = satu periode
                         </p>
                     </div>
@@ -232,7 +226,7 @@ function UploadCard({
                         type="button"
                         onClick={() => inputRef.current?.click()}
                         disabled={uploading || resetting}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-green-700 disabled:opacity-50"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-brand-800 disabled:opacity-50"
                     >
                         {uploading ? (
                             <Loader2 className="h-4 w-4 animate-spin" />
@@ -582,11 +576,11 @@ export default function PerformaPage() {
         <div className="p-4 sm:p-8">
             <div className="mx-auto max-w-6xl space-y-5">
                 {/* Header */}
-                <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div className="overflow-hidden rounded-xl border border-gray-300 bg-white">
                     <div className="flex flex-col gap-3 px-5 pt-5 pb-4 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <h1 className="flex items-center gap-2 text-lg font-bold text-gray-900">
-                                <BarChart3 className="h-5 w-5 text-green-600" />
+                                <BarChart3 className="h-5 w-5 text-gray-500" />
                                 Dashboard Performa
                             </h1>
                             <p className="mt-0.5 text-xs text-gray-500">
@@ -612,7 +606,7 @@ export default function PerformaPage() {
                                 type="button"
                                 onClick={handleRefresh}
                                 disabled={loading}
-                                className="inline-flex items-center gap-1.5 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-green-700 disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-brand-800 disabled:opacity-50"
                             >
                                 <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
                                 {loading ? 'Memuat...' : 'Refresh'}
@@ -623,12 +617,12 @@ export default function PerformaPage() {
                     {/* Tautan ke halaman rekap. Dulu masing-masing jadi kartu selebar
                         halaman; sekarang cukup satu baris di header. */}
                     {periods.length > 0 ? (
-                        <div className="flex flex-wrap gap-2 border-t border-gray-100 bg-gray-50/60 px-5 py-2.5">
+                        <div className="flex flex-wrap gap-2 border-t border-gray-300 bg-band px-5 py-2.5">
                             <Link
                                 href="/performa/target-bulanan"
                                 className="inline-flex items-center gap-1.5 rounded-md border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50"
                             >
-                                <TrendingUp className="h-3.5 w-3.5 text-green-600" />
+                                <TrendingUp className="h-3.5 w-3.5 text-gray-500" />
                                 Rekap Bulanan &middot; Target Kapasitas
                             </Link>
                             {/* Disembunyikan untuk pengunjung publik: halaman tujuannya perlu login,
@@ -638,7 +632,7 @@ export default function PerformaPage() {
                                     href="/performa/payroll"
                                     className="inline-flex items-center gap-1.5 rounded-md border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50"
                                 >
-                                    <Wallet className="h-3.5 w-3.5 text-green-600" />
+                                    <Wallet className="h-3.5 w-3.5 text-gray-500" />
                                     Payroll &amp; Biaya Borong/Bulanan
                                 </Link>
                             ) : null}
@@ -656,7 +650,7 @@ export default function PerformaPage() {
                     <div className="rounded-xl border border-dashed border-gray-200 bg-white p-12 text-center">
                         <CalendarRange className="mx-auto h-8 w-8 text-gray-300" />
                         <p className="mt-3 text-sm font-medium text-gray-700">Belum ada data periode</p>
-                        <p className="mt-1 text-xs text-gray-400">
+                        <p className="mt-1 text-xs text-gray-600">
                             {canManage ? 'Upload file Excel di bagian bawah halaman untuk mulai.' : 'Data belum diunggah.'}
                         </p>
                     </div>
@@ -679,20 +673,17 @@ export default function PerformaPage() {
                             value={fmtNum(stats.totalBakuBasah)}
                             hint={`SP ${fmtBps(stats.weightedSusutProsesPctBps)} · SH ${fmtBps(stats.weightedSusutHilangPctBps)}`}
                             delta={currentStat?.deltaBakuBasah ?? null}
-                            accent="#2a78d6"
                         />
                         <StatTile
                             label="Total Mitra"
                             value={fmt(stats.totalPeople)}
                             hint="Pekerja aktif"
-                            accent="#4a3aa7"
                         />
                         <StatTile
                             label="Total HK"
                             value={`${fmt(stats.totalHk)} HK`}
                             hint={`Rata-rata ${(stats.totalHk / (stats.totalPeople || 1)).toFixed(1)} HK/mitra`}
                             delta={currentStat?.deltaHk ?? null}
-                            accent="#eda100"
                         />
                         {canSeePayroll ? (
                             <StatTile
@@ -704,7 +695,6 @@ export default function PerformaPage() {
                                     notation: 'compact',
                                 }).format(totalUpahGabungan)}
                                 hint="Klik untuk upah per kg"
-                                accent="#1baf7a"
                                 onClick={() => setShowUpahModal(true)}
                             />
                         ) : null}
@@ -767,7 +757,7 @@ export default function PerformaPage() {
                                         canSeePayroll={canSeePayroll}
                                     />
                                     <div className="mt-2 text-sm text-gray-600 bg-white border border-gray-200 px-4 py-2 rounded-lg shadow-sm inline-flex items-center gap-2">
-                                        <CalendarRange className="h-4 w-4 text-indigo-500" />
+                                        <CalendarRange className="h-4 w-4 text-gray-500" />
                                         Total Hari Kerja Periode Ini: <span className="font-bold text-gray-900">{stats?.totalHk ?? 0} HK</span>
                                     </div>
                                 </div>

@@ -73,7 +73,7 @@ export default function PeriodPicker({
 
     const arrowClass =
         'flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-gray-400 ' +
-        'transition-colors hover:bg-white hover:text-green-700 ' +
+        'transition-colors hover:bg-white hover:text-brand-700 ' +
         'disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent ' +
         'disabled:hover:text-gray-400';
 
@@ -138,11 +138,11 @@ export default function PeriodPicker({
                         onBlur={() => {
                             if (draftIndex !== null) commit(draftIndex);
                         }}
-                        className="h-1 min-w-0 flex-1 cursor-pointer appearance-none rounded-full bg-gray-200 accent-green-600 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="h-1 min-w-0 flex-1 cursor-pointer appearance-none rounded-full bg-gray-200 accent-brand-600 disabled:cursor-not-allowed disabled:opacity-50"
                         aria-label="Geser untuk memilih periode"
                         aria-valuetext={fullLabel || undefined}
                     />
-                    <span className="shrink-0 text-[10px] tabular-nums text-gray-400">
+                    <span className="shrink-0 text-[11px] tabular-nums text-gray-600">
                         {index + 1}/{periods.length}
                     </span>
                 </div>

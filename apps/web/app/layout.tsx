@@ -58,15 +58,13 @@ function Header() {
 function MainContent({ children }: { children: React.ReactNode }) {
   const { isCollapsed, isMobile, isAppFullscreen } = useSidebar();
   const pathname = usePathname();
-  // Dashboard Performa dirancang di atas latar hijau muda; halaman lain netral.
   const isPerforma = pathname.startsWith('/performa');
-  const background = isPerforma ? 'bg-emerald-50/50' : 'bg-canvas';
   // Satu animasi masuk yang sama untuk semua halaman (Performa punya sendiri).
   const page = isPerforma ? children : <div key={pathname} className="animate-fade-in">{children}</div>;
 
   if (isAppFullscreen) {
     return (
-      <main data-page={isPerforma ? 'performa' : undefined} className={`min-h-screen ${background}`}>
+      <main className="min-h-screen bg-canvas">
         {page}
       </main>
     );
@@ -74,11 +72,10 @@ function MainContent({ children }: { children: React.ReactNode }) {
 
   return (
     <main
-      data-page={isPerforma ? 'performa' : undefined}
       className={`
         mt-[72px] min-h-[calc(100vh-72px)] pb-24
         transition-[margin] duration-200 ease-out
-        ${background}
+        bg-canvas
         ${isMobile ? 'ml-0' : (isCollapsed ? 'ml-20' : 'ml-64')}
       `}
     >
@@ -112,7 +109,7 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
 
   if (isPublicPage || !isAuthenticated) {
     return (
-      <main data-page={pathname.startsWith('/performa') ? 'performa' : undefined} className="min-h-screen">
+      <main className={`min-h-screen ${pathname.startsWith('/performa') ? 'bg-canvas' : ''}`}>
         {children}
       </main>
     );

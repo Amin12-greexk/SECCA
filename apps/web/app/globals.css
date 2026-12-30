@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
-/* Hijau SECCA. Dipakai semua halaman kecuali /performa, yang masih memakai
-   kelas green-* dan emerald-* lewat "Global palette normalization" di bawah.
+/* Hijau SECCA. Di Performa, green-* dan emerald-* (lewat "Global palette
+   normalization" di bawah) hanya untuk status kapasitas dan target.
    600 = warna merek (#059833) untuk garis, titik, dan fokus.
    700 = tombol dan teks: kontrasnya cukup untuk teks putih/di atas putih (AA). */
 @theme {
@@ -22,21 +22,21 @@
   --color-band: #eff4f0;
 }
 
-/* Tabel di luar Performa. Di layer base supaya kelas utility tetap menang. */
+/* Tabel. Di layer base supaya kelas utility tetap menang. */
 @layer base {
-  main:not([data-page='performa']) thead {
+  main thead {
     background-color: var(--color-thead);
   }
 
-  main:not([data-page='performa']) tbody > tr:nth-child(even) {
+  main tbody > tr:nth-child(even) {
     background-color: #f5f8f6;
   }
 
-  main:not([data-page='performa']) :is(th, td):first-child {
+  main :is(th, td):first-child {
     padding-left: 0.75rem;
   }
 
-  main:not([data-page='performa']) :is(th, td):last-child {
+  main :is(th, td):last-child {
     padding-right: 0.75rem;
   }
 }
@@ -273,17 +273,13 @@ body {
 
 /* Focus Styles */
 *:focus-visible {
-  outline: 2px solid rgb(16 185 129);
+  outline: 2px solid var(--color-brand-600);
   outline-offset: 2px;
   outline-style: solid;
 }
 
-body:not(:has(main[data-page='performa'])) *:focus-visible {
-  outline-color: var(--color-brand-600);
-}
-
 /* Modal menerima fokus saat dibuka; garis fokusnya cukup di isi modal. */
-body:not(:has(main[data-page='performa'])) [role='dialog']:focus-visible {
+[role='dialog']:focus-visible {
   outline: none;
 }
 

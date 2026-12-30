@@ -65,13 +65,13 @@ export default function MonthlyPayrollCard({ onChanged }: { onChanged?: () => vo
     };
 
     return (
-        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-gray-300 bg-white p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2">
-                    <CalendarDays className="h-4 w-4 text-green-600" />
+                    <CalendarDays className="h-4 w-4 text-gray-500" />
                     <div>
                         <h2 className="text-sm font-semibold text-gray-800">Data Penggajian Bulanan</h2>
-                        <p className="text-xs text-gray-400">
+                        <p className="text-xs text-gray-600">
                             File .xlsx dengan sheet per bulan (AGUSTUS, SEPTEMBER, ...). Hanya untuk tab Penggajian &amp;
                             Laporan — kapasitas dan halaman mitra tidak berubah.
                         </p>
@@ -92,7 +92,7 @@ export default function MonthlyPayrollCard({ onChanged }: { onChanged?: () => vo
                         type="button"
                         onClick={() => inputRef.current?.click()}
                         disabled={uploading}
-                        className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-green-700 disabled:opacity-50"
+                        className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-brand-800 disabled:opacity-50"
                     >
                         {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
                         {uploading ? 'Mengunggah...' : 'Upload Penggajian'}
@@ -101,7 +101,7 @@ export default function MonthlyPayrollCard({ onChanged }: { onChanged?: () => vo
             </div>
 
             {months && months.length > 0 ? (
-                <ul className="mt-3 divide-y divide-gray-100 rounded-lg border border-gray-100 text-sm">
+                <ul className="mt-3 divide-y divide-gray-100 rounded-lg border border-gray-200 text-sm">
                     {[...months].reverse().map((month) => (
                         <li key={month.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2">
                             <span className="min-w-[8rem] font-medium text-gray-800">{month.label}</span>
@@ -115,7 +115,7 @@ export default function MonthlyPayrollCard({ onChanged }: { onChanged?: () => vo
                                 type="button"
                                 onClick={() => remove(month)}
                                 aria-label={`Hapus ${month.label}`}
-                                className="cursor-pointer rounded p-1 text-gray-400 hover:bg-red-50 hover:text-red-600"
+                                className="cursor-pointer rounded p-1 text-gray-600 hover:bg-red-50 hover:text-red-600"
                             >
                                 <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -123,7 +123,7 @@ export default function MonthlyPayrollCard({ onChanged }: { onChanged?: () => vo
                     ))}
                 </ul>
             ) : months ? (
-                <p className="mt-3 text-xs text-gray-400">Belum ada data penggajian bulanan.</p>
+                <p className="mt-3 text-xs text-gray-600">Belum ada data penggajian bulanan.</p>
             ) : null}
         </div>
     );

@@ -82,13 +82,13 @@ export default function MitraPinCard({ refreshKey }: { refreshKey?: unknown }) {
     const linked = status?.linked ?? [];
 
     return (
-        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-gray-300 bg-white p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2">
-                    <KeyRound className="h-4 w-4 text-green-600" />
+                    <KeyRound className="h-4 w-4 text-gray-500" />
                     <div>
                         <h2 className="text-sm font-semibold text-gray-800">PIN Mitra</h2>
-                        <p className="text-xs text-gray-400">
+                        <p className="text-xs text-gray-600">
                             {status && status.total > 0
                                 ? `${status.total} PIN terdaftar • ${status.matched} cocok dengan data pembayaran`
                                 : 'File .xlsx (sheet BORONG, BULANAN & HARIAN) berisi kolom Nama dan PIN'}
@@ -118,7 +118,7 @@ export default function MitraPinCard({ refreshKey }: { refreshKey?: unknown }) {
                         type="button"
                         onClick={() => inputRef.current?.click()}
                         disabled={uploading}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-green-700 disabled:opacity-50"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-brand-800 disabled:opacity-50"
                     >
                         {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
                         {uploading ? 'Mengunggah...' : 'Upload PIN'}
@@ -273,7 +273,7 @@ function UnmatchedRow({
                     await onLink(choice);
                     setBusy(false);
                 }}
-                className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-md bg-green-600 px-2.5 text-xs font-medium text-white hover:bg-green-700 disabled:cursor-default disabled:opacity-40"
+                className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-md bg-brand-700 px-2.5 text-xs font-medium text-white hover:bg-brand-800 disabled:cursor-default disabled:opacity-40"
             >
                 {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Link2 className="h-3.5 w-3.5" />}
                 Hubungkan
