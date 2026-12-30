@@ -1,616 +1,577 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { LineChart } from '@mui/x-charts/LineChart';
-import { PieChart } from '@mui/x-charts/PieChart';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import Alert from '@/components/Alert';
-import LazyEChart from '@/components/charts/LazyEChart';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Input } from '@/components/ui/input';
 import { Segmented } from '@/components/ui/segmented';
-import { StatStrip } from '@/components/ui/stat-strip';
-import type { EChartsOption } from 'echarts';
+import { cn } from '@/lib/utils';
 import {
-    getManagerGradeUsage,
     getManagerCapacity,
-    getManagerWorkerPerformance,
+    getManagerGradeUsage,
     getManagerRealPerforma,
-    type GradeUsageResponse,
     type CapacityResponse,
-    type WorkerPerformanceResponse,
+    type GradeUsageResponse,
     type RealPerformaResponse,
-    type GradeUsageRow,
+    type RealPerformaWorkerRow,
 } from '@/lib/api';
+import { Change, Panel } from './parts';
+import { addDays, dayLabel, fillWeeks, fmt, perHundred, todayIso, weekLabel, weekStartOf } from './weeks';
 
-/* ─── Helpers ─────────────────────────────────────────────────── */
+type Range = '4' | '8' | '13' | 'custom';
+type Scope = 'ALL' | 'FACTORY_ONLY' | 'MINIPLANT_ONLY';
+type GradeGroup = 'combo' | 'feather' | 'color';
 
-const fmt = (value: number, fd = 0) =>
-    new Intl.NumberFormat('id-ID', { minimumFractionDigits: fd, maximumFractionDigits: fd }).format(value);
+const FIRST_ROWS = 10;
+const FIRST_CARDS = 8;
 
-const fmtPct = (bps: number | null | undefined) =>
-    bps == null ? '–' : `${fmt(bps / 100, 1)}%`;
-
-const fmtTime = (v: Date) =>
-    new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit' }).format(v);
-
-function getDefaultRange() {
-    const to = new Date();
-    const from = new Date();
-    from.setDate(from.getDate() - 90);
-    return { from: from.toISOString().slice(0, 10), to: to.toISOString().slice(0, 10) };
+/** `weeks` minggu kerja terakhir (Kamis-Rabu), termasuk minggu yang sedang berjalan. */
+function lastWeeks(weeks: number) {
+    const to = todayIso();
+    return { from: addDays(weekStartOf(to), -7 * (weeks - 1)), to };
 }
-
-function useAnimatedNumber(target: number, duration = 700) {
-    const [value, setValue] = useState(target);
-    const valueRef = useRef(target);
-
-    useEffect(() => {
-        valueRef.current = value;
-    }, [value]);
-
-    useEffect(() => {
-        const from = valueRef.current;
-        if (from === target) return;
-
-        let rafId = 0;
-        let start: number | null = null;
-
-        const tick = (timestamp: number) => {
-            if (start == null) start = timestamp;
-            const progress = Math.min((timestamp - start) / duration, 1);
-            const eased = 1 - Math.pow(1 - progress, 3);
-            const next = from + (target - from) * eased;
-            valueRef.current = next;
-            setValue(next);
-
-            if (progress < 1) {
-                rafId = window.requestAnimationFrame(tick);
-            }
-        };
-
-        rafId = window.requestAnimationFrame(tick);
-        return () => window.cancelAnimationFrame(rafId);
-    }, [target, duration]);
-
-    return value;
-}
-
-/* ─── Palette ─────────────────────────────────────────────────── */
-
-// Enam grade terbesar + "Lainnya" (abu-abu).
-const DONUT_COLORS = ['#059833', '#2563eb', '#d97706', '#7c3aed', '#0891b2', '#db2777', '#9ca3af'];
-
-/* ─── SVG Area Chart ──────────────────────────────────────────── */
-
-function AreaChart({ data, height = 300 }: {
-    data: { label: string; value: number; sublabel?: string }[];
-    height?: number;
-}) {
-    if (data.length === 0) return null;
-
-    return (
-        <div className="w-full">
-            <LineChart
-                height={height}
-                margin={{ top: 24, right: 20, bottom: 54, left: 64 }}
-                xAxis={[
-                    {
-                        scaleType: 'point',
-                        data: data.map((point) => point.label),
-                        tickLabelStyle: { fontSize: 12, fill: '#4b5563' },
-                    },
-                ]}
-                yAxis={[
-                    {
-                        min: 0,
-                        tickLabelStyle: { fontSize: 12, fill: '#4b5563' },
-                        valueFormatter: (value: number | null) => fmt(Number(value ?? 0)),
-                    },
-                ]}
-                series={[
-                    {
-                        id: 'weekly-total',
-                        label: 'Total Gram',
-                        data: data.map((point) => point.value),
-                        valueFormatter: (value) => `${fmt(Number(value ?? 0), 1)} gr`,
-                        area: true,
-                        color: '#059833',
-                        curve: 'monotoneX',
-                        showMark: true,
-                    },
-                ]}
-                sx={{
-                    '& .MuiAreaElement-root': {
-                        fill: 'rgba(5, 152, 51, 0.12)',
-                    },
-                    '& .MuiLineElement-root': {
-                        strokeWidth: 2.5,
-                    },
-                    '& .MuiMarkElement-root': {
-                        stroke: '#059833',
-                        fill: '#fff',
-                    },
-                }}
-            />
-        </div>
-    );
-}
-
-/* ─── SVG Donut Chart ─────────────────────────────────────────── */
-
-function DonutChart({ rows, total, title }: {
-    rows: GradeUsageRow[];
-    total: number;
-    title: string;
-}) {
-    const animatedTotal = useAnimatedNumber(total, 650);
-
-    const normalizedRows = useMemo(() => {
-        if (rows.length === 0 || total <= 0) return [];
-        const sorted = [...rows].sort((a, b) => b.gram - a.gram);
-        if (sorted.length <= 6) return sorted;
-        const head = sorted.slice(0, 6);
-        const tail = sorted.slice(6);
-        const otherGram = tail.reduce((sum, row) => sum + row.gram, 0);
-        const otherLp = tail.reduce((sum, row) => sum + row.lpCount, 0);
-        return [
-            ...head,
-            {
-                key: 'Lainnya',
-                gram: Math.round(otherGram * 100) / 100,
-                percentage: Math.round((otherGram / total) * 10000) / 100,
-                lpCount: otherLp,
-            },
-        ];
-    }, [rows, total]);
-
-    const segments = useMemo(
-        () =>
-            normalizedRows.map((row, index) => ({
-                ...row,
-                id: index,
-                value: row.gram,
-                label: row.key,
-                color: DONUT_COLORS[index % DONUT_COLORS.length],
-            })),
-        [normalizedRows],
-    );
-
-    return (
-        <div className="flex flex-col items-center">
-            {title ? <p className="mb-2 text-sm font-semibold text-gray-700">{title}</p> : null}
-            {rows.length === 0 ? (
-                <div className="flex h-[230px] items-center justify-center text-sm text-gray-600">
-                    Tidak ada data
-                </div>
-            ) : (
-                <>
-                    <div className="relative">
-                        <PieChart
-                            height={240}
-                            series={[
-                                {
-                                    data: segments,
-                                    innerRadius: 68,
-                                    outerRadius: 104,
-                                    paddingAngle: 1.6,
-                                    cornerRadius: 2,
-                                    highlighted: { additionalRadius: 6 },
-                                    faded: { color: 'rgba(100, 116, 139, 0.15)' },
-                                    valueFormatter: (item) => {
-                                        const row = segments.find((segment) => segment.id === item.id);
-                                        if (!row) return '';
-                                        return `${fmt(row.gram, 1)} gr - ${row.lpCount} LP - ${row.percentage.toFixed(1)}%`;
-                                    },
-                                },
-                            ]}
-                            hideLegend
-                        />
-                        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                            <p className="text-lg font-semibold text-gray-900">{fmt(animatedTotal, 0)}</p>
-                            <p className="text-xs text-gray-600">gram</p>
-                        </div>
-                    </div>
-
-                    <div className="mt-2 w-full max-w-[420px] space-y-2">
-                        {segments.map((segment) => (
-                            <div key={segment.key} className="grid grid-cols-[auto_1fr_auto] items-center gap-2 text-xs">
-                                <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ backgroundColor: segment.color }} />
-                                <div className="min-w-0">
-                                    <div className="truncate text-gray-700 font-medium">{segment.key}</div>
-                                    <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-gray-100">
-                                        <div
-                                            className="h-full rounded-full"
-                                            style={{
-                                                width: `${Math.min(segment.percentage, 100)}%`,
-                                                backgroundColor: segment.color,
-                                                transition: 'width 450ms ease',
-                                            }}
-                                        />
-                                    </div>
-                                </div>
-                                <span className="text-right text-gray-500 font-medium">{segment.percentage.toFixed(1)}%</span>
-                            </div>
-                        ))}
-                    </div>
-                </>
-            )}
-        </div>
-    );
-}
-
-/* --- Main Component -------------------------------------------- */
 
 export default function ManagerAnalytics() {
-    const defaults = getDefaultRange();
-    const [from, setFrom] = useState(defaults.from);
-    const [to, setTo] = useState(defaults.to);
-    const [activeTab, setActiveTab] = useState<'performa' | 'capacity' | 'grades'>('performa');
-    const [trendGranularity, setTrendGranularity] = useState<'weekly' | 'daily'>('weekly');
-    const [groupBy, setGroupBy] = useState<'combo' | 'shape' | 'feather' | 'color'>('combo');
-    const [metric, setMetric] = useState<'initial' | 'dry'>('initial');
-    const [productionScope, setProductionScope] = useState<'ALL' | 'FACTORY_ONLY' | 'MINIPLANT_ONLY'>('ALL');
+    const [range, setRange] = useState<Range>('8');
+    const [{ from, to }, setDates] = useState(() => lastWeeks(8));
+    const [scope, setScope] = useState<Scope>('ALL');
 
-    const [realPerforma, setRealPerforma] = useState<RealPerformaResponse | null>(null);
+    const [result, setResult] = useState<RealPerformaResponse | null>(null);
     const [capacity, setCapacity] = useState<CapacityResponse | null>(null);
-    const [workerPerf, setWorkerPerf] = useState<WorkerPerformanceResponse | null>(null);
-    const [gradeUsage, setGradeUsage] = useState<GradeUsageResponse | null>(null);
+    const [grades, setGrades] = useState<Record<GradeGroup, GradeUsageResponse> | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [lastUpdatedAt, setLastUpdatedAt] = useState<Date | null>(null);
-    const [mitraSearch, setMitraSearch] = useState('');
-
-    /* Derived donut data */
-    const [comboUsage, setComboUsage] = useState<GradeUsageResponse | null>(null);
-    const [featherUsage, setFeatherUsage] = useState<GradeUsageResponse | null>(null);
-    const [colorUsage, setColorUsage] = useState<GradeUsageResponse | null>(null);
 
     const loadData = useCallback(async () => {
+        if (!from || !to) return;
         setLoading(true);
         setError(null);
         try {
-            const [realPerf, cap, wPerf, tableUsage, comboRes, featherRes, colorRes] = await Promise.all([
-                getManagerRealPerforma({ from, to, productionScope }),
-                getManagerCapacity({ from, to, productionScope }),
-                getManagerWorkerPerformance({ from, to, productionScope }),
-                getManagerGradeUsage({ from, to, groupBy, metric, productionScope }),
-                groupBy === 'combo' ? null : getManagerGradeUsage({ from, to, groupBy: 'combo', metric, productionScope }),
-                groupBy === 'feather' ? null : getManagerGradeUsage({ from, to, groupBy: 'feather', metric, productionScope }),
-                groupBy === 'color' ? null : getManagerGradeUsage({ from, to, groupBy: 'color', metric, productionScope }),
+            const usage = (groupBy: GradeGroup) =>
+                getManagerGradeUsage({ from, to, groupBy, metric: 'initial', productionScope: scope });
+            const [nextResult, nextCapacity, combo, feather, color] = await Promise.all([
+                getManagerRealPerforma({ from, to, productionScope: scope }),
+                getManagerCapacity({ from, to, productionScope: scope }),
+                usage('combo'),
+                usage('feather'),
+                usage('color'),
             ]);
-
-            setRealPerforma(realPerf);
-            setCapacity(cap);
-            setWorkerPerf(wPerf);
-            setGradeUsage(tableUsage);
-            
-            setComboUsage(groupBy === 'combo' ? tableUsage : comboRes);
-            setFeatherUsage(groupBy === 'feather' ? tableUsage : featherRes);
-            setColorUsage(groupBy === 'color' ? tableUsage : colorRes);
-
-            setLastUpdatedAt(new Date());
+            setResult(nextResult);
+            setCapacity(nextCapacity);
+            setGrades({ combo, feather, color });
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Gagal memuat data analitik.');
+            setError(err instanceof Error ? err.message : 'Gagal memuat data dashboard.');
         } finally {
             setLoading(false);
         }
-    }, [from, to, groupBy, metric, productionScope]);
+    }, [from, to, scope]);
 
-    useEffect(() => { loadData(); }, [loadData]);
+    useEffect(() => {
+        loadData();
+    }, [loadData]);
 
-    /* ECharts Interactive Options */
-    const productionTrendOption = useMemo<EChartsOption>(() => {
-        if (!realPerforma) return {};
-        const isDaily = trendGranularity === 'daily';
-        const dataList = isDaily ? (realPerforma.dailyStats ?? []) : realPerforma.periodStats;
-        if (!dataList.length) return {};
-
-        const labels = isDaily
-            ? (dataList as typeof realPerforma.dailyStats & Array<unknown>).map(d => d.dateStr)
-            : realPerforma.periodStats.map(p => p.periodName);
-
-        const bakuData = dataList.map(d => d.totalBakuKering);
-        const bjdData = dataList.map(d => d.totalBjd);
-
-        return {
-            tooltip: { trigger: 'axis' },
-            legend: { data: ['Baku Kering (gr)', 'Barang Jadi Output (gr)'], top: 0 },
-            grid: { left: 50, right: 20, top: 36, bottom: 55 },
-            dataZoom: [
-                { type: 'inside', start: 0, end: 100, throttle: 50 },
-                { type: 'slider', start: 0, end: 100, height: 18, bottom: 5, borderColor: '#e2e8f0', fillerColor: 'rgba(5, 152, 51, 0.12)', handleStyle: { color: '#059833' } },
-            ],
-            xAxis: { type: 'category', data: labels, axisLine: { lineStyle: { color: '#cbd5e1' } }, axisLabel: { color: '#4b5563', fontSize: 12 } },
-            yAxis: { type: 'value', axisLine: { show: false }, splitLine: { lineStyle: { color: '#f1f5f9' } }, axisLabel: { color: '#4b5563', fontSize: 12 } },
-            series: [
-                {
-                    name: 'Baku Kering (gr)',
-                    type: 'line',
-                    smooth: true,
-                    data: bakuData,
-                    itemStyle: { color: '#2563eb' },
-                    lineStyle: { width: 2 },
-                },
-                {
-                    name: 'Barang Jadi Output (gr)',
-                    type: 'line',
-                    smooth: true,
-                    data: bjdData,
-                    itemStyle: { color: '#059833' },
-                    lineStyle: { width: 2 },
-                    areaStyle: { color: 'rgba(5, 152, 51, 0.12)' },
-                },
-            ],
-        };
-    }, [realPerforma, trendGranularity]);
-
-    const efficiencyTrendOption = useMemo<EChartsOption>(() => {
-        if (!realPerforma) return {};
-        const isDaily = trendGranularity === 'daily';
-        const dataList = isDaily ? (realPerforma.dailyStats ?? []) : realPerforma.periodStats;
-        if (!dataList.length) return {};
-
-        const labels = isDaily
-            ? (dataList as typeof realPerforma.dailyStats & Array<unknown>).map(d => d.dateStr)
-            : realPerforma.periodStats.map(p => p.periodName);
-
-        return {
-            tooltip: { trigger: 'axis', valueFormatter: (v) => `${(Number(v) / 100).toFixed(1)}%` },
-            legend: { type: 'scroll', data: ['Rendemen Utama %', 'Rendemen Net %', 'Susut Proses %', 'Susut Hilang %'], top: 0 },
-            grid: { left: 45, right: 20, top: 36, bottom: 55 },
-            dataZoom: [
-                { type: 'inside', start: 0, end: 100, throttle: 50 },
-                { type: 'slider', start: 0, end: 100, height: 18, bottom: 5, borderColor: '#e2e8f0', fillerColor: 'rgba(5, 152, 51, 0.12)', handleStyle: { color: '#059833' } },
-            ],
-            xAxis: { type: 'category', data: labels, axisLine: { lineStyle: { color: '#cbd5e1' } }, axisLabel: { color: '#4b5563', fontSize: 12 } },
-            yAxis: { type: 'value', splitLine: { lineStyle: { color: '#f1f5f9' } }, axisLabel: { color: '#4b5563', fontSize: 12, formatter: (v: number) => `${(v / 100).toFixed(0)}%` } },
-            series: [
-                { name: 'Rendemen Utama %', type: 'line', smooth: true, data: dataList.map(p => p.rendemenPctBps), itemStyle: { color: '#059833' }, lineStyle: { width: 2 } },
-                { name: 'Rendemen Net %', type: 'line', smooth: true, data: dataList.map(p => p.rendemenNetPctBps), itemStyle: { color: '#0d9488' }, lineStyle: { width: 2 } },
-                { name: 'Susut Proses %', type: 'line', smooth: true, data: dataList.map(p => p.susutProsesPctBps), itemStyle: { color: '#d97706' }, lineStyle: { width: 2 } },
-                { name: 'Susut Hilang %', type: 'line', smooth: true, data: dataList.map(p => p.susutHilangPctBps), itemStyle: { color: '#e11d48' }, lineStyle: { width: 2 } },
-            ],
-        };
-    }, [realPerforma, trendGranularity]);
-
-    const filteredWorkerRows = useMemo(() => {
-        if (!realPerforma?.workerRows) return [];
-        if (!mitraSearch.trim()) return realPerforma.workerRows;
-        const q = mitraSearch.toLowerCase();
-        return realPerforma.workerRows.filter(w => w.workerName.toLowerCase().includes(q));
-    }, [realPerforma, mitraSearch]);
-
-    const scaleLabel = trendGranularity === 'daily' ? 'harian' : 'mingguan';
+    const changeRange = (next: Range) => {
+        setRange(next);
+        if (next !== 'custom') setDates(lastWeeks(Number(next)));
+    };
 
     return (
         <div className="space-y-5">
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-                <div className="flex flex-wrap items-end gap-3">
-                    <label className="text-xs text-gray-600">
-                        Dari
+            <div className="flex flex-wrap items-end gap-3">
+                <Segmented
+                    label="Rentang waktu"
+                    value={range}
+                    onChange={changeRange}
+                    options={[
+                        { value: '4', label: '4 minggu' },
+                        { value: '8', label: '8 minggu' },
+                        { value: '13', label: '3 bulan' },
+                        { value: 'custom', label: 'Pilih tanggal' },
+                    ]}
+                />
+                {range === 'custom' && (
+                    <div className="flex flex-wrap gap-3">
                         <Input
                             type="date"
+                            aria-label="Dari tanggal"
                             value={from}
-                            onChange={(e) => setFrom(e.target.value)}
-                            className="mt-1 h-9 w-40"
+                            max={to}
+                            onChange={(e) => setDates((prev) => ({ ...prev, from: e.target.value }))}
+                            className="h-9 w-40"
                         />
-                    </label>
-                    <label className="text-xs text-gray-600">
-                        Sampai
                         <Input
                             type="date"
+                            aria-label="Sampai tanggal"
                             value={to}
-                            onChange={(e) => setTo(e.target.value)}
-                            className="mt-1 h-9 w-40"
+                            min={from}
+                            onChange={(e) => setDates((prev) => ({ ...prev, to: e.target.value }))}
+                            className="h-9 w-40"
                         />
-                    </label>
-                    <Segmented
-                        label="Lingkup produksi"
-                        value={productionScope}
-                        onChange={setProductionScope}
-                        options={[
-                            { value: 'ALL', label: 'Semua' },
-                            { value: 'FACTORY_ONLY', label: 'Pabrik' },
-                            { value: 'MINIPLANT_ONLY', label: 'Miniplant' },
-                        ]}
-                    />
-                </div>
-                <div className="flex items-center gap-3">
-                    {lastUpdatedAt && (
-                        <span className="text-xs text-gray-600">Diperbarui {fmtTime(lastUpdatedAt)}</span>
-                    )}
-                    <Button variant="outline" size="sm" onClick={loadData} disabled={loading}>
-                        <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-                        Refresh
-                    </Button>
-                </div>
-            </div>
-
-            <div role="tablist" aria-label="Analitik" className="flex gap-5 overflow-x-auto border-b border-gray-200">
-                {(
-                    [
-                        ['performa', 'Performa'],
-                        ['capacity', 'Kapasitas & alur LP'],
-                        ['grades', 'Distribusi grade'],
-                    ] as const
-                ).map(([key, label]) => (
-                    <button
-                        key={key}
-                        type="button"
-                        role="tab"
-                        aria-selected={activeTab === key}
-                        onClick={() => setActiveTab(key)}
-                        className={`-mb-px shrink-0 border-b-2 pb-2.5 pt-1 text-sm ${
-                            activeTab === key
-                                ? 'border-brand-600 font-medium text-gray-900'
-                                : 'border-transparent text-gray-600 hover:text-gray-900'
-                        }`}
-                    >
-                        {label}
-                    </button>
-                ))}
+                    </div>
+                )}
+                <Segmented
+                    label="Tempat produksi"
+                    value={scope}
+                    onChange={setScope}
+                    options={[
+                        { value: 'ALL', label: 'Semua' },
+                        { value: 'FACTORY_ONLY', label: 'Pabrik' },
+                        { value: 'MINIPLANT_ONLY', label: 'Miniplant' },
+                    ]}
+                />
+                <Button variant="outline" size="sm" onClick={loadData} disabled={loading} className="sm:ml-auto">
+                    <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+                    Refresh
+                </Button>
             </div>
 
             {error && <Alert variant="error">{error}</Alert>}
 
-            {loading && !realPerforma && (
-                <p role="status" className="py-16 text-center text-sm text-gray-600">Memuat data analitik...</p>
+            {!result && loading && (
+                <p role="status" className="py-16 text-center text-sm text-gray-700">Memuat data...</p>
             )}
 
-            {!error && realPerforma && (
-                <div className={loading ? 'opacity-60 transition-opacity' : undefined}>
-                    {activeTab === 'performa' && (
-                        <div className="space-y-5">
-                            <StatStrip
-                                items={[
-                                    {
-                                        label: 'Barang jadi',
-                                        value: `${fmt(realPerforma.summary.totalBjd, 0)} gr`,
-                                        hint: `dari ${realPerforma.summary.totalSetoranLp} LP setor`,
-                                    },
-                                    { label: 'Baku kering', value: `${fmt(realPerforma.summary.totalBakuKering, 0)} gr` },
-                                    {
-                                        label: 'Rendemen utama',
-                                        value: fmtPct(realPerforma.summary.overallRendemenBps),
-                                        hint: 'barang jadi / baku kering',
-                                    },
-                                    { label: 'Mitra aktif', value: realPerforma.summary.totalActiveWorkers },
-                                ]}
-                            />
-
-                            <div className="rounded-lg border border-gray-300 bg-white">
-                                <div className="flex flex-wrap items-center justify-between gap-3 rounded-t-lg border-b border-gray-300 bg-band px-4 py-3">
-                                    <h2 className="text-sm font-semibold text-gray-900">Tren {scaleLabel}</h2>
-                                    <Segmented
-                                        label="Skala grafik"
-                                        value={trendGranularity}
-                                        onChange={setTrendGranularity}
-                                        options={[
-                                            { value: 'weekly', label: 'Per minggu' },
-                                            { value: 'daily', label: 'Per hari' },
-                                        ]}
-                                    />
-                                </div>
-                                <div className="grid grid-cols-1 divide-y divide-gray-200 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
-                                    <div className="min-w-0 p-4">
-                                        <h3 className="mb-3 text-sm text-gray-700">Volume: baku kering dan barang jadi (gr)</h3>
-                                        <LazyEChart option={productionTrendOption} height={300} />
-                                    </div>
-                                    <div className="min-w-0 p-4">
-                                        <h3 className="mb-3 text-sm text-gray-700">Efisiensi: rendemen dan susut (%)</h3>
-                                        <LazyEChart option={efficiencyTrendOption} height={300} />
-                                    </div>
-                                </div>
+            {result && !error && (
+                <div className={loading ? 'space-y-5 opacity-60' : 'space-y-5'}>
+                    {result.periodStats.length === 0 ? (
+                        <EmptyState
+                            className="rounded-lg border border-gray-300 bg-white"
+                            title="Belum ada setoran di rentang ini"
+                            description="Pilih rentang yang lebih panjang."
+                        />
+                    ) : (
+                        <>
+                            <div className="grid gap-5 lg:grid-cols-[3fr_2fr]">
+                                <LatestWeek result={result} from={from} to={to} />
+                                <MaterialSplit result={result} />
                             </div>
-
-                            <div className="rounded-lg border border-gray-300 bg-white">
-                                <div className="flex flex-col gap-3 rounded-t-lg border-b border-gray-300 bg-band px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                                    <h2 className="text-sm font-semibold text-gray-900">Peringkat dan kapasitas mitra</h2>
-                                    <Input
-                                        type="search"
-                                        aria-label="Cari nama mitra"
-                                        placeholder="Cari nama mitra"
-                                        value={mitraSearch}
-                                        onChange={(e) => setMitraSearch(e.target.value)}
-                                        className="h-9 sm:w-60"
-                                    />
-                                </div>
-
-                                <div className="overflow-x-auto">
-                                    <table className="w-full whitespace-nowrap text-left text-sm tabular-nums">
-                                        <thead className="bg-thead text-xs text-gray-700">
-                                            <tr className="border-b border-gray-200">
-                                                <th className="px-4 py-2.5 font-medium">No.</th>
-                                                <th className="px-3 py-2.5 font-medium">Mitra</th>
-                                                <th className="px-3 py-2.5 text-right font-medium">Rata-rata/HK</th>
-                                                <th className="px-3 py-2.5 font-medium">Kapasitas</th>
-                                                <th className="px-3 py-2.5 text-right font-medium">Barang jadi</th>
-                                                <th className="px-3 py-2.5 text-right font-medium">Baku kering</th>
-                                                <th className="px-3 py-2.5 text-right font-medium">Rendemen</th>
-                                                <th className="px-4 py-2.5 text-right font-medium">Hari kerja</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="divide-y divide-gray-200">
-                                            {filteredWorkerRows.length === 0 ? (
-                                                <tr>
-                                                    <td colSpan={8} className="py-8 text-center text-gray-600">
-                                                        Tidak ada mitra yang cocok.
-                                                    </td>
-                                                </tr>
-                                            ) : (
-                                                filteredWorkerRows.map((row, idx) => (
-                                                    <tr key={row.workerId} className="hover:bg-brand-50">
-                                                        <td className="px-4 py-2.5 text-gray-600">{idx + 1}</td>
-                                                        <td className="px-3 py-2.5 font-medium text-gray-900">{row.workerName}</td>
-                                                        <td className="px-3 py-2.5 text-right font-medium text-gray-900">
-                                                            {fmt(row.dailyGramPerHk, 1)} gr
-                                                        </td>
-                                                        <td className="px-3 py-2.5 text-gray-700">
-                                                            {row.capacityBand}
-                                                            {row.isWarning && (
-                                                                <Badge tone="danger" className="ml-2">&lt; 25 gr/HK</Badge>
-                                                            )}
-                                                        </td>
-                                                        <td className="px-3 py-2.5 text-right text-gray-900">{fmt(row.totalBjd, 0)} gr</td>
-                                                        <td className="px-3 py-2.5 text-right text-gray-600">{fmt(row.totalBakuKering, 0)} gr</td>
-                                                        <td className="px-3 py-2.5 text-right text-gray-900">{fmtPct(row.rendemenPctBps)}</td>
-                                                        <td className="px-4 py-2.5 text-right text-gray-600">{row.hk}</td>
-                                                    </tr>
-                                                ))
-                                            )}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
+                            <Results result={result} from={from} to={to} />
+                            <Workers rows={result.workerRows} />
+                        </>
                     )}
-
-                    {activeTab === 'capacity' && capacity && (
-                        <div className="space-y-5">
-                            <StatStrip
-                                items={[
-                                    { label: 'Total gram', value: `${fmt(capacity.summary.totalGram, 1)} gr` },
-                                    { label: 'Total LP', value: fmt(capacity.summary.totalLp) },
-                                    { label: 'Rata-rata per LP', value: `${fmt(capacity.summary.avgGramPerLp, 1)} gr` },
-                                    {
-                                        label: 'Hari kerja',
-                                        value: capacity.summary.workingDays ?? 0,
-                                        hint: `dalam ${capacity.weekly.length} minggu`,
-                                    },
-                                ]}
-                            />
-                            {capacity.weekly.length > 0 && (
-                                <div className="rounded-lg border border-gray-300 bg-white p-4">
-                                    <h2 className="mb-2 text-sm font-semibold text-gray-900">Berat pecah bon per minggu</h2>
-                                    <AreaChart
-                                        data={capacity.weekly.map((w) => ({
-                                            label: w.weekStart,
-                                            value: w.totalGram,
-                                            sublabel: `${w.lpCount} LP`,
-                                        }))}
-                                    />
-                                </div>
-                            )}
-                        </div>
-                    )}
-
-                    {activeTab === 'grades' && gradeUsage && (
-                        <div className="grid grid-cols-1 divide-y divide-gray-200 rounded-lg border border-gray-300 bg-white md:grid-cols-3 md:divide-x md:divide-y-0">
-                            <div className="p-4">
-                                <DonutChart title="Bentuk/Bulu/Warna" rows={comboUsage?.rows ?? []} total={comboUsage?.totalGram ?? 0} />
-                            </div>
-                            <div className="p-4">
-                                <DonutChart title="Grade bulu" rows={featherUsage?.rows ?? []} total={featherUsage?.totalGram ?? 0} />
-                            </div>
-                            <div className="p-4">
-                                <DonutChart title="Grade warna" rows={colorUsage?.rows ?? []} total={colorUsage?.totalGram ?? 0} />
-                            </div>
-                        </div>
-                    )}
+                    <div className="grid items-start gap-5 lg:grid-cols-2">
+                        {capacity && <SplitPerWeek capacity={capacity} from={from} to={to} />}
+                        {grades && <TopGrades grades={grades} />}
+                    </div>
                 </div>
             )}
         </div>
+    );
+}
+
+/** Minggu dianggap lengkap kalau ketujuh harinya masuk rentang dan sudah lewat. */
+const isComplete = (weekStart: string, from: string, to: string) =>
+    weekStart >= from && addDays(weekStart, 6) <= to && addDays(weekStart, 6) < todayIso();
+
+/* ─── Jawaban utama: hasil minggu terakhir ────────────────────── */
+
+function LatestWeek({ result, from, to }: { result: RealPerformaResponse; from: string; to: string }) {
+    const weeks = fillWeeks(result.periodStats);
+    const doneIndex = weeks.findIndex((week) => isComplete(week.weekStart, from, to));
+    const index = doneIndex >= 0 ? doneIndex : 0;
+    const week = weeks[index];
+    const before = weeks[index + 1];
+    const previous = before && isComplete(before.weekStart, from, to) ? (before.row?.totalBjd ?? 0) : null;
+    const grams = week.row?.totalBjd ?? 0;
+    const { summary } = result;
+
+    return (
+        <section className="flex min-w-0 flex-col justify-between gap-5 rounded-lg border border-gray-300 bg-white p-5">
+            <div>
+                <h2 className="text-base text-gray-700">
+                    {doneIndex >= 0 ? 'Barang jadi minggu terakhir' : 'Barang jadi minggu berjalan'}, {weekLabel(week.weekStart)}
+                </h2>
+                <p className="mt-1 text-5xl font-semibold text-gray-900">
+                    {fmt(grams)} <span className="text-2xl">gr</span>
+                </p>
+                {previous !== null && previous > 0 && (
+                    <p className="mt-2 text-base text-gray-700">
+                        <Change current={grams} previous={previous} /> dari minggu sebelumnya ({fmt(previous)} gr)
+                    </p>
+                )}
+            </div>
+            <dl className="grid grid-cols-3 gap-4 border-t border-gray-200 pt-4">
+                {[
+                    ['Total di rentang ini', `${fmt(summary.totalBjd)} gr`],
+                    ['LP disetor', fmt(summary.totalSetoranLp)],
+                    ['Mitra yang setor', fmt(summary.totalActiveWorkers)],
+                ].map(([label, value]) => (
+                    <div key={label}>
+                        <dt className="text-sm text-gray-700">{label}</dt>
+                        <dd className="mt-0.5 text-lg font-semibold text-gray-900">{value}</dd>
+                    </div>
+                ))}
+            </dl>
+        </section>
+    );
+}
+
+/* ─── Baku kering jadi apa saja ───────────────────────────────── */
+
+function MaterialSplit({ result }: { result: RealPerformaResponse }) {
+    const totals = result.periodStats.reduce(
+        (sum, week) => ({
+            input: sum.input + week.totalBakuKering,
+            main: sum.main + week.totalBjd,
+            by: sum.by + week.totalByProduct,
+        }),
+        { input: 0, main: 0, by: 0 },
+    );
+    const share = (value: number) => (totals.input > 0 ? (value / totals.input) * 100 : 0);
+    const parts = [
+        { label: 'Barang jadi', value: share(totals.main) },
+        { label: 'By product', value: share(totals.by) },
+        { label: 'Hilang (susut)', value: Math.max(0, 100 - share(totals.main) - share(totals.by)) },
+    ];
+
+    return (
+        <Panel title="Setiap 100 gr baku kering jadi" description={`Dihitung dari ${fmt(totals.input)} gr yang sudah disetor`}>
+            <dl className="divide-y divide-gray-200 px-4">
+                {parts.map((part, index) => (
+                    <div key={part.label} className="flex items-baseline justify-between gap-3 py-4">
+                        <dt className="text-base text-gray-800">{part.label}</dt>
+                        <dd className={cn('font-semibold text-gray-900', index === 0 ? 'text-3xl' : 'text-xl')}>
+                            {fmt(part.value, 1)} gr
+                        </dd>
+                    </div>
+                ))}
+            </dl>
+        </Panel>
+    );
+}
+
+/* ─── Hasil per minggu / per hari ─────────────────────────────── */
+
+const cell = 'px-3 py-3 sm:px-4';
+const head = 'px-3 py-2.5 text-left text-sm font-medium text-gray-700 sm:px-4';
+
+interface ResultCard {
+    key: string;
+    label: string;
+    complete: boolean;
+    grams: number;
+    previous: number | null;
+    yieldBps: number | null;
+}
+
+function Results({ result, from, to }: { result: RealPerformaResponse; from: string; to: string }) {
+    const [mode, setMode] = useState<'week' | 'day'>('week');
+    const [showAll, setShowAll] = useState(false);
+
+    const cards = useMemo<ResultCard[]>(() => {
+        if (mode === 'day') {
+            return [...(result.dailyStats ?? [])].reverse().map((day) => ({
+                key: day.dateStr,
+                label: dayLabel(day.dateStr),
+                complete: true,
+                grams: day.totalBjd,
+                previous: null,
+                yieldBps: day.rendemenPctBps,
+            }));
+        }
+        const weeks = fillWeeks(result.periodStats);
+        return weeks.map((week, index) => {
+            const before = weeks[index + 1];
+            const complete = isComplete(week.weekStart, from, to);
+            const comparable = complete && before && isComplete(before.weekStart, from, to);
+            return {
+                key: week.weekStart,
+                label: weekLabel(week.weekStart),
+                complete,
+                grams: week.row?.totalBjd ?? 0,
+                previous: comparable ? (before.row?.totalBjd ?? 0) : null,
+                yieldBps: week.row?.rendemenPctBps ?? null,
+            };
+        });
+    }, [result, mode, from, to]);
+
+    // Penanda hanya dari yang sudah lengkap, supaya minggu berjalan tidak ikut dibandingkan.
+    const finished = cards.filter((card) => card.complete);
+    const highest = finished.length > 2 ? Math.max(...finished.map((card) => card.grams)) : null;
+    const lowest = finished.length > 2 ? Math.min(...finished.map((card) => card.grams)) : null;
+    const visible = showAll ? cards : cards.slice(0, FIRST_CARDS);
+
+    return (
+        <Panel
+            title={mode === 'week' ? 'Barang jadi per minggu' : 'Barang jadi per hari'}
+            description={mode === 'week' ? 'Terbaru lebih dulu. Satu minggu dihitung Kamis sampai Rabu.' : 'Terbaru lebih dulu, hanya hari yang ada setoran.'}
+            action={
+                <Segmented
+                    label="Tampilkan per"
+                    value={mode}
+                    onChange={(next) => {
+                        setMode(next);
+                        setShowAll(false);
+                    }}
+                    options={[
+                        { value: 'week', label: 'Per minggu' },
+                        { value: 'day', label: 'Per hari' },
+                    ]}
+                />
+            }
+        >
+            <ul className="grid grid-cols-2 gap-3 p-3 sm:p-4 lg:grid-cols-4">
+                {visible.map((card) => (
+                    <li key={card.key} className="flex min-w-0 flex-col rounded-md border border-gray-300 p-3 sm:p-4">
+                        <p className="text-sm font-medium text-gray-700">{card.label}</p>
+                        <p className="mt-1 text-2xl font-semibold text-gray-900">
+                            {fmt(card.grams)} <span className="text-base">gr</span>
+                        </p>
+                        <div className="mt-1 min-h-6 text-sm">
+                            {!card.complete ? (
+                                <Badge>Belum lengkap</Badge>
+                            ) : card.previous !== null && card.previous > 0 ? (
+                                <Change current={card.grams} previous={card.previous} />
+                            ) : null}
+                        </div>
+                        <p className="mt-2 text-sm text-gray-700">
+                            {card.yieldBps === null ? 'Tidak ada setoran' : `100 gr baku jadi ${perHundred(card.yieldBps)}`}
+                        </p>
+                        {card.complete && card.grams === highest && (
+                            <Badge tone="brand" className="mt-2 self-start">Paling tinggi</Badge>
+                        )}
+                        {card.complete && card.grams === lowest && highest !== lowest && (
+                            <Badge tone="warning" className="mt-2 self-start">Paling rendah</Badge>
+                        )}
+                    </li>
+                ))}
+            </ul>
+            <ShowMore
+                total={cards.length}
+                first={FIRST_CARDS}
+                showAll={showAll}
+                onToggle={() => setShowAll((v) => !v)}
+                unit={mode === 'week' ? 'minggu' : 'hari'}
+            />
+        </Panel>
+    );
+}
+
+function ShowMore({
+    total,
+    first,
+    showAll,
+    onToggle,
+    unit,
+}: {
+    total: number;
+    first: number;
+    showAll: boolean;
+    onToggle: () => void;
+    unit: string;
+}) {
+    if (total <= first) return null;
+    return (
+        <div className="border-t border-gray-300 p-3 text-center">
+            <Button variant="outline" size="sm" onClick={onToggle}>
+                {showAll ? `Tampilkan ${first} saja` : `Tampilkan semua ${total} ${unit}`}
+            </Button>
+        </div>
+    );
+}
+
+/* ─── Mitra ───────────────────────────────────────────────────── */
+
+const BANDS = [
+    { key: 'A', label: '125 gr ke atas' },
+    { key: 'B', label: '100-124 gr' },
+    { key: 'C', label: '75-99 gr' },
+    { key: 'D', label: '50-74 gr' },
+    { key: 'E', label: 'di bawah 50 gr' },
+];
+
+function Workers({ rows }: { rows: RealPerformaWorkerRow[] }) {
+    const [band, setBand] = useState<string | null>(null);
+    const [search, setSearch] = useState('');
+    const [showAll, setShowAll] = useState(false);
+
+    const sorted = useMemo(() => [...rows].sort((a, b) => b.dailyGramPerHk - a.dailyGramPerHk), [rows]);
+    const query = search.trim().toLowerCase();
+    const matches = sorted.filter(
+        (row) => (band === null || row.capacityBand === band) && row.workerName.toLowerCase().includes(query),
+    );
+    const visible = showAll ? matches : matches.slice(0, FIRST_ROWS);
+
+    return (
+        <Panel
+            title="Hasil tiap mitra"
+            description="Rata-rata barang jadi per hari kerja. Klik kelompok untuk melihat mitranya."
+            action={
+                <Input
+                    type="search"
+                    aria-label="Cari nama mitra"
+                    placeholder="Cari nama mitra"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    className="h-9 w-full sm:w-48"
+                />
+            }
+        >
+            <div className="grid grid-cols-2 gap-3 border-b border-gray-300 p-3 sm:grid-cols-3 sm:p-4 lg:grid-cols-5">
+                {BANDS.map((item) => {
+                    const active = band === item.key;
+                    return (
+                        <button
+                            key={item.key}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => {
+                                setBand(active ? null : item.key);
+                                setShowAll(false);
+                            }}
+                            className={cn(
+                                'rounded-md border p-3 text-left',
+                                active ? 'border-brand-700 bg-brand-100' : 'border-gray-300 hover:bg-gray-100',
+                            )}
+                        >
+                            <span className="block text-sm font-medium text-gray-900">Kapasitas {item.key}</span>
+                            <span className="block text-sm text-gray-700">{item.label}</span>
+                            <span className="mt-1 block text-xl font-semibold text-gray-900">
+                                {sorted.filter((row) => row.capacityBand === item.key).length} mitra
+                            </span>
+                        </button>
+                    );
+                })}
+            </div>
+            {matches.length === 0 ? (
+                <EmptyState title="Tidak ada mitra yang cocok" />
+            ) : (
+                <table className="w-full text-sm">
+                    <thead>
+                        <tr>
+                            <th className={`${head} hidden w-14 sm:table-cell`}>No.</th>
+                            <th className={head}>Mitra</th>
+                            <th className={`${head} text-right`}>Per hari kerja</th>
+                            <th className={`${head} hidden text-right sm:table-cell`}>Kapasitas</th>
+                            <th className={`${head} hidden text-right md:table-cell`}>Total</th>
+                            <th className={`${head} hidden text-right md:table-cell`}>Hari kerja</th>
+                            <th className={`${head} hidden text-right lg:table-cell`}>100 gr baku jadi</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200">
+                        {visible.map((row) => (
+                            <tr key={row.workerId}>
+                                <td className={`${cell} hidden text-gray-700 sm:table-cell`}>{sorted.indexOf(row) + 1}</td>
+                                <th scope="row" className={`${cell} text-left font-medium text-gray-900`}>
+                                    {row.workerName}
+                                    {row.isWarning && <Badge tone="danger" className="ml-2">Di bawah 25 gr</Badge>}
+                                </th>
+                                <td className={`${cell} whitespace-nowrap text-right text-base font-semibold tabular-nums text-gray-900`}>
+                                    {fmt(row.dailyGramPerHk, 1)} gr
+                                </td>
+                                <td className={`${cell} hidden text-right text-gray-900 sm:table-cell`}>{row.capacityBand}</td>
+                                <td className={`${cell} hidden text-right tabular-nums text-gray-900 md:table-cell`}>{fmt(row.totalBjd)} gr</td>
+                                <td className={`${cell} hidden text-right tabular-nums text-gray-900 md:table-cell`}>{row.hk}</td>
+                                <td className={`${cell} hidden text-right tabular-nums text-gray-900 lg:table-cell`}>{perHundred(row.rendemenPctBps)}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            )}
+            <ShowMore total={matches.length} first={FIRST_ROWS} showAll={showAll} onToggle={() => setShowAll((v) => !v)} unit="mitra" />
+        </Panel>
+    );
+}
+
+/* ─── Pecah bon & grade ───────────────────────────────────────── */
+
+function SplitPerWeek({ capacity, from, to }: { capacity: CapacityResponse; from: string; to: string }) {
+    const weeks = fillWeeks(capacity.weekly);
+    return (
+        <Panel
+            title="Baku yang dipecah per minggu"
+            description={`Total ${fmt(capacity.summary.totalGram)} gr jadi ${fmt(capacity.summary.totalLp)} LP, rata-rata ${fmt(capacity.summary.avgGramPerLp)} gr per LP`}
+        >
+            {weeks.length === 0 ? (
+                <EmptyState title="Belum ada pecah bon di rentang ini" />
+            ) : (
+                <table className="w-full text-sm">
+                    <thead>
+                        <tr>
+                            <th className={head}>Minggu</th>
+                            <th className={`${head} text-right`}>Berat baku</th>
+                            <th className={`${head} text-right`}>LP</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200">
+                        {weeks.map((week) => {
+                            const complete = isComplete(week.weekStart, from, to);
+                            const grams = week.row?.totalGram ?? 0;
+                            return (
+                                <tr key={week.weekStart}>
+                                    <th scope="row" className={`${cell} text-left font-medium text-gray-900`}>
+                                        {weekLabel(week.weekStart)}
+                                        {!complete && <span className="block text-xs font-normal text-gray-700">belum lengkap</span>}
+                                    </th>
+                                    <td className={`${cell} text-right font-semibold tabular-nums text-gray-900`}>{fmt(grams)} gr</td>
+                                    <td className={`${cell} text-right tabular-nums text-gray-900`}>{week.row?.lpCount ?? 0}</td>
+                                </tr>
+                            );
+                        })}
+                    </tbody>
+                </table>
+            )}
+        </Panel>
+    );
+}
+
+const TOP_GRADES = 7;
+
+function TopGrades({ grades }: { grades: Record<GradeGroup, GradeUsageResponse> }) {
+    const [group, setGroup] = useState<GradeGroup>('combo');
+    const usage = grades[group];
+    const sorted = [...usage.rows].sort((a, b) => b.gram - a.gram);
+    const top = sorted.slice(0, TOP_GRADES);
+    const restGram = sorted.slice(TOP_GRADES).reduce((sum, row) => sum + row.gram, 0);
+
+    return (
+        <Panel
+            title="Grade yang paling banyak"
+            description={group === 'combo' ? 'Bentuk / bulu / warna' : 'Menurut berat baku yang dipecah'}
+            action={
+                <Segmented
+                    label="Kelompok grade"
+                    value={group}
+                    onChange={setGroup}
+                    options={[
+                        { value: 'combo', label: 'Gabungan' },
+                        { value: 'feather', label: 'Bulu' },
+                        { value: 'color', label: 'Warna' },
+                    ]}
+                />
+            }
+        >
+            {top.length === 0 ? (
+                <EmptyState title="Belum ada data grade di rentang ini" />
+            ) : (
+                <table className="w-full text-sm">
+                    <thead>
+                        <tr>
+                            <th className={head}>Grade</th>
+                            <th className={`${head} text-right`}>Berat baku</th>
+                            <th className={`${head} text-right`}>Bagian</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200">
+                        {top.map((row) => (
+                            <tr key={row.key}>
+                                <th scope="row" className={`${cell} break-words text-left font-medium text-gray-900`}>{row.key}</th>
+                                <td className={`${cell} text-right font-semibold tabular-nums text-gray-900`}>{fmt(row.gram)} gr</td>
+                                <td className={`${cell} text-right tabular-nums text-gray-900`}>{fmt(row.percentage)}%</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            )}
+            {restGram > 0 && (
+                <p className="border-t border-gray-300 px-4 py-3 text-sm text-gray-700">
+                    {sorted.length - TOP_GRADES} grade lain: {fmt(restGram)} gr (
+                    {fmt(usage.totalGram > 0 ? (restGram / usage.totalGram) * 100 : 0)}%)
+                </p>
+            )}
+        </Panel>
     );
 }

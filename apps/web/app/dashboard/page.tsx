@@ -51,9 +51,9 @@ function DashboardContent() {
             case 'trainer':
                 return 'Order dan capaian setoran mitra binaan';
             case 'manager':
-                return 'Baku, kapasitas mitra, dan kapasitas mingguan dari data setoran';
+                return 'Hasil produksi dari data setoran';
             case 'supervisor_produksi':
-                return 'Kapasitas produksi dan performa mitra lintas ruang produksi';
+                return 'Hasil produksi semua ruang dari data setoran';
             default:
                 return undefined;
         }
@@ -108,8 +108,6 @@ function DashboardContent() {
             delta === 0 ? 'Stabil' : delta > 0 ? `+${formatNumber(delta)} gr` : `${formatNumber(delta)} gr`;
         return { current, previous, delta, deltaLabel };
     }, [weeklyStats]);
-
-    const maxWeekGram = Math.max(1, ...(weeklyStats?.weeks ?? []).map((week) => week.totalDryInGram));
 
     if (!user) return null;
 
@@ -166,15 +164,9 @@ function DashboardContent() {
                             </h2>
                             <ul className="divide-y divide-gray-200">
                                 {[...weeklyStats.weeks].reverse().map((week) => (
-                                    <li key={week.weekStart} className="flex items-center gap-4 px-4 py-3 text-sm">
-                                        <span className="w-32 shrink-0 text-gray-600">
+                                    <li key={week.weekStart} className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
+                                        <span className="text-gray-700">
                                             {formatDateLabel(week.weekStart)} - {formatDateLabel(week.weekEnd)}
-                                        </span>
-                                        <span className="h-2 min-w-0 flex-1 bg-gray-100" aria-hidden>
-                                            <span
-                                                className="block h-full bg-brand-600"
-                                                style={{ width: `${(week.totalDryInGram / maxWeekGram) * 100}%` }}
-                                            />
                                         </span>
                                         <span className="w-20 shrink-0 text-right font-medium tabular-nums text-gray-900">
                                             {formatNumber(week.totalDryInGram)} gr
