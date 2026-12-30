@@ -88,8 +88,8 @@ export default function RegisterMitraPage() {
     };
 
     return (
-        <div className="flex min-h-[100dvh] items-center justify-center bg-gray-50 px-4 py-10">
-            <div className="w-full max-w-sm animate-fade-in rounded-lg border border-gray-200 bg-white p-5">
+        <div className="flex min-h-[100dvh] items-center justify-center bg-canvas px-4 py-10">
+            <div className="w-full max-w-sm animate-fade-in rounded-lg border border-gray-300 bg-white p-5">
                 <h1 className="text-xl font-semibold text-gray-900">Pendaftaran Mitra</h1>
                 <p className="mt-1 text-sm text-gray-600">
                     Pakai PIN yang sama dengan mesin finger (3-6 digit).

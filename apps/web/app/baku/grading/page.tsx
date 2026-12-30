@@ -147,12 +147,12 @@ function GradingContent() {
                     <h1 className="text-xl font-semibold text-gray-900">
                         {editingGrade ? 'Edit Grading' : 'Tambah Grading'}
                     </h1>
-                    <p className="mt-1 max-w-2xl text-sm text-gray-600">
+                    <p className="mt-1 max-w-2xl text-sm text-gray-700">
                         Daftar grade yang dipakai di pecah bon dan tarif.
                     </p>
                 </div>
 
-                <div className="rounded-lg border border-gray-200 bg-white p-4">
+                <div className="rounded-lg border border-gray-300 bg-white p-4">
                     <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
                         <div className="grid gap-4 md:grid-cols-3">
                             <div className="space-y-2">
@@ -212,7 +212,7 @@ function GradingContent() {
                     </form>
                 </div>
 
-                <div className="rounded-lg border border-gray-200 bg-white p-4">
+                <div className="rounded-lg border border-gray-300 bg-white p-4">
                     <div className="flex items-center justify-between">
                         <h2 className="text-base font-semibold text-gray-900">Daftar Grading</h2>
                         <Button type="button" variant="outline" size="sm" onClick={loadGrades}>
@@ -244,8 +244,8 @@ function GradingContent() {
                                         </h3>
                                         <div className="max-h-[480px] overflow-auto">
                                             <table className="w-full text-sm">
-                                                <thead className="sticky top-0 z-10 bg-white">
-                                                    <tr className="border-b border-gray-200 text-left text-gray-500">
+                                                <thead className="sticky top-0 z-10 bg-thead">
+                                                    <tr className="border-b border-gray-200 text-left text-gray-700">
                                                         <th className="py-2 pr-3 text-xs font-medium">Kode</th>
                                                         <th className="py-2 pr-3 text-xs font-medium">Nama</th>
                                                         <th className="py-2 text-right text-xs font-medium">Aksi</th>
@@ -255,7 +255,7 @@ function GradingContent() {
                                                     {group.items.map((grade) => (
                                                         <tr
                                                             key={grade.id}
-                                                            className="border-b border-gray-100 hover:bg-gray-50"
+                                                            className="border-b border-gray-200 hover:bg-brand-50"
                                                         >
                                                             <td className="py-1 pr-3 font-medium text-gray-900">{grade.code}</td>
                                                             <td className="py-1 pr-3 text-gray-700">{grade.name}</td>

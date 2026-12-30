@@ -292,7 +292,7 @@ function UsersContent() {
         <div className="flex items-center justify-between gap-4">
           <div>
             <h1 className="text-xl font-semibold text-gray-900">Manajemen Akun</h1>
-            <p className="mt-1 max-w-2xl text-sm text-gray-600">
+            <p className="mt-1 max-w-2xl text-sm text-gray-700">
               Akun login, role, dan akses menunya.
             </p>
           </div>
@@ -470,14 +470,14 @@ function UsersContent() {
                     {UI_ACCESS_MODULES.map((module) => (
                       <div
                         key={module.key}
-                        className="rounded-lg border border-gray-200 bg-white p-3"
+                        className="rounded-lg border border-gray-300 bg-white p-3"
                       >
                         <div className="mb-2">
                           <p className="text-sm font-medium text-gray-900">{module.label}</p>
                           <p className="text-xs text-gray-500">{module.description}</p>
                         </div>
                         <select
-                          className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand-600"
+                          className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand-600"
                           value={String(form.uiAccessDraft[module.key] ?? 0)}
                           onChange={(event) =>
                             setForm((prev) => ({
@@ -519,9 +519,9 @@ function UsersContent() {
         </div>
 
         {/* Full-width Table Card */}
-        <div className="rounded-lg border border-gray-200 bg-white overflow-hidden">
+        <div className="rounded-lg border border-gray-300 bg-white overflow-hidden">
           {/* Table Header bar */}
-          <div className="flex flex-col gap-3 border-b border-gray-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-t-lg border-b border-gray-300 bg-band px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <h2 className="text-sm font-semibold text-gray-900">
               {filteredUsers.length} akun
             </h2>
@@ -543,8 +543,8 @@ function UsersContent() {
           {/* Table */}
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-gray-50 border-b border-gray-100">
-                <tr className="text-left text-xs text-gray-500">
+              <thead className="bg-thead border-b border-gray-200">
+                <tr className="text-left text-xs text-gray-700">
                   <th className="px-4 py-2.5 font-medium">Nama</th>
                   <th className="hidden px-4 py-2.5 font-medium md:table-cell">Email</th>
                   <th className="px-4 py-2.5 font-medium">Role</th>
@@ -552,7 +552,7 @@ function UsersContent() {
                   <th className="px-4 py-2.5 font-medium text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-gray-200">
                   {loading ? (
                     <tr>
                       <td colSpan={5} className="px-6 py-12 text-center">
@@ -568,7 +568,7 @@ function UsersContent() {
                   ) : (
                     visibleUsers.map((user) => {
                       return (
-                        <tr key={user.id} className="hover:bg-gray-50">
+                        <tr key={user.id} className="hover:bg-brand-50">
                           <td className="px-4 py-3 font-medium text-gray-900">
                             {user.name}
                             <span className="block break-all text-xs font-normal text-gray-600 md:hidden">{user.email}</span>
@@ -797,14 +797,14 @@ function UsersContent() {
                   {UI_ACCESS_MODULES.map((module) => (
                     <div
                       key={module.key}
-                      className="rounded-lg border border-gray-200 bg-white p-3"
+                      className="rounded-lg border border-gray-300 bg-white p-3"
                     >
                       <div className="mb-2">
                         <p className="text-sm font-medium text-gray-900">{module.label}</p>
                         <p className="text-xs text-gray-500">{module.description}</p>
                       </div>
                       <select
-                        className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand-600"
+                        className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand-600"
                         value={String(editForm.uiAccessDraft[module.key] ?? 0)}
                         onChange={(event) =>
                           setEditForm((prev) => ({

@@ -273,7 +273,7 @@ function ReportsContent() {
       <div className="space-y-4">
         <div>
           <h1 className="text-xl font-semibold text-gray-900">Laporan Keuangan &amp; Payroll</h1>
-          <p className="mt-1 max-w-2xl text-sm text-gray-600">
+          <p className="mt-1 max-w-2xl text-sm text-gray-700">
             Upah mitra borong, bulanan, dan anak harian. Sumber: dashboard Performa (mingguan) atau Data Penggajian (bulanan).
           </p>
         </div>
@@ -319,7 +319,7 @@ function ReportsContent() {
             type="button"
             onClick={refresh}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
           </button>
@@ -339,7 +339,7 @@ function ReportsContent() {
             type="button"
             onClick={exportCsv}
             disabled={!expense || loading}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
           >
             <FileDown className="h-4 w-4" /> CSV
           </button>
@@ -347,7 +347,7 @@ function ReportsContent() {
             type="button"
             onClick={() => window.print()}
             disabled={!hasData || loading}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
           >
             <Printer className="h-4 w-4" /> Cetak
           </button>
@@ -391,7 +391,7 @@ function ReportsContent() {
           />
 
           {summary ? (
-            <dl className="grid gap-x-10 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-4">
+            <dl className="grid gap-x-10 gap-y-2 rounded-lg border border-gray-300 bg-white p-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
               {(
                 [
                   ['Subsidi', fmtRp(summary.totalSubsidyRp)],
@@ -422,15 +422,15 @@ function ReportsContent() {
       ) : null}
 
       {chartPoints.length > 0 ? (
-        <div className="rounded-lg border border-gray-200 bg-white p-5">
+        <div className="rounded-lg border border-gray-300 bg-white p-5">
           <h2 className="mb-3 text-sm font-semibold text-gray-700">Pengeluaran Upah per {source === 'bulanan' ? 'Bulan' : 'Periode'}</h2>
           <LazyEChart option={chartOption} height={300} />
         </div>
       ) : null}
 
       {rows.length > 0 || search ? (
-        <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
+        <div className="overflow-hidden rounded-lg border border-gray-300 bg-white">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-t-lg border-b border-gray-300 bg-band px-4 py-3">
             <div>
               <h2 className="text-sm font-semibold text-gray-800">Rincian Upah per Mitra</h2>
               <p className="text-xs text-gray-500">{rows.length} mitra, urut dari upah bersih terbesar</p>
@@ -446,7 +446,7 @@ function ReportsContent() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-100 text-left text-xs font-medium text-gray-500">
+                <tr className="border-b border-gray-200 text-left text-xs font-medium text-gray-700">
                   <th className="px-4 py-2">Nama</th>
                   <th className="hidden px-4 py-2 md:table-cell">Level</th>
                   <th className="hidden px-4 py-2 text-right md:table-cell">HK</th>
@@ -460,7 +460,7 @@ function ReportsContent() {
               </thead>
               <tbody>
                 {rows.map((row) => (
-                  <tr key={row.personId} className="border-b border-gray-50 last:border-0 hover:bg-gray-50">
+                  <tr key={row.personId} className="border-b border-gray-50 last:border-0 hover:bg-brand-50">
                     <td className="px-4 py-2 font-medium text-gray-900">
                       {row.name}
                       <span className="block text-xs font-normal text-gray-600 md:hidden">
@@ -498,13 +498,13 @@ function ReportsContent() {
       ) : null}
 
       {harian && harian.byBagian.length > 0 ? (
-        <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
-          <div className="border-b border-gray-100 px-4 py-3">
+        <div className="overflow-hidden rounded-lg border border-gray-300 bg-white">
+          <div className="rounded-t-lg border-b border-gray-300 bg-band px-4 py-3">
             <h2 className="text-sm font-semibold text-gray-800">Anak Harian per Bagian</h2>
           </div>
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-100 text-left text-xs font-medium text-gray-500">
+              <tr className="border-b border-gray-200 text-left text-xs font-medium text-gray-700">
                 <th className="px-4 py-2">Bagian</th>
                 <th className="px-4 py-2 text-right">Orang</th>
                 <th className="px-4 py-2 text-right">Total Upah</th>

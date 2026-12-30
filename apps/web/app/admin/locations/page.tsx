@@ -144,17 +144,17 @@ function LocationsContent() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 className="text-xl font-semibold text-gray-900">Manajemen Lokasi & Rak</h1>
-            <p className="mt-1 max-w-2xl text-sm text-gray-600">
+            <p className="mt-1 max-w-2xl text-sm text-gray-700">
               Rak Order dan Rak Finished dibuat otomatis untuk setiap ruang produksi.
             </p>
           </div>
         </div>
 
-        <div className="rounded-lg border border-gray-200 bg-white overflow-hidden">
+        <div className="rounded-lg border border-gray-300 bg-white overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-200 bg-gray-50 text-left text-xs text-gray-600">
+                <tr className="border-b border-gray-200 bg-thead text-left text-xs text-gray-700">
                   <th className="px-3 py-3 sm:px-4">Rak</th>
                   <th className="hidden px-3 py-3 sm:px-4 sm:table-cell">Ruang Produksi</th>
                   <th className="hidden px-4 py-3 sm:table-cell">Tipe</th>
@@ -163,7 +163,7 @@ function LocationsContent() {
                   <th className="px-3 py-3 sm:px-4 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-gray-200">
                 {loading ? (
                   <tr>
                     <td colSpan={6} className="px-4 py-8 text-center text-gray-500">
@@ -178,7 +178,7 @@ function LocationsContent() {
                   </tr>
                 ) : (
                   locations.map((loc) => (
-                    <tr key={loc.id} className="hover:bg-gray-50 text-gray-700 transition-colors">
+                    <tr key={loc.id} className="hover:bg-brand-50 text-gray-700 transition-colors">
                       <td className="px-3 py-3 sm:px-4">
                         <span className="font-medium text-gray-900">{loc.name}</span>
                         <span className="block break-all text-xs text-gray-600">{loc.code}</span>

@@ -23,13 +23,13 @@ function Header() {
   const { toggleMobileMenu, isMobile, isMobileOpen } = useSidebar();
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 h-[72px] border-b border-gray-200 bg-white">
+    <header className="fixed top-0 left-0 right-0 z-50 h-[72px] bg-brand-800 text-white">
       <div className="flex h-full items-center justify-between px-4 sm:px-5">
         <div className="flex items-center gap-2">
           {isMobile && (
             <button
               onClick={toggleMobileMenu}
-              className="-ml-2 flex h-11 w-11 items-center justify-center rounded-md text-gray-700 hover:bg-gray-100"
+              className="-ml-2 flex h-11 w-11 items-center justify-center rounded-md text-white hover:bg-white/15"
               aria-label={isMobileOpen ? 'Tutup menu' : 'Buka menu'}
               aria-expanded={isMobileOpen}
             >
@@ -42,10 +42,10 @@ function Header() {
               alt=""
               width={36}
               height={36}
-              className="h-9 w-9 object-contain"
+              className="h-9 w-9 rounded-md bg-white object-contain p-1"
               priority
             />
-            <span className="text-lg font-semibold text-brand-800">SECCA</span>
+            <span className="text-lg font-semibold text-white">SECCA</span>
           </Link>
         </div>
 
@@ -60,7 +60,7 @@ function MainContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   // Dashboard Performa dirancang di atas latar hijau muda; halaman lain netral.
   const isPerforma = pathname.startsWith('/performa');
-  const background = isPerforma ? 'bg-emerald-50/50' : 'bg-gray-50';
+  const background = isPerforma ? 'bg-emerald-50/50' : 'bg-canvas';
   // Satu animasi masuk yang sama untuk semua halaman (Performa punya sendiri).
   const page = isPerforma ? children : <div key={pathname} className="animate-fade-in">{children}</div>;
 

@@ -128,7 +128,7 @@ function TerimaBakuContent() {
                     description="Data tersimpan di Stock Asal. Kartu dicetak dari sana."
                 />
 
-                <div className="rounded-lg border border-gray-200 bg-white p-4 sm:p-5">
+                <div className="rounded-lg border border-gray-300 bg-white p-4 sm:p-5">
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                         <div className="grid gap-4 md:grid-cols-2 md:gap-6">
                             <div className="space-y-4">

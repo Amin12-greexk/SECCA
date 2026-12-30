@@ -81,7 +81,7 @@ function UploadCard({ onUploaded }: { onUploaded: () => void }) {
     };
 
     return (
-        <div className="rounded-lg border border-gray-200 bg-white p-5">
+        <div className="rounded-lg border border-gray-300 bg-white p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2">
                                         <div>
@@ -271,7 +271,7 @@ function LaporanBulananContent() {
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <h1 className="text-xl font-semibold text-gray-900">Laporan Bulanan</h1>
-                            <p className="mt-1 max-w-2xl text-sm text-gray-600">
+                            <p className="mt-1 max-w-2xl text-sm text-gray-700">
                                 {selected ? selected.label : 'Total perusahaan per bulan'}
                             </p>
                         </div>
@@ -299,7 +299,7 @@ function LaporanBulananContent() {
                                 onClick={handleToggleFullscreen}
                                 title={isAppFullscreen ? 'Keluar layar penuh' : 'Layar penuh'}
                                 aria-label={isAppFullscreen ? 'Keluar layar penuh' : 'Layar penuh'}
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50"
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50"
                             >
                                 {isAppFullscreen ? (
                                     <Minimize2 className="h-4 w-4" />
@@ -373,7 +373,7 @@ function LaporanBulananContent() {
                 ) : null}
 
                 {months.length > 0 ? (
-                    <div className="rounded-lg border border-gray-200 bg-white p-5">
+                    <div className="rounded-lg border border-gray-300 bg-white p-5">
                         <h2 className="text-sm font-semibold text-gray-800">Tren Bulanan</h2>
                         <p className="mt-0.5 text-xs text-gray-500">Total BJD per bulan</p>
                         <div className="mt-3">
@@ -383,10 +383,10 @@ function LaporanBulananContent() {
                 ) : null}
 
                 {months.length > 0 ? (
-                    <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
+                    <div className="overflow-hidden rounded-lg border border-gray-300 bg-white">
                         <div className="overflow-x-auto">
                             <table className="w-full whitespace-nowrap text-sm">
-                                <thead className="bg-gray-50 text-xs text-gray-500">
+                                <thead className="bg-thead text-xs text-gray-700">
                                     <tr>
                                         <th className="px-3 py-2.5 sm:px-4 text-left font-medium">Bulan</th>
                                         <th className="px-3 py-2.5 sm:px-4 text-right font-medium">Total Baku Basah</th>
@@ -395,9 +395,9 @@ function LaporanBulananContent() {
                                         <th className="px-3 py-2.5 sm:px-4 text-right font-medium">Mitra</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-gray-100">
+                                <tbody className="divide-y divide-gray-200">
                                     {[...months].reverse().map((m) => (
-                                        <tr key={m.id} className="hover:bg-gray-50">
+                                        <tr key={m.id} className="hover:bg-brand-50">
                                             <td className="px-3 py-2.5 sm:px-4 font-medium text-gray-800">{m.label}</td>
                                             <td className="px-3 py-2.5 sm:px-4 text-right text-gray-700">
                                                 {fmtId(m.totalBakuBasah, 1)} g

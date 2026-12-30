@@ -20,7 +20,7 @@ export function StatStrip({ items, className }: { items: StatItem[]; className?:
   return (
     <dl
       className={cn(
-        "grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-gray-200 bg-gray-200 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none",
+        "grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-gray-300 bg-gray-300 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none",
         className,
       )}
     >
@@ -32,7 +32,7 @@ export function StatStrip({ items, className }: { items: StatItem[]; className?:
             index === items.length - 1 && items.length % 2 === 1 && "col-span-2 lg:col-span-1",
           )}
         >
-          <dt className="text-xs text-gray-600">{item.label}</dt>
+          <dt className="text-xs font-medium text-gray-700">{item.label}</dt>
           <dd className={cn("mt-1 break-words text-lg font-semibold tabular-nums", toneStyles[item.tone ?? "default"])}>
             {item.value}
           </dd>

@@ -132,7 +132,7 @@ const menuItems: MenuItem[] = [
 ];
 
 function CountBadge({ count, dot, tone }: { count: number; dot: boolean; tone: 'warning' | 'brand' }) {
-    const color = tone === 'warning' ? 'bg-amber-600' : 'bg-brand-700';
+    const color = tone === 'warning' ? 'bg-amber-600' : 'bg-brand-600 ring-1 ring-white';
     if (dot) {
         return <span className={cn('absolute right-3 top-1.5 h-2 w-2 rounded-full', color)} />;
     }
@@ -249,7 +249,7 @@ export default function Sidebar() {
             iconOnly ? 'h-10 justify-center' : 'min-h-10 gap-3 px-3 py-2 md:min-h-9 md:py-1.5',
             isChild && 'pl-10',
             active
-                ? 'bg-brand-100 font-medium text-brand-800'
+                ? 'bg-brand-700 font-medium text-white'
                 : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900',
         );
 
@@ -334,7 +334,7 @@ export default function Sidebar() {
 
             <aside
                 className={cn(
-                    'fixed bottom-0 left-0 top-[72px] z-40 flex flex-col border-r border-gray-200 bg-white',
+                    'fixed bottom-0 left-0 top-[72px] z-40 flex flex-col border-r border-gray-300 bg-white',
                     'transition-[width,transform] duration-200 ease-out',
                     iconOnly ? 'w-20' : 'w-64',
                     isMobile && !isMobileOpen && 'invisible -translate-x-full',
@@ -345,7 +345,7 @@ export default function Sidebar() {
                 </nav>
 
                 {!isMobile && (
-                    <div className="border-t border-gray-200 p-3">
+                    <div className="border-t border-gray-300 p-3">
                         <button
                             type="button"
                             onClick={toggleSidebar}

@@ -46,7 +46,7 @@ export default function IndividualPerformanceTable({
     const paged = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
     return (
-        <div className="rounded-lg border border-gray-200 bg-white p-5">
+        <div className="rounded-lg border border-gray-300 bg-white p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2">
                                         <div>
@@ -69,7 +69,7 @@ export default function IndividualPerformanceTable({
                             setPage(1);
                         }}
                         placeholder="Cari nama..."
-                        className="w-48 rounded-lg border border-gray-200 bg-white py-1.5 pl-8 pr-3 text-sm text-gray-700 focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600"
+                        className="w-48 rounded-lg border border-gray-300 bg-white py-1.5 pl-8 pr-3 text-sm text-gray-700 focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600"
                     />
                 </div>
             </div>
@@ -85,7 +85,7 @@ export default function IndividualPerformanceTable({
                     </p>
                 ) : (
                     <table className="w-full text-sm">
-                        <thead className="bg-gray-50 text-xs text-gray-500">
+                        <thead className="bg-thead text-xs text-gray-700">
                             <tr>
                                 <th className="px-3 py-2 text-left font-medium">#</th>
                                 <th className="px-3 py-2 text-left font-medium">Nama</th>
@@ -94,9 +94,9 @@ export default function IndividualPerformanceTable({
                                 <th className="px-3 py-2 text-right font-medium">Rendemen</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-100">
+                        <tbody className="divide-y divide-gray-200">
                             {paged.map((person, index) => (
-                                <tr key={person.id} className="hover:bg-gray-50">
+                                <tr key={person.id} className="hover:bg-brand-50">
                                     <td className="px-3 py-2 text-gray-500">
                                         {(currentPage - 1) * pageSize + index + 1}
                                     </td>
@@ -118,7 +118,7 @@ export default function IndividualPerformanceTable({
             </div>
 
             {!loading && filtered.length > 0 ? (
-                <div className="mt-3 flex flex-col gap-2 border-t border-gray-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="mt-3 flex flex-col gap-2 border-t border-gray-200 pt-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-1.5 text-xs text-gray-500">
                         Tampilkan
                         <select
@@ -127,7 +127,7 @@ export default function IndividualPerformanceTable({
                                 setPageSize(Number(event.target.value));
                                 setPage(1);
                             }}
-                            className="rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs text-gray-700 focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600"
+                            className="rounded-lg border border-gray-300 bg-white px-2 py-1 text-xs text-gray-700 focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600"
                         >
                             {PAGE_SIZE_OPTIONS.map((size) => (
                                 <option key={size} value={size}>

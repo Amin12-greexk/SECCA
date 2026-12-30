@@ -132,7 +132,7 @@ function PresensiContent() {
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h1 className="text-xl font-semibold text-gray-900">Presensi</h1>
-                    <p className="mt-1 max-w-2xl text-sm text-gray-600">
+                    <p className="mt-1 max-w-2xl text-sm text-gray-700">
                         Jam masuk dan pulang finger. Pilih minggu (Kamis sampai Rabu) untuk melihat harian.
                     </p>
                 </div>
@@ -141,7 +141,7 @@ function PresensiContent() {
                         type="button"
                         onClick={load}
                         disabled={loading}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
                     >
                         <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
                     </button>
@@ -157,7 +157,7 @@ function PresensiContent() {
             </div>
 
             {/* Filter */}
-            <div className="space-y-3 rounded-lg border border-gray-200 bg-white p-4">
+            <div className="space-y-3 rounded-lg border border-gray-300 bg-white p-4">
                 <div className="flex flex-wrap items-end gap-3">
                     <label className="text-xs font-medium text-gray-500">
                         Bulan
@@ -267,8 +267,8 @@ function PresensiContent() {
                         ]}
                     />
 
-                    <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
-                        <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
+                    <div className="overflow-hidden rounded-lg border border-gray-300 bg-white">
+                        <div className="flex items-center justify-between rounded-t-lg border-b border-gray-300 bg-band px-4 py-3">
                             <p className="flex items-center gap-2 text-sm font-semibold text-gray-800">
                                                                 {people.length} orang
                             </p>
@@ -282,8 +282,8 @@ function PresensiContent() {
                             {isWeek ? (
                                 <table className="w-full text-sm">
                                     <thead>
-                                        <tr className="border-b border-gray-100 text-left text-xs font-medium text-gray-500">
-                                            <th className="sticky left-0 bg-white px-4 py-2">Nama</th>
+                                        <tr className="border-b border-gray-200 text-left text-xs font-medium text-gray-700">
+                                            <th className="sticky left-0 bg-thead px-4 py-2">Nama</th>
                                             {days.map((day) => (
                                                 <th
                                                     key={day}
@@ -357,7 +357,7 @@ function PresensiContent() {
                             ) : (
                                 <table className="w-full text-sm">
                                     <thead>
-                                        <tr className="border-b border-gray-100 text-left text-xs font-medium text-gray-500">
+                                        <tr className="border-b border-gray-200 text-left text-xs font-medium text-gray-700">
                                             <th className="px-4 py-2">Nama</th>
                                             <th className="hidden px-4 py-2 sm:table-cell">PIN</th>
                                             <th className="hidden px-4 py-2 sm:table-cell">Shift</th>
@@ -405,7 +405,7 @@ function PresensiContent() {
                         </div>
 
                         {people.length > visible ? (
-                            <div className="border-t border-gray-100 p-3 text-center">
+                            <div className="border-t border-gray-200 p-3 text-center">
                                 <button
                                     type="button"
                                     onClick={() => setVisible((v) => v + PAGE_SIZE)}
@@ -433,7 +433,7 @@ function PresensiContent() {
                     <DialogBody>
                         <table className="w-full text-sm">
                             <thead>
-                                <tr className="border-b border-gray-100 text-left text-xs font-medium text-gray-500">
+                                <tr className="border-b border-gray-200 text-left text-xs font-medium text-gray-700">
                                     <th className="py-2 pr-3">Tanggal</th>
                                     <th className="py-2 pr-3">Shift</th>
                                     <th className="py-2 pr-3">Masuk – Pulang</th>

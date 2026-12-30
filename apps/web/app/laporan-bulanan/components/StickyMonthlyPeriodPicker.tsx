@@ -53,7 +53,7 @@ export default function StickyMonthlyPeriodPicker({ months, value, onChange, dis
                 ? createPortal(
                       <div
                           // z-40: konsisten dengan StickyPeriodPicker /performa.
-                          className="fixed bottom-4 left-1/2 z-40 w-[min(20rem,calc(100vw-2rem))] -translate-x-1/2 rounded-lg border border-gray-200 bg-white/95 px-2 py-1.5 shadow-lg ring-1 ring-black/5 backdrop-blur-sm"
+                          className="fixed bottom-4 left-1/2 z-40 w-[min(20rem,calc(100vw-2rem))] -translate-x-1/2 rounded-lg border border-gray-300 bg-white/95 px-2 py-1.5 shadow-lg ring-1 ring-black/5 backdrop-blur-sm"
                       >
                           <MonthlyPeriodPicker
                               months={months}

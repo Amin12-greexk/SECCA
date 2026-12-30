@@ -219,7 +219,7 @@ function TrainerBoardContent() {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                     <h1 className="text-xl font-semibold text-gray-900">Proses Pengerjaan</h1>
-                    <p className="mt-1 max-w-2xl text-sm text-gray-600">LP yang sedang dikerjakan mitra sampai siap setor.</p>
+                    <p className="mt-1 max-w-2xl text-sm text-gray-700">LP yang sedang dikerjakan mitra sampai siap setor.</p>
                 </div>
                 <Button asChild size="sm" className="self-start">
                     <Link href="/trainer/orders">Buat order</Link>
@@ -233,7 +233,7 @@ function TrainerBoardContent() {
 
             {!loading && (!board?.cards || board.cards.length === 0) && (
                 <EmptyState
-                    className="rounded-lg border border-gray-200 bg-white"
+                    className="rounded-lg border border-gray-300 bg-white"
                     title="Tidak ada LP yang sedang dikerjakan"
                 />
             )}
@@ -260,7 +260,7 @@ function TrainerBoardContent() {
                     </div>
 
                     {visibleCards.length === 0 ? (
-                        <div className="rounded-lg border border-gray-200 bg-white p-10 text-center text-sm text-gray-600">
+                        <div className="rounded-lg border border-gray-300 bg-white p-10 text-center text-sm text-gray-600">
                             LP tidak ditemukan.
                         </div>
                     ) : (
@@ -268,7 +268,7 @@ function TrainerBoardContent() {
                             {pageCards.map((card) => {
                                 const ageInfo = getCardAgeInfo(card);
                                 return (
-                                    <article key={card.id} className="flex flex-col rounded-lg border border-gray-200 bg-white p-4 text-sm">
+                                    <article key={card.id} className="flex flex-col rounded-lg border border-gray-300 bg-white p-4 text-sm">
                                         <div className="flex items-center justify-between gap-2">
                                             <h2 className="truncate font-semibold text-gray-900" title={card.lpNumber}>
                                                 {card.lpNumber}
@@ -326,7 +326,7 @@ function TrainerBoardContent() {
                                             setPageSize(Number(event.target.value));
                                             setPage(1);
                                         }}
-                                        className="h-8 rounded-md border border-gray-200 bg-white px-2 outline-none focus:border-brand-600"
+                                        className="h-8 rounded-md border border-gray-300 bg-white px-2 outline-none focus:border-brand-600"
                                     >
                                         {PAGE_SIZE_OPTIONS.map((size) => (
                                             <option key={size} value={size}>

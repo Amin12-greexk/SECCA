@@ -246,7 +246,7 @@ export default function TrainerAnalytics() {
         ]}
       />
 
-      <div className="grid grid-cols-1 divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+      <div className="grid grid-cols-1 divide-y divide-gray-200 rounded-lg border border-gray-300 bg-white lg:grid-cols-2 lg:divide-x lg:divide-y-0">
         <div className="min-w-0 p-4">
           <h3 className="mb-3 text-sm font-semibold text-gray-900">Order bon dan hasil setoran per minggu (gr)</h3>
           <LazyEChart option={lineChartOption} height={300} />
@@ -257,11 +257,11 @@ export default function TrainerAnalytics() {
         </div>
       </div>
 
-      <div className="rounded-lg border border-gray-200 bg-white">
-        <h3 className="border-b border-gray-200 px-4 py-3 text-sm font-semibold text-gray-900">Capaian per mitra</h3>
+      <div className="rounded-lg border border-gray-300 bg-white">
+        <h3 className="rounded-t-lg border-b border-gray-300 bg-band px-4 py-3 text-sm font-semibold text-gray-900">Capaian per mitra</h3>
         <div className="overflow-x-auto">
           <table className="w-full whitespace-nowrap text-left text-sm tabular-nums">
-            <thead className="bg-gray-50 text-xs text-gray-600">
+            <thead className="bg-thead text-xs text-gray-700">
               <tr className="border-b border-gray-200">
                 <th className="px-4 py-2.5 font-medium">Mitra</th>
                 <th className="px-3 py-2.5 text-right font-medium">Order bon</th>
@@ -275,7 +275,7 @@ export default function TrainerAnalytics() {
                 <th className="px-4 py-2.5 text-right font-medium">Susut hilang</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-gray-200">
               {workerStats.length === 0 ? (
                 <tr>
                   <td colSpan={10} className="py-8 text-center text-gray-600">
@@ -284,7 +284,7 @@ export default function TrainerAnalytics() {
                 </tr>
               ) : (
                 workerStats.map((w) => (
-                  <tr key={w.workerId} className="text-gray-700 hover:bg-gray-50">
+                  <tr key={w.workerId} className="text-gray-700 hover:bg-brand-50">
                     <td className="px-4 py-2.5 font-medium text-gray-900">{w.workerName}</td>
                     <td className="px-3 py-2.5 text-right">{formatNumber(w.orderGram)} gr</td>
                     <td className="px-3 py-2.5 text-right">{w.orderCount}</td>

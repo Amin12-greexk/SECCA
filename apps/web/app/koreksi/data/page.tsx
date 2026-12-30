@@ -719,7 +719,7 @@ function KoreksiDataContent() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 className="text-xl font-semibold text-gray-900">Data Koreksi</h1>
-            <p className="mt-1 max-w-2xl text-sm text-gray-600">
+            <p className="mt-1 max-w-2xl text-sm text-gray-700">
               Scan kartu pecah bon atau cari nomor LP, lalu isi hasil setoran.
             </p>
           </div>
@@ -809,7 +809,7 @@ function KoreksiDataContent() {
               {/* Setoran form grid */}
               <div className="grid gap-5 md:grid-cols-2">
                 {/* Step 1: Pilih Barang Jadi */}
-                <div className="rounded-lg border border-gray-200 bg-white p-4">
+                <div className="rounded-lg border border-gray-300 bg-white p-4">
                   <div className="mb-3 flex items-center gap-2">
                     <h3 className="text-sm font-semibold text-gray-900">1. Pilih Barang Jadi</h3>
                   </div>
@@ -830,7 +830,7 @@ function KoreksiDataContent() {
                 </div>
 
                 {/* Step 2: Input Hasil */}
-                <div className={`rounded-lg border border-gray-200 bg-white p-4 ${selectedBarangJadiId ? '' : 'opacity-60'}`}>
+                <div className={`rounded-lg border border-gray-300 bg-white p-4 ${selectedBarangJadiId ? '' : 'opacity-60'}`}>
                   <div className="mb-3 flex items-center gap-2">
                     <h3 className="text-sm font-semibold text-gray-900">2. Grade Hasil Barang Jadi</h3>
                   </div>
@@ -877,7 +877,7 @@ function KoreksiDataContent() {
 
               {/* By Product fields — full width row */}
               {selectedBarangJadiId && (
-                <div className="rounded-lg border border-gray-200 bg-white p-4">
+                <div className="rounded-lg border border-gray-300 bg-white p-4">
                   <div className="mb-3 flex items-center gap-2">
                     <h3 className="text-sm font-semibold text-gray-900">3. By Product</h3>
                     {selectedBarangJadi && (
@@ -916,7 +916,7 @@ function KoreksiDataContent() {
 
 
                   {/* Notes */}
-                  <div className="mt-4 pt-3 border-t border-gray-100">
+                  <div className="mt-4 pt-3 border-t border-gray-200">
                     <Label htmlFor="setoranNotes" className="mb-1.5 block text-xs font-medium text-gray-600">Catatan (Opsional)</Label>
                     <textarea
                       id="setoranNotes"
@@ -972,11 +972,11 @@ function KoreksiDataContent() {
             {/* ── RIGHT: Info LP (sidebar) ────────────────────────────── */}
             <div className="space-y-4 lg:sticky lg:top-[88px] lg:self-start">
               {/* Info LP */}
-              <div className="rounded-lg border border-gray-200 bg-white overflow-hidden">
-                <div className="border-b border-gray-200 px-4 py-2.5">
+              <div className="rounded-lg border border-gray-300 bg-white overflow-hidden">
+                <div className="rounded-t-lg border-b border-gray-300 bg-band px-4 py-2.5">
                   <h3 className="text-sm font-semibold text-gray-900">Info LP</h3>
                 </div>
-                <div className="divide-y divide-gray-100 text-sm">
+                <div className="divide-y divide-gray-200 text-sm">
                   <div className="flex justify-between px-4 py-2.5">
                     <span className="text-gray-500">Grade</span>
                     <span className="font-semibold text-gray-900">{gradeLabel}</span>
@@ -999,7 +999,7 @@ function KoreksiDataContent() {
           </div>
         ) : (
           <EmptyState
-            className="rounded-lg border border-gray-200 bg-white py-14"
+            className="rounded-lg border border-gray-300 bg-white py-14"
             title="Belum ada LP yang dipilih"
             description="Alat scan yang tersambung langsung terbaca selama halaman ini terbuka."
             action={<Button onClick={() => setScanOpen(true)}>Scan QR</Button>}

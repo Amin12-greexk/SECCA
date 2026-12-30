@@ -480,7 +480,7 @@ function MitraBoardContent() {
             <h1 className="text-xl font-semibold text-gray-900">
               Board Mitra
             </h1>
-            <p className="mt-1 max-w-2xl text-sm text-gray-600">
+            <p className="mt-1 max-w-2xl text-sm text-gray-700">
               LP yang dikerjakan, order, dan absensi.
             </p>
           </div>
@@ -515,7 +515,7 @@ function MitraBoardContent() {
         />
 
         {!user?.workerId && (
-          <div className="rounded-lg border border-gray-200 bg-white p-4">
+          <div className="rounded-lg border border-gray-300 bg-white p-4">
             <p className="text-sm font-medium text-gray-700">Pilih Mitra</p>
             <div className="mt-3 max-w-md">
               <Select
@@ -563,9 +563,9 @@ function MitraBoardContent() {
               return (
                 <div
                   key={lane}
-                  className="flex h-full flex-col rounded-lg border border-gray-200 bg-white"
+                  className="flex h-full flex-col rounded-lg border border-gray-300 bg-white"
                 >
-                  <div className="border-b border-gray-200 px-4 py-3">
+                  <div className="rounded-t-lg border-b border-gray-300 bg-band px-4 py-3">
                     <h2 className="flex items-center justify-between text-sm font-semibold text-gray-900">
                       {laneMeta[lane].title}
                       <span className="tabular-nums">{items.length}</span>
@@ -574,7 +574,7 @@ function MitraBoardContent() {
                       {laneMeta[lane].description}
                     </p>
                   </div>
-                  <div className="flex-1 divide-y divide-gray-100">
+                  <div className="flex-1 divide-y divide-gray-200">
                     {items.length === 0 ? (
                       <div className="px-4 py-6 text-center text-sm text-gray-600">
                         Tidak ada LP.
@@ -657,7 +657,7 @@ function MitraBoardContent() {
 
         {selectedWorkerId && activeTab === "order" && (
           <div className="grid gap-4 lg:grid-cols-[340px_1fr]">
-            <div className="rounded-lg border border-gray-200 bg-white p-4">
+            <div className="rounded-lg border border-gray-300 bg-white p-4">
               <h2 className="text-base font-semibold text-gray-900">
                 Ajukan Order Baru
               </h2>
@@ -804,7 +804,7 @@ function MitraBoardContent() {
               </div>
             </div>
 
-            <div className="rounded-lg border border-gray-200 bg-white p-4">
+            <div className="rounded-lg border border-gray-300 bg-white p-4">
               <h2 className="text-base font-semibold text-gray-900">
                 Riwayat Order Mitra
               </h2>
@@ -864,7 +864,7 @@ function MitraBoardContent() {
                         </p>
                       )}
                       {request.status === "REQUESTED" && (
-                        <div className="mt-3 flex items-center justify-end gap-2 border-t border-gray-100 pt-2">
+                        <div className="mt-3 flex items-center justify-end gap-2 border-t border-gray-200 pt-2">
                           <Button
                             variant="outline"
                             size="sm"
@@ -894,7 +894,7 @@ function MitraBoardContent() {
         {activeTab === "attendance" && user?.role === "mitra" && (
           <div className="space-y-4">
             {user?.role !== "mitra" && (
-              <div className="rounded-lg border border-gray-200 bg-white p-4">
+              <div className="rounded-lg border border-gray-300 bg-white p-4">
                 <h2 className="text-base font-semibold text-gray-900">
                   Data Absensi Mitra
                 </h2>
@@ -948,7 +948,7 @@ function MitraBoardContent() {
             )}
 
             {user?.role === "mitra" && (
-              <div className="flex flex-col gap-2 rounded-lg border border-gray-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-2 rounded-lg border border-gray-300 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h2 className="text-base font-semibold text-gray-900">
                     Periode Absensi Aktif
@@ -980,29 +980,29 @@ function MitraBoardContent() {
                   ]}
                 />
 
-                <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
+                <div className="overflow-hidden rounded-lg border border-gray-300 bg-white">
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
-                      <thead className="bg-gray-50">
+                      <thead className="bg-thead">
                         <tr>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600">
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">
                             Tanggal
                           </th>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600">
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">
                             Masuk
                           </th>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600">
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">
                             Pulang
                           </th>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600">
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">
                             Status
                           </th>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600">
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">
                             Catatan
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-gray-100">
+                      <tbody className="divide-y divide-gray-200">
                         {attendance.items.length === 0 ? (
                           <tr>
                             <td

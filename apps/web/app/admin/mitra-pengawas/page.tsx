@@ -229,7 +229,7 @@ function MitraPengawasContent() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                         <h1 className="text-xl font-semibold text-gray-900">Assign Pengawas ke Mitra</h1>
-                        <p className="mt-1 max-w-2xl text-sm text-gray-600">
+                        <p className="mt-1 max-w-2xl text-sm text-gray-700">
                             Mitra muncul di board pengawas yang dipilih di sini.
                         </p>
                     </div>
@@ -238,7 +238,7 @@ function MitraPengawasContent() {
                     </Button>
                 </div>
 
-                <div className="rounded-lg border border-gray-200 bg-white p-4">
+                <div className="rounded-lg border border-gray-300 bg-white p-4">
                     <div className="grid gap-3 md:grid-cols-[1fr_220px_auto_auto]">
                         <div className="space-y-1.5">
                             <Label>Cari Mitra</Label>
@@ -277,10 +277,10 @@ function MitraPengawasContent() {
                     </div>
                 </div>
 
-                <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
+                <div className="overflow-hidden rounded-lg border border-gray-300 bg-white">
                     <div className="max-h-[70vh] overflow-auto">
                         <table className="w-full text-sm">
-                            <thead className="sticky top-0 bg-gray-50 text-xs text-gray-500">
+                            <thead className="sticky top-0 bg-thead text-xs text-gray-700">
                                 <tr>
                                     <th className="px-3 py-2 text-left">Pilih</th>
                                     <th className="px-3 py-2 text-left">Mitra</th>
@@ -289,7 +289,7 @@ function MitraPengawasContent() {
                                     <th className="px-3 py-2 text-right">Aksi</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-gray-100">
+                            <tbody className="divide-y divide-gray-200">
                                 {loading ? (
                                     <tr>
                                         <td colSpan={5} className="px-3 py-8 text-center text-sm text-gray-500">

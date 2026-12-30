@@ -133,12 +133,12 @@ function SupplierContent() {
                     <h1 className="text-xl font-semibold text-gray-900">
                         {editingSupplier ? 'Edit Supplier' : 'Tambah Supplier'}
                     </h1>
-                    <p className="mt-1 max-w-2xl text-sm text-gray-600">
+                    <p className="mt-1 max-w-2xl text-sm text-gray-700">
                         Supplier yang bisa dipilih saat terima baku.
                     </p>
                 </div>
 
-                <div className="rounded-lg border border-gray-200 bg-white p-4">
+                <div className="rounded-lg border border-gray-300 bg-white p-4">
                     <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
                         <div className="grid gap-4 md:grid-cols-3">
                             <div className="space-y-2">
@@ -180,7 +180,7 @@ function SupplierContent() {
                     </form>
                 </div>
 
-                <div className="rounded-lg border border-gray-200 bg-white p-4">
+                <div className="rounded-lg border border-gray-300 bg-white p-4">
                     <div className="flex items-center justify-between">
                         <h2 className="text-base font-semibold text-gray-900">Daftar Supplier</h2>
                         <Button type="button" variant="outline" size="sm" onClick={loadSuppliers}>
@@ -205,7 +205,7 @@ function SupplierContent() {
                         <div className="mt-4 overflow-x-auto">
                             <table className="w-full text-sm">
                                 <thead>
-                                    <tr className="border-b border-gray-200 text-left text-xs text-gray-600">
+                                    <tr className="border-b border-gray-200 text-left text-xs text-gray-700">
                                         <th className="py-3 pr-4 font-medium">Nama</th>
                                         <th className="py-3 pr-4 font-medium">Kode</th>
                                         <th className="hidden py-3 pr-4 font-medium sm:table-cell">Telepon</th>
@@ -215,7 +215,7 @@ function SupplierContent() {
                                 <tbody>
                                     {suppliers.map((supplier) => {
                                         return (
-                                            <tr key={supplier.id} className="border-b border-gray-100">
+                                            <tr key={supplier.id} className="border-b border-gray-200">
                                                 <td className="py-3 pr-4 font-medium text-gray-900">
                                                     {supplier.name}
                                                     <span className="block text-xs font-normal text-gray-600 sm:hidden">

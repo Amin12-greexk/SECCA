@@ -480,8 +480,8 @@ export default function ManagerAnalytics() {
                                 ]}
                             />
 
-                            <div className="rounded-lg border border-gray-200 bg-white">
-                                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-4 py-3">
+                            <div className="rounded-lg border border-gray-300 bg-white">
+                                <div className="flex flex-wrap items-center justify-between gap-3 rounded-t-lg border-b border-gray-300 bg-band px-4 py-3">
                                     <h2 className="text-sm font-semibold text-gray-900">Tren {scaleLabel}</h2>
                                     <Segmented
                                         label="Skala grafik"
@@ -505,8 +505,8 @@ export default function ManagerAnalytics() {
                                 </div>
                             </div>
 
-                            <div className="rounded-lg border border-gray-200 bg-white">
-                                <div className="flex flex-col gap-3 border-b border-gray-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="rounded-lg border border-gray-300 bg-white">
+                                <div className="flex flex-col gap-3 rounded-t-lg border-b border-gray-300 bg-band px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                                     <h2 className="text-sm font-semibold text-gray-900">Peringkat dan kapasitas mitra</h2>
                                     <Input
                                         type="search"
@@ -520,7 +520,7 @@ export default function ManagerAnalytics() {
 
                                 <div className="overflow-x-auto">
                                     <table className="w-full whitespace-nowrap text-left text-sm tabular-nums">
-                                        <thead className="bg-gray-50 text-xs text-gray-600">
+                                        <thead className="bg-thead text-xs text-gray-700">
                                             <tr className="border-b border-gray-200">
                                                 <th className="px-4 py-2.5 font-medium">No.</th>
                                                 <th className="px-3 py-2.5 font-medium">Mitra</th>
@@ -532,7 +532,7 @@ export default function ManagerAnalytics() {
                                                 <th className="px-4 py-2.5 text-right font-medium">Hari kerja</th>
                                             </tr>
                                         </thead>
-                                        <tbody className="divide-y divide-gray-100">
+                                        <tbody className="divide-y divide-gray-200">
                                             {filteredWorkerRows.length === 0 ? (
                                                 <tr>
                                                     <td colSpan={8} className="py-8 text-center text-gray-600">
@@ -541,7 +541,7 @@ export default function ManagerAnalytics() {
                                                 </tr>
                                             ) : (
                                                 filteredWorkerRows.map((row, idx) => (
-                                                    <tr key={row.workerId} className="hover:bg-gray-50">
+                                                    <tr key={row.workerId} className="hover:bg-brand-50">
                                                         <td className="px-4 py-2.5 text-gray-600">{idx + 1}</td>
                                                         <td className="px-3 py-2.5 font-medium text-gray-900">{row.workerName}</td>
                                                         <td className="px-3 py-2.5 text-right font-medium text-gray-900">
@@ -582,7 +582,7 @@ export default function ManagerAnalytics() {
                                 ]}
                             />
                             {capacity.weekly.length > 0 && (
-                                <div className="rounded-lg border border-gray-200 bg-white p-4">
+                                <div className="rounded-lg border border-gray-300 bg-white p-4">
                                     <h2 className="mb-2 text-sm font-semibold text-gray-900">Berat pecah bon per minggu</h2>
                                     <AreaChart
                                         data={capacity.weekly.map((w) => ({
@@ -597,7 +597,7 @@ export default function ManagerAnalytics() {
                     )}
 
                     {activeTab === 'grades' && gradeUsage && (
-                        <div className="grid grid-cols-1 divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white md:grid-cols-3 md:divide-x md:divide-y-0">
+                        <div className="grid grid-cols-1 divide-y divide-gray-200 rounded-lg border border-gray-300 bg-white md:grid-cols-3 md:divide-x md:divide-y-0">
                             <div className="p-4">
                                 <DonutChart title="Bentuk/Bulu/Warna" rows={comboUsage?.rows ?? []} total={comboUsage?.totalGram ?? 0} />
                             </div>

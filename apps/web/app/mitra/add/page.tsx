@@ -125,7 +125,7 @@ function MitraAddContent() {
                 <div className="flex items-start justify-between gap-3">
                     <div>
                         <h1 className="text-xl font-semibold text-gray-900">Tambah Mitra</h1>
-                        <p className="mt-1 max-w-2xl text-sm text-gray-600">
+                        <p className="mt-1 max-w-2xl text-sm text-gray-700">
                             Kapasitas order dihitung otomatis dari data setoran.
                         </p>
                     </div>
@@ -137,7 +137,7 @@ function MitraAddContent() {
                     </Link>
                 </div>
 
-                <form onSubmit={handleSubmit} className="rounded-lg border border-gray-200 bg-white p-4 md:p-6">
+                <form onSubmit={handleSubmit} className="rounded-lg border border-gray-300 bg-white p-4 md:p-6">
                     <div className="grid gap-4 md:grid-cols-2">
                         <div className="space-y-1.5 md:col-span-2">
                             <Label htmlFor="mitra-name">Nama Mitra</Label>

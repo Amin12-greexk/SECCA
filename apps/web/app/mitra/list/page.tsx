@@ -154,7 +154,7 @@ function MitraListContent() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                         <h1 className="text-xl font-semibold text-gray-900">Daftar Mitra Binaan</h1>
-                        <p className="mt-1 max-w-2xl text-sm text-gray-600">
+                        <p className="mt-1 max-w-2xl text-sm text-gray-700">
                             Kesiapan order dan setoran tiap mitra.
                         </p>
                     </div>
@@ -190,7 +190,7 @@ function MitraListContent() {
                     ]}
                 />
 
-                <div className="rounded-lg border border-gray-200 bg-white p-4">
+                <div className="rounded-lg border border-gray-300 bg-white p-4">
                     <div className="grid gap-3 md:grid-cols-[1fr_220px]">
                         <div className="space-y-1.5">
                             <p className="text-xs font-medium text-gray-600">Cari Mitra</p>
@@ -231,7 +231,7 @@ function MitraListContent() {
                         </div>
                     ) : (
                         filteredWorkers.map((worker) => (
-                            <div key={worker.id} className="rounded-lg border border-gray-200 bg-white p-4">
+                            <div key={worker.id} className="rounded-lg border border-gray-300 bg-white p-4">
                                 {(() => {
                                     const status = getStatusInfo(worker);
                                     return (
@@ -262,10 +262,10 @@ function MitraListContent() {
                     )}
                 </div>
 
-                <div className="hidden overflow-hidden rounded-lg border border-gray-200 bg-white md:block">
+                <div className="hidden overflow-hidden rounded-lg border border-gray-300 bg-white md:block">
                     <div className="max-h-[65vh] overflow-auto">
                         <table className="w-full text-sm">
-                            <thead className="sticky top-0 bg-gray-50 text-xs text-gray-500">
+                            <thead className="sticky top-0 bg-thead text-xs text-gray-700">
                                 <tr>
                                     <th className="px-3 py-2 text-left">Mitra</th>
                                     <th className="px-3 py-2 text-left">PIN</th>
@@ -276,7 +276,7 @@ function MitraListContent() {
                                     <th className="px-3 py-2 text-left">Status</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-gray-100">
+                            <tbody className="divide-y divide-gray-200">
                                 {loading ? (
                                     <tr>
                                         <td colSpan={7} className="px-3 py-8 text-center text-sm text-gray-500">
