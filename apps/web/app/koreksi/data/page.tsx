@@ -2,8 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ProtectedRoute from '@/components/ProtectedRoute';
-import PageTransition from '@/components/animations/PageTransition';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { QrCode } from 'lucide-react';
+import { StatStrip } from '@/components/ui/stat-strip';
+import { EmptyState } from '@/components/ui/empty-state';
 import {
   Dialog,
   DialogContent,
@@ -661,101 +664,75 @@ function KoreksiDataContent() {
   const statusChip = useMemo(() => {
     if (workItemLookupLoading)
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-700">
-          <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-amber-500" />
-          Memuat...
-        </span>
+        <Badge tone="warning">Memuat...</Badge>
       );
     if (workItemLookupError)
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-red-100 px-2.5 py-1 text-[11px] font-semibold text-red-700">
-          Error
-        </span>
+        <Badge tone="danger">Error</Badge>
       );
     if (!workItem) {
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-2.5 py-1 text-[11px] font-semibold text-gray-500">
-          Menunggu
-        </span>
+        <Badge tone="neutral">Menunggu</Badge>
       );
     }
 
     if (workItem.flowState === 'READY_TO_SUBMIT')
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
-          <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
-          Siap Setor
-        </span>
+        <Badge tone="brand">Siap Setor</Badge>
       );
     if (workItem.flowState === 'DRYING')
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-700">
-          Pengeringan
-        </span>
+        <Badge tone="warning">Pengeringan</Badge>
       );
     if (workItem.flowState === 'DRYING_QC')
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-cyan-100 px-2.5 py-1 text-[11px] font-semibold text-cyan-700">
-          Koreksi Kering
-        </span>
+        <Badge tone="info">Koreksi Kering</Badge>
       );
     if (workItem.flowState === 'IN_PROGRESS')
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-2.5 py-1 text-[11px] font-semibold text-blue-700">
-          Cabut Bulu
-        </span>
+        <Badge tone="info">Cabut Bulu</Badge>
       );
     if (workItem.flowState === 'NEXT_DAY')
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700">
-          Antrian Besok
-        </span>
+        <Badge tone="neutral">Antrian Besok</Badge>
       );
     if (workItem.flowState === 'SUBMITTED')
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-2.5 py-1 text-[11px] font-semibold text-green-700">
-          Sudah Setor
-        </span>
+        <Badge tone="brand">Sudah Setor</Badge>
       );
     if (workItem.flowState === 'CANCELED')
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-100 px-2.5 py-1 text-[11px] font-semibold text-rose-700">
-          Dibatalkan
-        </span>
+        <Badge tone="warning">Dibatalkan</Badge>
       );
 
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-2.5 py-1 text-[11px] font-semibold text-gray-500">
-        Menunggu
-      </span>
+      <Badge tone="neutral">Menunggu</Badge>
     );
   }, [workItem, workItemLookupError, workItemLookupLoading]);
 
   /* ─────────────────────────── RENDER ────────────────────────────────── */
 
   return (
-    <div className="min-h-[calc(100vh-72px)] bg-gray-50 p-4 pb-24">
-      <PageTransition className="mx-auto max-w-7xl space-y-5">
+    <div className="px-4 py-6 sm:px-6">
+      <div className="mx-auto max-w-7xl space-y-5">
         {/* ── page header + search + scan ─────────────────────────────── */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 className="text-xl font-semibold text-gray-900">Data Koreksi</h1>
-            <p className="text-sm text-gray-500">
-              Scan QR kartu pecah bon atau cari nomor LP untuk input setoran.
+            <p className="mt-1 max-w-2xl text-sm text-gray-600">
+              Scan kartu pecah bon atau cari nomor LP, lalu isi hasil setoran.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button
               variant="outline"
               onClick={() => setScanOpen(true)}
-              className="h-10 gap-2 border-[#059833] px-4 text-sm font-semibold text-[#059833] hover:bg-[#059833]/5"
+              className="h-10"
             >
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
-              </svg>
+              <QrCode className="h-4 w-4" aria-hidden />
               Scan QR
             </Button>
-            <div className="flex items-center overflow-hidden rounded-lg border border-gray-300 focus-within:border-[#059833] focus-within:ring-1 focus-within:ring-[#059833]">
+            <div className="flex items-center overflow-hidden rounded-md border border-gray-300 bg-white focus-within:border-brand-600 focus-within:ring-1 focus-within:ring-brand-600">
               <span className="flex items-center border-r border-gray-200 bg-gray-50 px-3 py-2 text-sm font-semibold text-gray-500">
                 TEI-
               </span>
@@ -773,7 +750,7 @@ function KoreksiDataContent() {
                 placeholder="0001"
                 aria-label="Digit nomor LP"
               />
-              <span className="flex items-center px-1 font-semibold text-gray-400">-</span>
+              <span className="flex items-center px-1 font-semibold text-gray-500">-</span>
               <Input
                 value={yearSuffix}
                 onChange={(event) => setYearSuffix(normalizeYear(event.target.value))}
@@ -790,7 +767,7 @@ function KoreksiDataContent() {
               <Button
                 onClick={handleSearch}
                 disabled={searchLoading}
-                className="h-10 rounded-none bg-[#059833] px-5 hover:bg-[#047a29]"
+                className="h-10 rounded-none px-5"
                 aria-label="Cari nomor LP"
               >
                 {searchLoading ? '...' : 'Cari'}
@@ -805,19 +782,11 @@ function KoreksiDataContent() {
             {/* ── LEFT: Form Inputs ───────────────────────────────────── */}
             <div className="space-y-5">
               {/* Header bar */}
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#059833]/20 bg-gradient-to-r from-[#059833]/5 to-white px-5 py-3.5">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#059833] text-white">
-                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-500">Form Setoran</p>
-                    <p className="text-base font-bold text-gray-900 font-mono">{selectedEntry.pecahBonId ?? '-'}</p>
-                  </div>
-                </div>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-lg font-semibold text-gray-900">{selectedEntry.pecahBonId ?? '-'}</h2>
                 <div className="flex items-center gap-2">
                   {statusChip}
-                  <Button variant="outline" size="sm" onClick={() => { setSelectedEntry(null); setWorkItem(null); setSubmitResult(null); }} className="h-8 text-xs text-gray-500">
+                  <Button variant="outline" size="sm" onClick={() => { setSelectedEntry(null); setWorkItem(null); setSubmitResult(null); }} >
                     Tutup
                   </Button>
                 </div>
@@ -825,13 +794,12 @@ function KoreksiDataContent() {
 
               {/* Dry QC button */}
               {workItem?.flowState === 'DRYING_QC' && (
-                <div className="flex items-center gap-3 rounded-xl border border-cyan-200 bg-cyan-50 px-4 py-3">
-                  <p className="flex-1 text-sm text-cyan-800">LP dalam tahap koreksi kering. Selesaikan untuk lanjut ke setoran.</p>
+                <div className="flex items-center gap-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3">
+                  <p className="flex-1 text-sm text-blue-900">LP dalam tahap koreksi kering. Selesaikan untuk lanjut ke setoran.</p>
                   <Button
                     size="sm"
                     disabled={dryQcSubmitting}
                     onClick={() => void handleCompleteDryQc()}
-                    className="bg-cyan-600 hover:bg-cyan-700"
                   >
                     {dryQcSubmitting ? 'Memproses...' : 'Selesaikan Koreksi Kering'}
                   </Button>
@@ -841,17 +809,16 @@ function KoreksiDataContent() {
               {/* Setoran form grid */}
               <div className="grid gap-5 md:grid-cols-2">
                 {/* Step 1: Pilih Barang Jadi */}
-                <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-                  <div className="mb-4 flex items-center gap-2.5 border-b border-gray-100 pb-3">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#059833] text-xs font-bold text-white">1</span>
-                    <h3 className="text-sm font-semibold text-gray-900">Pilih Barang Jadi</h3>
+                <div className="rounded-lg border border-gray-200 bg-white p-4">
+                  <div className="mb-3 flex items-center gap-2">
+                    <h3 className="text-sm font-semibold text-gray-900">1. Pilih Barang Jadi</h3>
                   </div>
                   <select
                     id="byProductTemplate"
                     value={selectedBarangJadiId}
                     onChange={(e) => setSelectedBarangJadiId(e.target.value)}
                     disabled={barangJadiLoading}
-                    className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm font-medium outline-none transition-colors focus:border-[#059833] focus:ring-1 focus:ring-[#059833]"
+                    className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm font-medium outline-none transition-colors focus:border-brand-600 focus:ring-1 focus:ring-brand-600"
                   >
                     <option value="">
                       {barangJadiLoading ? 'Memuat...' : barangJadiOptions.length > 0 ? '-- Pilih template --' : 'Belum ada'}
@@ -863,14 +830,13 @@ function KoreksiDataContent() {
                 </div>
 
                 {/* Step 2: Input Hasil */}
-                <div className={`rounded-xl border bg-white p-5 shadow-sm transition-all duration-200 ${selectedBarangJadiId ? 'border-[#059833]/30 ring-1 ring-[#059833]/10' : 'border-gray-200 opacity-60'}`}>
-                  <div className="mb-4 flex items-center gap-2.5 border-b border-gray-100 pb-3">
-                    <span className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold transition-colors ${selectedBarangJadiId ? 'bg-[#059833] text-white' : 'bg-gray-300 text-gray-500'}`}>2</span>
-                    <h3 className="text-sm font-semibold text-gray-900">Grade Hasil Barang Jadi</h3>
+                <div className={`rounded-lg border border-gray-200 bg-white p-4 ${selectedBarangJadiId ? '' : 'opacity-60'}`}>
+                  <div className="mb-3 flex items-center gap-2">
+                    <h3 className="text-sm font-semibold text-gray-900">2. Grade Hasil Barang Jadi</h3>
                   </div>
                   <div className={!selectedBarangJadiId ? 'pointer-events-none' : ''}>
                     {selectedBarangJadiId && visibleResultGrades.length === 0 ? (
-                      <p className="rounded-lg border border-dashed border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-700">
+                      <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
                         Barang jadi ini belum memiliki grade hasil. Atur melalui Master Barang Jadi.
                       </p>
                     ) : (
@@ -878,7 +844,7 @@ function KoreksiDataContent() {
                         <div className="grid gap-3 sm:grid-cols-2">
                           {visibleResultGrades.map((field) => (
                             <div key={field.id} className="space-y-1.5">
-                              <Label htmlFor={`result-grade-${field.id}`} className="text-xs font-medium text-gray-600">
+                              <Label htmlFor={`result-grade-${field.id}`} className="text-sm font-medium text-gray-700">
                                 {field.name}
                               </Label>
                               <div className="relative">
@@ -890,18 +856,18 @@ function KoreksiDataContent() {
                                   value={setoranForm.resultGradeValues[field.id] ?? ''}
                                   onChange={updateResultGradeValue(field.id)}
                                   onFocus={() => { focusedWeightFieldRef.current = { group: 'resultGrade', id: field.id }; }}
-                                  className="h-10 pr-8 shadow-none"
+                                  className="h-10 pr-8"
                                   placeholder="0"
                                 />
-                                <span className="absolute inset-y-0 right-3 flex items-center text-xs text-gray-400">gr</span>
+                                <span className="absolute inset-y-0 right-3 flex items-center text-xs text-gray-500">gr</span>
                               </div>
                             </div>
                           ))}
                         </div>
 
-                        <div className="flex items-center justify-between rounded-lg bg-[#059833]/5 px-3 py-3">
-                          <span className="text-sm font-semibold text-[#059833]">Total Barang Jadi</span>
-                          <span className="text-lg font-bold tabular-nums text-[#059833]">{fmtNum(totalBarangJadi, 2)} gr</span>
+                        <div className="flex items-center justify-between border-t border-gray-200 pt-3">
+                          <span className="text-sm font-medium text-gray-700">Total Barang Jadi</span>
+                          <span className="text-lg font-semibold tabular-nums text-gray-900">{fmtNum(totalBarangJadi, 2)} gr</span>
                         </div>
                       </div>
                     )}
@@ -911,24 +877,23 @@ function KoreksiDataContent() {
 
               {/* By Product fields — full width row */}
               {selectedBarangJadiId && (
-                <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-                  <div className="mb-4 flex items-center gap-2.5 border-b border-gray-100 pb-3">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#059833] text-xs font-bold text-white">3</span>
-                    <h3 className="text-sm font-semibold text-gray-900">By Product</h3>
+                <div className="rounded-lg border border-gray-200 bg-white p-4">
+                  <div className="mb-3 flex items-center gap-2">
+                    <h3 className="text-sm font-semibold text-gray-900">3. By Product</h3>
                     {selectedBarangJadi && (
-                      <span className="ml-auto rounded-full bg-gray-100 px-2.5 py-0.5 text-[11px] font-medium text-gray-600">{selectedBarangJadi.name}</span>
+                      <span className="ml-auto text-sm text-gray-600">{selectedBarangJadi.name}</span>
                     )}
                   </div>
 
                   {visibleByProducts.length === 0 ? (
-                    <p className="rounded-lg border border-dashed border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-700">
+                    <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
                       Barang jadi ini belum memiliki By Product. Atur melalui Master Barang Jadi.
                     </p>
                   ) : (
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                       {visibleByProducts.map((field) => (
                         <div key={field.id} className="space-y-1.5">
-                          <Label htmlFor={field.id} className="text-xs font-medium text-gray-600">{field.name}</Label>
+                          <Label htmlFor={field.id} className="text-sm font-medium text-gray-700">{field.name}</Label>
                           <div className="relative">
                             <Input
                               id={field.id}
@@ -938,10 +903,10 @@ function KoreksiDataContent() {
                               value={setoranForm.byProductValues[field.id] ?? ''}
                               onChange={updateByProductValue(field.id)}
                               onFocus={() => { focusedWeightFieldRef.current = { group: 'byProduct', id: field.id }; }}
-                              className="h-9 pr-8 shadow-none"
+                              className="h-10 pr-8"
                               placeholder="0"
                             />
-                            <span className="absolute inset-y-0 right-3 flex items-center text-xs text-gray-400">gr</span>
+                            <span className="absolute inset-y-0 right-3 flex items-center text-xs text-gray-500">gr</span>
                           </div>
                         </div>
                       ))}
@@ -955,7 +920,7 @@ function KoreksiDataContent() {
                     <Label htmlFor="setoranNotes" className="mb-1.5 block text-xs font-medium text-gray-600">Catatan (Opsional)</Label>
                     <textarea
                       id="setoranNotes"
-                      className="min-h-14 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm shadow-sm outline-none focus:border-[#059833] focus:ring-1 focus:ring-[#059833] resize-none"
+                      className="min-h-14 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-brand-600 focus:ring-1 focus:ring-brand-600 resize-none"
                       value={setoranForm.notes}
                       onChange={updateField('notes')}
                       placeholder="Tulis pesan jika ada kendala..."
@@ -969,32 +934,32 @@ function KoreksiDataContent() {
                 {inputMelebihiDryIn ? (
                   <div id="validation-error" className="mr-auto flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2" role="alert">
                     <svg className="h-4 w-4 shrink-0 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
-                    <p className="text-xs font-semibold text-red-700">Input melebihi berat kering!</p>
+                    <p className="text-sm text-red-800">Input melebihi berat kering.</p>
                   </div>
                 ) : (
                   !canSubmitSetoran && submitDisabledReason && (
                     <div className="mr-auto flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
                       <svg className="h-4 w-4 shrink-0 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                      <p className="text-xs font-semibold text-amber-700">Belum bisa submit: {submitDisabledReason}</p>
+                      <p className="text-sm text-amber-900">Belum bisa disimpan: {submitDisabledReason}</p>
                     </div>
                   )
                 )}
                 <Button
-                  className="h-10 px-6 text-sm font-semibold bg-[#059833] hover:bg-[#047a29]"
+                  className="h-11 w-full px-6 sm:w-auto"
                   onClick={() => setConfirmModalOpen(true)}
                   disabled={!canSubmitSetoran}
                   title={submitDisabledReason}
                   aria-describedby={inputMelebihiDryIn ? 'validation-error' : undefined}
                 >
-                  {setoranSubmitting ? 'Menyimpan...' : 'SUBMIT SETORAN'}
+                  {setoranSubmitting ? 'Menyimpan...' : 'Simpan setoran'}
                 </Button>
               </div>
 
               {/* ── Submit result ─────────────────────────────────── */}
               {submitResult && (
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700 mb-2">✓ Setoran Tersimpan</p>
-                  <div className="grid gap-x-6 gap-y-1 text-sm text-emerald-900 sm:grid-cols-2">
+                <div className="rounded-lg border border-brand-200 bg-brand-50 p-4">
+                  <p className="mb-2 text-sm font-semibold text-brand-800">Setoran tersimpan</p>
+                  <div className="grid gap-x-6 gap-y-1 text-sm text-brand-900 sm:grid-cols-2">
                     <p>Rendemen Utama: <strong className="tabular-nums">{fmtNum(submitResult.rendemenMainPctBps / 100, 2)}%</strong></p>
                     <p>Rendemen Bersih: <strong className="tabular-nums">{fmtNum(submitResult.rendemenNetPctBps / 100, 2)}%</strong></p>
                     <p>Susut Proses: <strong className="tabular-nums">{fmtNum(submitResult.susutProsesPctBps / 100, 2)}%</strong></p>
@@ -1005,11 +970,11 @@ function KoreksiDataContent() {
             </div>
 
             {/* ── RIGHT: Info LP (sidebar) ────────────────────────────── */}
-            <div className="space-y-4 lg:sticky lg:top-4 lg:self-start">
+            <div className="space-y-4 lg:sticky lg:top-[88px] lg:self-start">
               {/* Info LP */}
-              <div className="rounded-xl border border-gray-200 bg-white overflow-hidden shadow-sm">
-                <div className="bg-gray-50 px-4 py-2.5 border-b border-gray-100">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-gray-600">Info LP</h3>
+              <div className="rounded-lg border border-gray-200 bg-white overflow-hidden">
+                <div className="border-b border-gray-200 px-4 py-2.5">
+                  <h3 className="text-sm font-semibold text-gray-900">Info LP</h3>
                 </div>
                 <div className="divide-y divide-gray-100 text-sm">
                   <div className="flex justify-between px-4 py-2.5">
@@ -1024,69 +989,57 @@ function KoreksiDataContent() {
                     <span className="text-gray-500">Keping</span>
                     <span className="font-semibold text-gray-900">{selectedEntry.pieceCount} pcs</span>
                   </div>
-                  <div className="flex justify-between bg-[#059833]/5 px-4 py-3">
-                    <span className="font-semibold text-[#059833]">Brt Kering</span>
-                    <span className="text-base font-bold tabular-nums text-[#059833]">{fmtNum(selectedEntry.dryWeightGram, 2)} gr</span>
+                  <div className="flex items-baseline justify-between px-4 py-3">
+                    <span className="text-gray-500">Berat kering</span>
+                    <span className="text-lg font-semibold tabular-nums text-gray-900">{fmtNum(selectedEntry.dryWeightGram, 2)} gr</span>
                   </div>
                 </div>
               </div>
             </div>
           </div>
         ) : (
-          <div className="rounded-xl border border-dashed border-gray-300 bg-white px-6 py-16 text-center">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#059833]/10">
-              <svg className="h-7 w-7 text-[#059833]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
-              </svg>
-            </div>
-            <p className="text-sm font-medium text-gray-700">Scan QR kartu atau cari nomor LP untuk mulai setoran.</p>
-            <p className="mt-1 text-xs text-gray-500">Scanner mesin juga otomatis terbaca saat halaman ini terbuka.</p>
-            <div className="mt-4 flex justify-center gap-2">
-              <Button onClick={() => setScanOpen(true)} className="h-9 bg-[#059833] px-4 text-sm hover:bg-[#047a29]">Scan QR</Button>
-            </div>
-          </div>
+          <EmptyState
+            className="rounded-lg border border-gray-200 bg-white py-14"
+            title="Belum ada LP yang dipilih"
+            description="Alat scan yang tersambung langsung terbaca selama halaman ini terbuka."
+            action={<Button onClick={() => setScanOpen(true)}>Scan QR</Button>}
+          />
         )}
 
         {/* ── Confirmation Modal (Kalkulasi popup) ──────────────────── */}
         <Dialog open={confirmModalOpen} onOpenChange={setConfirmModalOpen}>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
-              <DialogTitle className="text-xl font-bold text-gray-800">Konfirmasi Setoran</DialogTitle>
+              <DialogTitle >Simpan setoran ini?</DialogTitle>
               <DialogDescription>
-                Periksa kembali hasil kalkulasi sebelum menyimpan setoran ini.
+                Periksa dulu hasil hitungannya.
               </DialogDescription>
             </DialogHeader>
-            <div className="space-y-3">
-              <div className="flex justify-between rounded-lg bg-emerald-50 px-4 py-3 border border-emerald-100">
-                <span className="font-medium text-emerald-800">Total Barang Jadi</span>
-                <span className="font-bold tabular-nums text-emerald-900">{fmtNum(totalBarangJadi, 2)} gr</span>
-              </div>
-              <div className="flex justify-between rounded-lg bg-indigo-50 px-4 py-3 border border-indigo-100">
-                <span className="font-medium text-indigo-800">Rendemen Bersih</span>
-                <span className="text-lg font-black tabular-nums text-indigo-900">{fmtNum(rendemenPct, 2)}%</span>
-              </div>
-              <div className="flex justify-between rounded-lg bg-amber-50 px-4 py-3 border border-amber-100">
-                <span className="font-medium text-amber-800">Susut Proses</span>
-                <span className="font-bold tabular-nums text-amber-900">{fmtNum(susutProsesPct, 2)}%</span>
-              </div>
-              <div className="flex justify-between rounded-lg bg-rose-50 px-4 py-3 border border-rose-100">
-                <span className="font-medium text-rose-800">Susut Hilang</span>
-                <span className="font-bold tabular-nums text-rose-900">{fmtNum(susutHilangPct, 2)}%</span>
-              </div>
-            </div>
+            <dl className="divide-y divide-gray-200 border-y border-gray-200 text-sm">
+              {[
+                ['Total barang jadi', `${fmtNum(totalBarangJadi, 2)} gr`],
+                ['Rendemen bersih', `${fmtNum(rendemenPct, 2)}%`],
+                ['Susut proses', `${fmtNum(susutProsesPct, 2)}%`],
+                ['Susut hilang', `${fmtNum(susutHilangPct, 2)}%`],
+              ].map(([label, value]) => (
+                <div key={label} className="flex items-baseline justify-between py-3">
+                  <dt className="text-gray-700">{label}</dt>
+                  <dd className="text-base font-semibold tabular-nums text-gray-900">{value}</dd>
+                </div>
+              ))}
+            </dl>
             <DialogFooter className="gap-2">
               <Button variant="outline" onClick={() => setConfirmModalOpen(false)}>
                 Batal
               </Button>
               <Button
-                className="bg-[#059833] hover:bg-[#047a29]"
                 disabled={setoranSubmitting}
                 onClick={() => {
                   setConfirmModalOpen(false);
                   void handleSubmitSetoran();
                 }}
               >
-                {setoranSubmitting ? 'Memproses...' : 'Ya, Simpan Setoran'}
+                {setoranSubmitting ? 'Memproses...' : 'Simpan setoran'}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -1095,49 +1048,35 @@ function KoreksiDataContent() {
         {/* ── Success Result Popup Modal ──────────────────────────────── */}
         <Dialog open={successModalOpen} onOpenChange={setSuccessModalOpen}>
           <DialogContent className="sm:max-w-md">
-            <DialogHeader className="text-center sm:text-left">
-              <div className="mx-auto sm:mx-0 mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                </svg>
-              </div>
-              <DialogTitle className="text-xl font-bold text-gray-900">Setoran Berhasil Disimpan!</DialogTitle>
-              <DialogDescription className="text-xs text-gray-500">
-                LP <strong className="font-mono text-gray-900">{selectedEntry?.pecahBonId ?? '-'}</strong> • Pekerja: <strong className="text-gray-900">{workItem?.workerName ?? '-'}</strong>
+            <DialogHeader>
+              <DialogTitle >Setoran tersimpan</DialogTitle>
+              <DialogDescription>
+                LP <strong className="text-gray-900">{selectedEntry?.pecahBonId ?? '-'}</strong>, pekerja <strong className="text-gray-900">{workItem?.workerName ?? '-'}</strong>
               </DialogDescription>
             </DialogHeader>
 
             {submitResult && (
               <div className="space-y-4">
                 {/* Metrik Persentase utama */}
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 p-3 text-center">
-                    <p className="text-[11px] font-semibold text-emerald-700 uppercase tracking-wider">Rendemen Bersih</p>
-                    <p className="text-2xl font-black text-emerald-900 tabular-nums">{fmtNum(submitResult.rendemenNetPctBps / 100, 2)}%</p>
-                  </div>
-                  <div className="rounded-xl border border-indigo-200 bg-indigo-50/80 p-3 text-center">
-                    <p className="text-[11px] font-semibold text-indigo-700 uppercase tracking-wider">Rendemen Utama</p>
-                    <p className="text-2xl font-black text-indigo-900 tabular-nums">{fmtNum(submitResult.rendemenMainPctBps / 100, 2)}%</p>
-                  </div>
-                  <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-center">
-                    <p className="text-[11px] font-semibold text-amber-700 uppercase tracking-wider">Susut Proses</p>
-                    <p className="text-xl font-bold text-amber-900 tabular-nums">{fmtNum(submitResult.susutProsesPctBps / 100, 2)}%</p>
-                  </div>
-                  <div className="rounded-xl border border-rose-200 bg-rose-50/80 p-3 text-center">
-                    <p className="text-[11px] font-semibold text-rose-700 uppercase tracking-wider">Susut Hilang</p>
-                    <p className="text-xl font-bold text-rose-900 tabular-nums">{fmtNum(submitResult.susutHilangPctBps / 100, 2)}%</p>
-                  </div>
-                </div>
+                <StatStrip
+                  className="lg:grid-flow-row lg:grid-cols-2"
+                  items={[
+                    { label: 'Rendemen bersih', value: `${fmtNum(submitResult.rendemenNetPctBps / 100, 2)}%` },
+                    { label: 'Rendemen utama', value: `${fmtNum(submitResult.rendemenMainPctBps / 100, 2)}%` },
+                    { label: 'Susut proses', value: `${fmtNum(submitResult.susutProsesPctBps / 100, 2)}%` },
+                    { label: 'Susut hilang', value: `${fmtNum(submitResult.susutHilangPctBps / 100, 2)}%` },
+                  ]}
+                />
 
                 {/* Detail Berat Gram */}
-                <div className="rounded-xl border border-gray-200 bg-gray-50/70 p-3 divide-y divide-gray-200 text-xs">
+                <div className="divide-y divide-gray-200 text-sm">
                   <div className="flex justify-between py-1.5">
                     <span className="text-gray-500">Berat Kering Awal</span>
                     <span className="font-semibold text-gray-900 tabular-nums">{fmtNum(submitResult.dryInGram, 2)} gr</span>
                   </div>
                   <div className="flex justify-between py-1.5">
                     <span className="text-gray-500">Total Barang Jadi</span>
-                    <span className="font-bold text-emerald-700 tabular-nums">{fmtNum(submitResult.mainOutGram, 2)} gr</span>
+                    <span className="font-semibold text-gray-900 tabular-nums">{fmtNum(submitResult.mainOutGram, 2)} gr</span>
                   </div>
                   <div className="flex justify-between py-1.5">
                     <span className="text-gray-500">By Product</span>
@@ -1149,7 +1088,7 @@ function KoreksiDataContent() {
 
             <DialogFooter>
               <Button
-                className="w-full bg-[#059833] hover:bg-[#047a29] font-semibold h-10 text-sm"
+                className="w-full"
                 onClick={() => {
                   setSuccessModalOpen(false);
                   setSelectedEntry(null);
@@ -1158,7 +1097,7 @@ function KoreksiDataContent() {
                   setLpDigits('');
                 }}
               >
-                Scan / Cari LP Berikutnya →
+                LP berikutnya
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -1167,26 +1106,20 @@ function KoreksiDataContent() {
         {/* ── Warning LP Sudah Disetor Modal ────────────────────────────── */}
         <Dialog open={alreadySubmittedModalOpen} onOpenChange={setAlreadySubmittedModalOpen}>
           <DialogContent className="sm:max-w-md">
-            <DialogHeader className="text-center sm:text-left">
-              <div className="mx-auto sm:mx-0 mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-600">
-                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                </svg>
-              </div>
-              <DialogTitle className="text-xl font-bold text-gray-900">LP Sudah Disetor!</DialogTitle>
-              <DialogDescription className="text-xs text-gray-500">
-                Nomor LP <strong className="font-mono text-gray-900">{selectedEntry?.pecahBonId ?? '-'}</strong> sudah pernah menyelesaikan proses setoran.
+            <DialogHeader>
+              <DialogTitle >LP sudah disetor</DialogTitle>
+              <DialogDescription>
+                Nomor LP <strong className="text-gray-900">{selectedEntry?.pecahBonId ?? '-'}</strong> sudah pernah menyelesaikan proses setoran.
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-3">
-              <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs text-amber-900 leading-relaxed">
-                <p className="font-semibold text-amber-900 mb-1">Status: SUDAH SETOR ✓</p>
-                <p>Kartu LP ini telah diproses dan stok barang telah dimasukkan ke Rak Finished. Anda tidak perlu melakukan penimbangan atau setoran ulang untuk LP ini.</p>
-              </div>
+              <p className="text-sm text-gray-700">
+                Barangnya sudah masuk Rak Finished. LP ini tidak perlu ditimbang atau disetor lagi.
+              </p>
 
               {workItem && (
-                <div className="rounded-xl border border-gray-200 bg-gray-50/70 p-3 divide-y divide-gray-200 text-xs">
+                <div className="divide-y divide-gray-200 text-sm">
                   <div className="flex justify-between py-1.5">
                     <span className="text-gray-500">Pekerja / Mitra</span>
                     <span className="font-semibold text-gray-900">{workItem.workerName ?? '-'}</span>
@@ -1197,12 +1130,12 @@ function KoreksiDataContent() {
                   </div>
                   <div className="flex justify-between py-1.5">
                     <span className="text-gray-500">Berat Kering Awal</span>
-                    <span className="font-bold text-gray-900 tabular-nums">{fmtNum(workItem.dryInGram, 2)} gr</span>
+                    <span className="font-semibold text-gray-900 tabular-nums">{fmtNum(workItem.dryInGram, 2)} gr</span>
                   </div>
                   {workItem.submittedAt && (
                     <div className="flex justify-between py-1.5">
                       <span className="text-gray-500">Waktu Setor</span>
-                      <span className="font-medium text-emerald-700">{workItem.submittedAt ? new Date(workItem.submittedAt).toLocaleString('id-ID') : '-'}</span>
+                      <span className="font-medium text-gray-900">{workItem.submittedAt ? new Date(workItem.submittedAt).toLocaleString('id-ID') : '-'}</span>
                     </div>
                   )}
                 </div>
@@ -1211,7 +1144,7 @@ function KoreksiDataContent() {
 
             <DialogFooter>
               <Button
-                className="w-full bg-[#059833] hover:bg-[#047a29] font-semibold h-10 text-sm"
+                className="w-full"
                 onClick={() => {
                   setAlreadySubmittedModalOpen(false);
                   setSelectedEntry(null);
@@ -1220,12 +1153,12 @@ function KoreksiDataContent() {
                   setLpDigits('');
                 }}
               >
-                Tutup & Scan LP Lain →
+                Tutup
               </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
-      </PageTransition>
+      </div>
 
       <QrScanModal open={scanOpen} onClose={() => setScanOpen(false)} onDetected={handleScan} />
     </div>

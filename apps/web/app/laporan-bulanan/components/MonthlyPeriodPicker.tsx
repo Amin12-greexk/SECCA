@@ -58,8 +58,8 @@ export default function MonthlyPeriodPicker({
     };
 
     const arrowClass =
-        'flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-gray-400 ' +
-        'transition-colors hover:bg-white hover:text-green-700 ' +
+        'flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-gray-500 ' +
+        'transition-colors hover:bg-white hover:text-brand-800 ' +
         'disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent ' +
         'disabled:hover:text-gray-400';
 
@@ -118,11 +118,11 @@ export default function MonthlyPeriodPicker({
                         onBlur={() => {
                             if (draftIndex !== null) commit(draftIndex);
                         }}
-                        className="h-1 min-w-0 flex-1 cursor-pointer appearance-none rounded-full bg-gray-200 accent-green-600 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="h-1 min-w-0 flex-1 cursor-pointer appearance-none rounded-full bg-gray-200 accent-brand-600 disabled:cursor-not-allowed disabled:opacity-50"
                         aria-label="Geser untuk memilih bulan"
                         aria-valuetext={current?.label}
                     />
-                    <span className="shrink-0 text-[10px] tabular-nums text-gray-400">
+                    <span className="shrink-0 text-xs tabular-nums text-gray-500">
                         {index + 1}/{months.length}
                     </span>
                 </div>

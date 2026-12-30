@@ -25,8 +25,6 @@ import {
 import { BARANG_JADI_UPDATED_EVENT } from '@/lib/barang-jadi';
 import { useToast } from '@/lib/toast';
 
-const FIELD_CLASSNAME = 'shadow-none';
-
 function BarangJadiContent() {
   const toast = useToast();
   const toastRef = useRef(toast);
@@ -521,57 +519,54 @@ function BarangJadiContent() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-72px)] bg-gray-50 p-4">
-      <div className="mx-auto max-w-7xl space-y-4">
+    <div className="px-4 py-6 sm:px-6">
+      <div className="mx-auto max-w-7xl space-y-5">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 className="text-xl font-semibold text-gray-900">Master Barang Jadi</h1>
-            <p className="text-sm text-gray-600">
-              Kelola daftar Barang Jadi, By Product, dan Grade Hasil yang menyertainya.
+            <p className="mt-1 max-w-2xl text-sm text-gray-600">
+              Pilih barang jadi, lalu atur by product dan grade hasilnya.
             </p>
           </div>
           <Button variant="outline" size="sm" onClick={() => void loadAll()} disabled={loading || saving}>
-            Refresh Data
+            Refresh
           </Button>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
           {/* Kolom Kiri: Master List Barang Jadi */}
           <div className="space-y-4">
-            <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-              <h2 className="mb-3 text-sm font-semibold text-gray-900">1. Tambah Barang Jadi Utama</h2>
+            <div className="rounded-lg border border-gray-200 bg-white p-4">
+              <h2 className="mb-3 text-sm font-semibold text-gray-900">Tambah barang jadi</h2>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
                 <div className="flex-1 space-y-1">
                   <Label htmlFor="barang-jadi-name" className="sr-only">Nama Barang Jadi</Label>
                   <Input
                     id="barang-jadi-name"
-                    className={FIELD_CLASSNAME}
                     value={draftBarangJadiName}
                     onChange={(event) => setDraftBarangJadiName(event.target.value)}
-                    placeholder="Contoh: STANDAR, INDOMIE..."
+                    placeholder="Contoh: STANDAR"
                     disabled={saving}
                   />
                 </div>
-                <Button onClick={() => void handleCreateBarangJadi()} disabled={saving} className="shrink-0 bg-[#059833] hover:bg-[#047a29]">
+                <Button onClick={() => void handleCreateBarangJadi()} disabled={saving} className="shrink-0">
                   {saving ? 'Menyimpan...' : 'Tambah'}
                 </Button>
               </div>
             </div>
 
-            <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+            <div className="rounded-lg border border-gray-200 bg-white p-4">
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-gray-900">Daftar Barang Jadi</h2>
-                <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-600">
-                  {sortedBarangJadi.length}
-                </span>
+                <span className="text-sm text-gray-600">{sortedBarangJadi.length}</span>
               </div>
 
               {loading ? (
-                <div className="flex h-32 items-center justify-center rounded-lg border border-dashed border-gray-200 bg-gray-50 text-sm text-gray-500">
+                <div className="flex h-32 items-center justify-center text-sm text-gray-500">
                   Memuat data...
                 </div>
               ) : sortedBarangJadi.length === 0 ? (
-                <div className="flex h-32 items-center justify-center rounded-lg border border-dashed border-gray-200 bg-gray-50 text-sm text-gray-500">
+                <div className="flex h-32 items-center justify-center text-sm text-gray-500">
                   Belum ada master Barang Jadi.
                 </div>
               ) : (
@@ -583,31 +578,28 @@ function BarangJadiContent() {
                     return (
                       <div
                         key={item.id}
-                        className={`group relative overflow-hidden rounded-lg border transition-all ${
+                        className={`rounded-lg border transition-colors ${
                           isSelected
-                            ? 'border-[#059833] bg-[#059833]/[0.02] shadow-sm'
+                            ? 'border-brand-600 bg-brand-50'
                             : 'border-gray-200 bg-white hover:border-gray-300'
                         }`}
                       >
-                        {isSelected && (
-                          <div className="absolute inset-y-0 left-0 w-1 bg-[#059833]" />
-                        )}
                         <div className="p-3">
                           {isEditing ? (
                             <div className="space-y-2">
                               <Input
                                 id={`edit-barang-jadi-${item.id}`}
-                                className="h-8 text-sm shadow-none"
+                                className="h-9"
                                 value={editingBarangJadiName}
                                 onChange={(event) => setEditingBarangJadiName(event.target.value)}
                                 disabled={saving}
                                 autoFocus
                               />
                               <div className="flex flex-wrap gap-2">
-                                <Button size="sm" onClick={() => void handleSaveBarangJadi()} disabled={saving} className="h-7 text-xs bg-[#059833] hover:bg-[#047a29]">
+                                <Button size="sm" onClick={() => void handleSaveBarangJadi()} disabled={saving} className="px-3">
                                   Simpan
                                 </Button>
-                                <Button size="sm" variant="ghost" onClick={cancelEditBarangJadi} disabled={saving} className="h-7 text-xs text-gray-500 hover:text-gray-900">
+                                <Button size="sm" variant="ghost" onClick={cancelEditBarangJadi} disabled={saving} className="px-3">
                                   Batal
                                 </Button>
                               </div>
@@ -626,25 +618,25 @@ function BarangJadiContent() {
                                   }
                                 }}
                               >
-                                <p className={`text-sm font-semibold truncate ${isSelected ? 'text-[#059833]' : 'text-gray-900'}`}>
+                                <p className={`text-sm font-semibold truncate text-gray-900`}>
                                   {item.name}
                                 </p>
                                 <p className="mt-0.5 text-xs text-gray-500 truncate">
-                                  {item.byProducts.length} By Product • {item.resultGrades.length} Grade hasil
+                                  {item.byProducts.length} by product, {item.resultGrades.length} grade hasil
                                 </p>
                               </div>
-                              <div className="flex shrink-0 items-center opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
-                                <Button size="sm" variant="ghost" onClick={() => startEditBarangJadi(item)} disabled={saving} className="h-7 w-7 p-0 text-gray-500 hover:text-gray-900">
-                                  <span className="text-xs">Edit</span>
+                              <div className="flex shrink-0 items-center">
+                                <Button size="sm" variant="ghost" onClick={() => startEditBarangJadi(item)} disabled={saving} className="h-9 px-2.5 text-gray-700">
+                                  Edit
                                 </Button>
                                 <Button
                                   size="sm"
                                   variant="ghost"
                                   onClick={() => void handleDeleteBarangJadi(item)}
                                   disabled={saving}
-                                  className="h-7 w-7 p-0 text-red-500 hover:bg-red-50 hover:text-red-700"
+                                  className="h-9 px-2.5 text-red-700 hover:bg-red-50"
                                 >
-                                  <span className="text-xs">Del</span>
+                                  Hapus
                                 </Button>
                               </div>
                             </div>
@@ -659,56 +651,50 @@ function BarangJadiContent() {
           </div>
 
           {/* Kolom Kanan: Detail Komponen */}
-          <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm lg:sticky lg:top-4">
-            <h2 className="mb-1 text-sm font-semibold text-gray-900">2. Kelola Komponen</h2>
-            <p className="mb-4 text-xs text-gray-500">
-              Pilih Barang Jadi di sebelah kiri untuk mengatur By Product dan Grade Hasil-nya.
-            </p>
+          <div className="rounded-lg border border-gray-200 bg-white p-4 lg:sticky lg:top-[88px]">
+            <h2 className="mb-4 text-base font-semibold text-gray-900">
+              {selectedBarangJadi ? selectedBarangJadi.name : 'Komponen'}
+            </h2>
 
             {!selectedBarangJadi ? (
-              <div className="flex h-40 items-center justify-center rounded-lg border border-dashed border-gray-200 bg-gray-50 px-4 text-center text-sm text-gray-500">
+              <div className="flex h-40 items-center justify-center px-4 text-center text-sm text-gray-600">
                 Pilih Barang Jadi terlebih dahulu.
               </div>
             ) : (
               <div className="space-y-5">
-                <div className="rounded-lg border border-[#059833]/20 bg-[#059833]/5 p-3">
-                  <p className="text-xs font-medium text-gray-600">Barang Jadi aktif:</p>
-                  <p className="text-sm font-bold text-[#059833]">{selectedBarangJadi.name}</p>
-                </div>
-
                 <div className="space-y-3">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-500">Komponen Aktif</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">By product</h3>
                   {attachedByProducts.length === 0 ? (
-                     <div className="rounded-lg border border-dashed border-gray-200 bg-gray-50 px-3 py-6 text-center text-xs text-gray-500">
-                       Belum ada By Product. Silakan tambahkan di bawah.
+                     <div className="text-sm text-gray-600">
+                       Belum ada by product.
                      </div>
                   ) : (
-                    <div className="space-y-2">
+                    <div className="divide-y divide-gray-100 border-y border-gray-100">
                        {attachedByProducts.map((item) => (
-                         <div key={item.id} className="group flex items-center justify-between rounded-lg border border-gray-100 bg-gray-50 p-2.5 transition-colors hover:border-gray-200 hover:bg-white">
+                         <div key={item.id} className="flex flex-wrap items-center justify-between gap-x-3 py-1.5">
                            {editingByProductId === item.id ? (
                              <div className="flex w-full items-center gap-2">
                                <Input
-                                 className="h-7 text-xs shadow-none flex-1"
+                                 className="h-9 flex-1"
                                  value={editingByProductName}
                                  onChange={(e) => setEditingByProductName(e.target.value)}
                                  autoFocus
                                />
-                               <Button size="sm" onClick={() => void handleSaveByProduct()} className="h-7 px-2 text-[10px] bg-[#059833]">Simpan</Button>
-                               <Button size="sm" variant="ghost" onClick={cancelEditByProduct} className="h-7 px-2 text-[10px] text-gray-500">Batal</Button>
+                               <Button size="sm" onClick={() => void handleSaveByProduct()} className="px-3">Simpan</Button>
+                               <Button size="sm" variant="ghost" onClick={cancelEditByProduct} className="px-3">Batal</Button>
                              </div>
                            ) : (
                              <>
                                <span className="text-sm font-medium text-gray-800">{item.name}</span>
-                               <div className="flex items-center gap-1 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
-                                 <Button size="sm" variant="ghost" onClick={() => startEditByProduct(item)} className="h-6 w-auto px-2 text-[10px] text-gray-500 hover:text-gray-900">
+                               <div className="flex items-center gap-1">
+                                 <Button size="sm" variant="ghost" onClick={() => startEditByProduct(item)} className="h-9 px-2.5 text-gray-700">
                                    Edit
                                  </Button>
-                                 <Button size="sm" variant="outline" onClick={() => void handleDetachByProduct(item.id)} className="h-6 w-auto px-2 text-[10px] text-amber-600 hover:bg-amber-50 hover:text-amber-700 border-amber-200">
+                                 <Button size="sm" variant="ghost" onClick={() => void handleDetachByProduct(item.id)} className="h-9 px-2.5 text-gray-700">
                                    Lepas
                                  </Button>
-                                 <Button size="sm" variant="ghost" onClick={() => void handleDeleteByProduct(item)} className="h-6 w-auto px-2 text-[10px] text-red-500 hover:bg-red-50 hover:text-red-700">
-                                   Hapus Global
+                                 <Button size="sm" variant="ghost" onClick={() => void handleDeleteByProduct(item)} className="h-9 px-2.5 text-red-700 hover:bg-red-50">
+                                   Hapus permanen
                                  </Button>
                                </div>
                              </>
@@ -719,15 +705,15 @@ function BarangJadiContent() {
                   )}
                 </div>
 
-                <div className="space-y-3 pt-2 border-t border-gray-100">
-                  <Label htmlFor="by-product-name" className="text-xs font-semibold text-gray-900">Tambah ke {selectedBarangJadi.name}</Label>
+                <div className="space-y-3 pt-1">
+                  <Label htmlFor="by-product-name" className="text-sm">Tambah by product</Label>
                   <div className="flex flex-col gap-2 sm:flex-row">
                     <Input
                       id="by-product-name"
-                      className={`${FIELD_CLASSNAME} h-9`}
+                      className="h-10"
                       value={draftByProductName}
                       onChange={(event) => setDraftByProductName(event.target.value)}
-                      placeholder="Ketik By Product baru/lama..."
+                      placeholder="Nama by product, baru atau yang sudah ada"
                       disabled={saving}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') {
@@ -736,45 +722,45 @@ function BarangJadiContent() {
                         }
                       }}
                     />
-                    <Button onClick={() => void handleCreateAndAttachByProduct()} disabled={saving} className="h-9 shrink-0 bg-[#059833] hover:bg-[#047a29]">
-                      {saving ? 'Otw...' : 'Pasang'}
+                    <Button onClick={() => void handleCreateAndAttachByProduct()} disabled={saving} className="shrink-0">
+                      {saving ? 'Menyimpan...' : 'Pasang'}
                     </Button>
                   </div>
                 </div>
 
-                <div className="space-y-3 pt-2 border-t border-gray-100">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-500">Grade Hasil Aktif</h3>
+                <div className="space-y-3 border-t border-gray-200 pt-5">
+                  <h3 className="text-sm font-semibold text-gray-900">Grade hasil</h3>
                   {attachedResultGrades.length === 0 ? (
-                    <div className="rounded-lg border border-dashed border-gray-200 bg-gray-50 px-3 py-6 text-center text-xs text-gray-500">
-                      Belum ada Grade Hasil. Silakan tambahkan di bawah.
+                    <div className="text-sm text-gray-600">
+                      Belum ada grade hasil.
                     </div>
                   ) : (
-                    <div className="space-y-2">
+                    <div className="divide-y divide-gray-100 border-y border-gray-100">
                       {attachedResultGrades.map((item) => (
-                        <div key={item.id} className="group flex items-center justify-between rounded-lg border border-gray-100 bg-gray-50 p-2.5 transition-colors hover:border-gray-200 hover:bg-white">
+                        <div key={item.id} className="flex flex-wrap items-center justify-between gap-x-3 py-1.5">
                           {editingResultGradeId === item.id ? (
                             <div className="flex w-full items-center gap-2">
                               <Input
-                                className="h-7 flex-1 text-xs shadow-none"
+                                className="h-9 flex-1"
                                 value={editingResultGradeName}
                                 onChange={(e) => setEditingResultGradeName(e.target.value)}
                                 autoFocus
                               />
-                              <Button size="sm" onClick={() => void handleSaveResultGrade()} className="h-7 px-2 text-[10px] bg-[#059833]">Simpan</Button>
-                              <Button size="sm" variant="ghost" onClick={cancelEditResultGrade} className="h-7 px-2 text-[10px] text-gray-500">Batal</Button>
+                              <Button size="sm" onClick={() => void handleSaveResultGrade()} className="px-3">Simpan</Button>
+                              <Button size="sm" variant="ghost" onClick={cancelEditResultGrade} className="px-3">Batal</Button>
                             </div>
                           ) : (
                             <>
                               <span className="text-sm font-medium text-gray-800">{item.name}</span>
-                              <div className="flex items-center gap-1 opacity-100 transition-opacity lg:opacity-0 lg:group-hover:opacity-100">
-                                <Button size="sm" variant="ghost" onClick={() => startEditResultGrade(item)} className="h-6 w-auto px-2 text-[10px] text-gray-500 hover:text-gray-900">
+                              <div className="flex items-center gap-1">
+                                <Button size="sm" variant="ghost" onClick={() => startEditResultGrade(item)} className="h-9 px-2.5 text-gray-700">
                                   Edit
                                 </Button>
-                                <Button size="sm" variant="outline" onClick={() => void handleDetachResultGrade(item.id)} className="h-6 w-auto px-2 text-[10px] border-blue-200 text-blue-600 hover:bg-blue-50 hover:text-blue-700">
+                                <Button size="sm" variant="ghost" onClick={() => void handleDetachResultGrade(item.id)} className="h-9 px-2.5 text-gray-700">
                                   Lepas
                                 </Button>
-                                <Button size="sm" variant="ghost" onClick={() => void handleDeleteResultGrade(item)} className="h-6 w-auto px-2 text-[10px] text-red-500 hover:bg-red-50 hover:text-red-700">
-                                  Hapus Global
+                                <Button size="sm" variant="ghost" onClick={() => void handleDeleteResultGrade(item)} className="h-9 px-2.5 text-red-700 hover:bg-red-50">
+                                  Hapus permanen
                                 </Button>
                               </div>
                             </>
@@ -785,15 +771,15 @@ function BarangJadiContent() {
                   )}
                 </div>
 
-                <div className="space-y-3 pt-2 border-t border-gray-100">
-                  <Label htmlFor="result-grade-name" className="text-xs font-semibold text-gray-900">Tambah Grade Hasil ke {selectedBarangJadi.name}</Label>
+                <div className="space-y-3 pt-1">
+                  <Label htmlFor="result-grade-name" className="text-sm">Tambah grade hasil</Label>
                   <div className="flex flex-col gap-2 sm:flex-row">
                     <Input
                       id="result-grade-name"
-                      className={`${FIELD_CLASSNAME} h-9`}
+                      className="h-10"
                       value={draftResultGradeName}
                       onChange={(event) => setDraftResultGradeName(event.target.value)}
-                      placeholder="Contoh: SB (C), SB (A), SB (D)..."
+                      placeholder="Contoh: SB (C)"
                       disabled={saving}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') {
@@ -802,8 +788,8 @@ function BarangJadiContent() {
                         }
                       }}
                     />
-                    <Button onClick={() => void handleCreateAndAttachResultGrade()} disabled={saving} className="h-9 shrink-0 bg-[#059833] hover:bg-[#047a29]">
-                      {saving ? 'Otw...' : 'Pasang'}
+                    <Button onClick={() => void handleCreateAndAttachResultGrade()} disabled={saving} className="shrink-0">
+                      {saving ? 'Menyimpan...' : 'Pasang'}
                     </Button>
                   </div>
                 </div>

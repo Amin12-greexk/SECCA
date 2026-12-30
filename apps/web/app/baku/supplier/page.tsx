@@ -1,7 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { gsap } from 'gsap';
+import { useEffect, useState } from 'react';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
@@ -41,7 +40,6 @@ const normalizeOptional = (value?: string) => {
 
 function SupplierContent() {
     const toast = useToast();
-    const containerRef = useRef<HTMLDivElement>(null);
     const [suppliers, setSuppliers] = useState<Supplier[]>([]);
     const [loading, setLoading] = useState(true);
     const [listError, setListError] = useState<string | null>(null);
@@ -53,15 +51,6 @@ function SupplierContent() {
         defaultValues,
     });
 
-    useEffect(() => {
-        if (containerRef.current) {
-            gsap.fromTo(
-                containerRef.current,
-                { opacity: 0, y: 30 },
-                { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }
-            );
-        }
-    }, []);
 
     const loadSuppliers = async () => {
         setLoading(true);
@@ -138,20 +127,20 @@ function SupplierContent() {
     };
 
     return (
-        <div ref={containerRef} className="min-h-[calc(100vh-72px)] bg-green-50 py-10 px-4">
-            <div className="mx-auto max-w-5xl space-y-8">
-                <div className="flex flex-col gap-3">
-                    <h1 className="text-3xl font-semibold text-gray-900">
+        <div className="px-4 py-6 sm:px-6">
+            <div className="mx-auto max-w-5xl space-y-5">
+                <div>
+                    <h1 className="text-xl font-semibold text-gray-900">
                         {editingSupplier ? 'Edit Supplier' : 'Tambah Supplier'}
                     </h1>
-                    <p className="text-sm text-gray-600">
-                        Kelola data supplier untuk pencatatan bahan baku.
+                    <p className="mt-1 max-w-2xl text-sm text-gray-600">
+                        Supplier yang bisa dipilih saat terima baku.
                     </p>
                 </div>
 
-                <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-                    <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
-                        <div className="grid gap-6 md:grid-cols-2">
+                <div className="rounded-lg border border-gray-200 bg-white p-4">
+                    <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+                        <div className="grid gap-4 md:grid-cols-3">
                             <div className="space-y-2">
                                 <Label>Nama Supplier</Label>
                                 <Input {...form.register('name')} />
@@ -191,9 +180,9 @@ function SupplierContent() {
                     </form>
                 </div>
 
-                <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+                <div className="rounded-lg border border-gray-200 bg-white p-4">
                     <div className="flex items-center justify-between">
-                        <h2 className="text-lg font-semibold text-gray-900">Daftar Supplier</h2>
+                        <h2 className="text-base font-semibold text-gray-900">Daftar Supplier</h2>
                         <Button type="button" variant="outline" size="sm" onClick={loadSuppliers}>
                             Refresh
                         </Button>
@@ -216,10 +205,10 @@ function SupplierContent() {
                         <div className="mt-4 overflow-x-auto">
                             <table className="w-full text-sm">
                                 <thead>
-                                    <tr className="border-b border-gray-200 text-left text-gray-500">
+                                    <tr className="border-b border-gray-200 text-left text-xs text-gray-600">
                                         <th className="py-3 pr-4 font-medium">Nama</th>
                                         <th className="py-3 pr-4 font-medium">Kode</th>
-                                        <th className="py-3 pr-4 font-medium">Telepon</th>
+                                        <th className="hidden py-3 pr-4 font-medium sm:table-cell">Telepon</th>
                                         <th className="py-3 text-right font-medium">Aksi</th>
                                     </tr>
                                 </thead>
@@ -229,28 +218,33 @@ function SupplierContent() {
                                             <tr key={supplier.id} className="border-b border-gray-100">
                                                 <td className="py-3 pr-4 font-medium text-gray-900">
                                                     {supplier.name}
+                                                    <span className="block text-xs font-normal text-gray-600 sm:hidden">
+                                                        {supplier.phone ?? '-'}
+                                                    </span>
                                                 </td>
                                                 <td className="py-3 pr-4 text-gray-700">{supplier.code ?? '-'}</td>
-                                                <td className="py-3 pr-4 text-gray-700">{supplier.phone ?? '-'}</td>
+                                                <td className="hidden py-3 pr-4 text-gray-700 sm:table-cell">{supplier.phone ?? '-'}</td>
                                                 <td className="py-3 text-right">
                                                     <div className="flex justify-end gap-2">
                                                         <Button
                                                             type="button"
                                                             variant="outline"
                                                             size="sm"
+                                                            aria-label={`Edit ${supplier.name}`}
                                                             onClick={() => startEdit(supplier)}
                                                         >
                                                             <Pencil className="h-4 w-4" />
-                                                            Edit
+                                                            <span className="hidden sm:inline">Edit</span>
                                                         </Button>
                                                         <Button
                                                             type="button"
-                                                            variant="destructive"
+                                                            variant="destructive-outline"
+                                                            aria-label={`Hapus ${supplier.name}`}
                                                             size="sm"
                                                             onClick={() => handleDelete(supplier)}
                                                         >
                                                             <Trash2 className="h-4 w-4" />
-                                                            Hapus
+                                                            <span className="hidden sm:inline">Hapus</span>
                                                         </Button>
                                                     </div>
                                                 </td>

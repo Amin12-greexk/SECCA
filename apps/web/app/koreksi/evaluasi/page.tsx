@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { Button } from '@/components/ui/button';
+import { StatStrip } from '@/components/ui/stat-strip';
 import { Input } from '@/components/ui/input';
 import {
     Select,
@@ -48,15 +49,6 @@ function today() {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-function StatCard({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone: string }) {
-    return (
-        <div className={`rounded-xl border p-3 ${tone}`}>
-            <p className="text-xs opacity-80">{label}</p>
-            <p className="mt-0.5 text-xl font-semibold tabular-nums">{value}</p>
-            {sub && <p className="text-xs opacity-70">{sub}</p>}
-        </div>
-    );
-}
 
 function KoreksiEvaluasiContent() {
     const toast = useToast();
@@ -90,11 +82,11 @@ function KoreksiEvaluasiContent() {
     const overall = data?.overall;
 
     return (
-        <div className="space-y-5 p-4 md:p-6">
+        <div className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Evaluasi Koreksi</h1>
-                    <p className="mt-1 text-sm text-gray-600">
+                    <h1 className="text-xl font-semibold text-gray-900">Evaluasi Koreksi</h1>
+                    <p className="mt-1 max-w-2xl text-sm text-gray-600">
                         Rekap rendemen, susut, dan by-product dari hasil setoran (per {GROUP_LABEL[groupBy].toLowerCase()}).
                     </p>
                 </div>
@@ -105,7 +97,7 @@ function KoreksiEvaluasiContent() {
             </div>
 
             {/* Filters */}
-            <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+            <div className="rounded-lg border border-gray-200 bg-white p-4">
                 <div className="grid gap-3 md:grid-cols-[1fr_1fr_1fr_auto]">
                     <div className="space-y-1.5">
                         <label className="text-xs font-medium text-gray-600">Dari Tanggal</label>
@@ -139,41 +131,39 @@ function KoreksiEvaluasiContent() {
             </div>
 
             {/* Overall summary */}
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <StatCard
-                    label="Total LP"
-                    value={(overall?.lpCount ?? 0).toLocaleString('id-ID')}
-                    sub={`Berat kering: ${fmtGram(overall?.dryInGram ?? 0)}`}
-                    tone="border-gray-200 bg-white text-gray-900"
-                />
-                <StatCard
-                    label="Rendemen Utama"
-                    value={fmtPct(overall?.rendemenMainPctBps ?? 0)}
-                    sub={`Barang jadi: ${fmtGram(overall?.mainOutGram ?? 0)}`}
-                    tone="border-indigo-200 bg-indigo-50 text-indigo-900"
-                />
-                <StatCard
-                    label="Rendemen Bersih"
-                    value={fmtPct(overall?.rendemenNetPctBps ?? 0)}
-                    sub={`+ by-product: ${fmtGram(overall?.byProductGram ?? 0)}`}
-                    tone="border-emerald-200 bg-emerald-50 text-emerald-900"
-                />
-                <StatCard
-                    label="Susut Hilang"
-                    value={fmtPct(overall?.susutHilangPctBps ?? 0)}
-                    sub={`${fmtGram(overall?.susutHilangGram ?? 0)} • By-product ${fmtPct(overall?.susutProsesPctBps ?? 0)}`}
-                    tone="border-rose-200 bg-rose-50 text-rose-900"
-                />
-            </div>
+            <StatStrip
+                items={[
+                    {
+                        label: 'Total LP',
+                        value: (overall?.lpCount ?? 0).toLocaleString('id-ID'),
+                        hint: `Berat kering ${fmtGram(overall?.dryInGram ?? 0)}`,
+                    },
+                    {
+                        label: 'Rendemen utama',
+                        value: fmtPct(overall?.rendemenMainPctBps ?? 0),
+                        hint: `Barang jadi ${fmtGram(overall?.mainOutGram ?? 0)}`,
+                    },
+                    {
+                        label: 'Rendemen bersih',
+                        value: fmtPct(overall?.rendemenNetPctBps ?? 0),
+                        hint: `By-product ${fmtGram(overall?.byProductGram ?? 0)}`,
+                    },
+                    {
+                        label: 'Susut hilang',
+                        value: fmtPct(overall?.susutHilangPctBps ?? 0),
+                        hint: `${fmtGram(overall?.susutHilangGram ?? 0)}, by-product ${fmtPct(overall?.susutProsesPctBps ?? 0)}`,
+                    },
+                ]}
+            />
 
             {/* Breakdown table */}
-            <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+            <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
                 <div className="border-b border-gray-200 px-4 py-3">
                     <p className="text-sm font-semibold text-gray-900">Rincian per {GROUP_LABEL[groupBy]}</p>
                 </div>
                 <div className="overflow-x-auto">
                     <table className="w-full text-sm">
-                        <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+                        <thead className="bg-gray-50 text-xs text-gray-500">
                             <tr>
                                 <th className="px-3 py-2 text-left">{GROUP_COLUMN_HEAD[groupBy]}</th>
                                 <th className="px-3 py-2 text-right">LP</th>
@@ -205,10 +195,10 @@ function KoreksiEvaluasiContent() {
                                         <td className="px-3 py-2 text-right tabular-nums">{row.lpCount}</td>
                                         <td className="px-3 py-2 text-right tabular-nums">{fmtGram(row.dryInGram)}</td>
                                         <td className="px-3 py-2 text-right tabular-nums">{fmtGram(row.mainOutGram)}</td>
-                                        <td className="px-3 py-2 text-right tabular-nums text-emerald-700">{fmtGram(row.byProductGram)}</td>
-                                        <td className="px-3 py-2 text-right tabular-nums text-rose-700">{fmtGram(row.susutHilangGram)}</td>
-                                        <td className="px-3 py-2 text-right tabular-nums font-semibold text-indigo-700">{fmtPct(row.rendemenMainPctBps)}</td>
-                                        <td className="px-3 py-2 text-right tabular-nums font-semibold text-emerald-700">{fmtPct(row.rendemenNetPctBps)}</td>
+                                        <td className="px-3 py-2 text-right tabular-nums">{fmtGram(row.byProductGram)}</td>
+                                        <td className="px-3 py-2 text-right tabular-nums">{fmtGram(row.susutHilangGram)}</td>
+                                        <td className="px-3 py-2 text-right tabular-nums font-semibold text-gray-900">{fmtPct(row.rendemenMainPctBps)}</td>
+                                        <td className="px-3 py-2 text-right tabular-nums font-semibold text-gray-900">{fmtPct(row.rendemenNetPctBps)}</td>
                                     </tr>
                                 ))
                             )}

@@ -5,6 +5,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { registerMitra } from '@/lib/api';
 import { useAuth } from '@/lib/auth/AuthContext';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { useToast } from '@/lib/toast';
 
 type FormState = {
@@ -85,19 +88,19 @@ export default function RegisterMitraPage() {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 px-4 py-10">
-            <div className="mx-auto w-full max-w-lg rounded-2xl border border-gray-100 bg-white p-6 shadow-sm sm:p-8">
-                <h1 className="text-2xl font-bold text-gray-900">Pendaftaran Mitra</h1>
+        <div className="flex min-h-[100dvh] items-center justify-center bg-gray-50 px-4 py-10">
+            <div className="w-full max-w-sm animate-fade-in rounded-lg border border-gray-200 bg-white p-5">
+                <h1 className="text-xl font-semibold text-gray-900">Pendaftaran Mitra</h1>
                 <p className="mt-1 text-sm text-gray-600">
-                    Masukkan PIN mesin finger (3-6 digit).
+                    Pakai PIN yang sama dengan mesin finger (3-6 digit).
                 </p>
 
                 <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
                     <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-700" htmlFor="pin">
+                        <Label htmlFor="pin">
                             PIN Karyawan / Mitra
-                        </label>
-                        <input
+                        </Label>
+                        <Input
                             id="pin"
                             type="text"
                             inputMode="numeric"
@@ -106,90 +109,90 @@ export default function RegisterMitraPage() {
                             onChange={(e) =>
                                 updateField('pinKaryawan', e.target.value.replace(/\D/g, '').slice(0, 6))
                             }
-                            className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                            className="h-11 text-base"
                             disabled={submitting}
                         />
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-700" htmlFor="name">
+                        <Label htmlFor="name">
                             Nama Lengkap
-                        </label>
-                        <input
+                        </Label>
+                        <Input
                             id="name"
                             type="text"
                             value={form.name}
                             onChange={(e) => updateField('name', e.target.value)}
-                            className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                            className="h-11 text-base"
                             disabled={submitting}
                         />
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-700" htmlFor="email">
+                        <Label htmlFor="email">
                             Email
-                        </label>
-                        <input
+                        </Label>
+                        <Input
                             id="email"
                             type="email"
                             value={form.email}
                             onChange={(e) => updateField('email', e.target.value)}
-                            className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                            className="h-11 text-base"
                             disabled={submitting}
                         />
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-700" htmlFor="phone">
+                        <Label htmlFor="phone">
                             Nomor WhatsApp
-                        </label>
-                        <input
+                        </Label>
+                        <Input
                             id="phone"
                             type="tel"
                             value={form.phone}
                             onChange={(e) => updateField('phone', e.target.value)}
-                            className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                            className="h-11 text-base"
                             disabled={submitting}
                         />
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-700" htmlFor="password">
+                        <Label htmlFor="password">
                             Password
-                        </label>
+                        </Label>
                         <div className="relative">
-                            <input
+                            <Input
                                 id="password"
                                 type={showPassword ? 'text' : 'password'}
                                 value={form.password}
                                 onChange={(e) => updateField('password', e.target.value)}
-                                className="w-full rounded-xl border border-gray-200 px-4 py-3 pr-12 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                                className="h-11 pr-28 text-base"
                                 disabled={submitting}
                             />
                             <button
                                 type="button"
                                 onClick={() => setShowPassword((prev) => !prev)}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-gray-500 hover:text-gray-700"
+                                className="absolute inset-y-0 right-0 px-3 text-sm font-medium text-gray-600 hover:text-gray-900"
                                 disabled={submitting}
                             >
-                                {showPassword ? 'Sembunyi' : 'Lihat'}
+                                {showPassword ? 'Sembunyikan' : 'Lihat'}
                             </button>
                         </div>
                     </div>
 
-                    <button
+                    <Button
                         type="submit"
                         disabled={submitting}
-                        className="w-full rounded-xl bg-green-700 px-4 py-3 font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="h-11 w-full text-base"
                     >
                         {submitting ? 'Memproses...' : 'Daftar & Masuk'}
-                    </button>
+                    </Button>
                 </form>
 
                 <p className="mt-5 text-center text-sm text-gray-600">
                     Sudah punya akun?{' '}
-                    <Link href="/login" className="font-semibold text-green-700 hover:text-green-800">
-                        Login di sini
+                    <Link href="/login" className="font-semibold text-brand-700 hover:text-brand-800">
+                        Masuk di sini
                     </Link>
                 </p>
             </div>

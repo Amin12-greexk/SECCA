@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CalendarRange, ClipboardList, Loader2, Maximize2, Minimize2, RefreshCw, Upload } from 'lucide-react';
+import { Loader2, Maximize2, Minimize2, RefreshCw, Upload } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { useToast } from '@/lib/toast';
 import { useSidebar } from '@/lib/context/SidebarContext';
@@ -14,6 +14,7 @@ import {
     type AuditMonthlyPersonMetricsResponse,
 } from '@/lib/api';
 import { fmtBpsId, fmtId } from '@/components/charts/chart-theme';
+import { StatStrip } from '@/components/ui/stat-strip';
 import DeltaBadge from '../performa/components/DeltaBadge';
 import IndividualPerformanceTable from './components/IndividualPerformanceTable';
 import StickyMonthlyPeriodPicker from './components/StickyMonthlyPeriodPicker';
@@ -80,14 +81,13 @@ function UploadCard({ onUploaded }: { onUploaded: () => void }) {
     };
 
     return (
-        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <div className="rounded-lg border border-gray-200 bg-white p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2">
-                    <Upload className="h-4 w-4 text-green-600" />
-                    <div>
+                                        <div>
                         <h2 className="text-sm font-semibold text-gray-800">Upload Laporan Bulanan</h2>
-                        <p className="text-xs text-gray-400">
-                            File .xlsx — satu sheet = satu bulan (mis. &quot;Juni&quot;, &quot;Juli&quot;)
+                        <p className="text-xs text-gray-500">
+                            File .xlsx, satu sheet = satu bulan (mis. &quot;Juni&quot;, &quot;Juli&quot;)
                         </p>
                     </div>
                 </div>
@@ -97,7 +97,7 @@ function UploadCard({ onUploaded }: { onUploaded: () => void }) {
                         type="button"
                         onClick={handleReset}
                         disabled={uploading || resetting}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-600 shadow-sm transition-colors hover:bg-red-100 disabled:opacity-50"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-red-700 hover:border-red-300 hover:bg-red-50 disabled:opacity-50"
                     >
                         {resetting ? 'Mereset...' : 'Reset Data'}
                     </button>
@@ -115,7 +115,7 @@ function UploadCard({ onUploaded }: { onUploaded: () => void }) {
                         type="button"
                         onClick={() => inputRef.current?.click()}
                         disabled={uploading || resetting}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-green-700 disabled:opacity-50"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-800 disabled:opacity-50"
                     >
                         {uploading ? (
                             <Loader2 className="h-4 w-4 animate-spin" />
@@ -131,33 +131,6 @@ function UploadCard({ onUploaded }: { onUploaded: () => void }) {
 }
 
 /* ─── Stat tile ───────────────────────────────────────────────── */
-
-function StatTile({
-    label,
-    value,
-    delta,
-    deltaSuffix = '',
-    accent,
-}: {
-    label: string;
-    value: string;
-    delta: number | null;
-    deltaSuffix?: string;
-    accent: string;
-}) {
-    return (
-        <div className="rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-sm">
-            <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-gray-500">
-                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: accent }} />
-                {label}
-            </p>
-            <p className="mt-0.5 text-2xl font-bold text-gray-900">{value}</p>
-            <div className="mt-1">
-                <DeltaBadge value={delta} suffix={deltaSuffix} />
-            </div>
-        </div>
-    );
-}
 
 /* ─── Page ────────────────────────────────────────────────────── */
 
@@ -289,19 +262,16 @@ function LaporanBulananContent() {
             : null;
 
     return (
-        <div className="p-4 sm:p-8">
+        <div className="px-4 py-6 sm:px-6">
             {/* max-w dilepas saat fullscreen supaya kontennya benar-benar
                 memenuhi layar, bukan cuma sidebar-nya yang hilang. */}
-            <div className={`mx-auto space-y-5 ${isAppFullscreen ? 'max-w-none' : 'max-w-6xl'}`}>
+            <div className={`mx-auto space-y-5 ${isAppFullscreen ? 'max-w-none' : 'max-w-7xl'}`}>
                 {/* Header */}
-                <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-                    <div className="flex flex-col gap-3 px-5 pt-5 pb-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                            <h1 className="flex items-center gap-2 text-lg font-bold text-gray-900">
-                                <ClipboardList className="h-5 w-5 text-green-600" />
-                                Laporan Bulanan 
-                            </h1>
-                            <p className="mt-0.5 text-xs text-gray-500">
+                            <h1 className="text-xl font-semibold text-gray-900">Laporan Bulanan</h1>
+                            <p className="mt-1 max-w-2xl text-sm text-gray-600">
                                 {selected ? selected.label : 'Total perusahaan per bulan'}
                             </p>
                         </div>
@@ -318,7 +288,7 @@ function LaporanBulananContent() {
                                 type="button"
                                 onClick={handleRefresh}
                                 disabled={loading}
-                                className="inline-flex items-center gap-1.5 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-green-700 disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-800 hover:bg-gray-100 disabled:opacity-50"
                             >
                                 <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
                                 {loading ? 'Memuat...' : 'Refresh'}
@@ -328,7 +298,8 @@ function LaporanBulananContent() {
                                 type="button"
                                 onClick={handleToggleFullscreen}
                                 title={isAppFullscreen ? 'Keluar layar penuh' : 'Layar penuh'}
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-600 shadow-sm transition-colors hover:bg-gray-50"
+                                aria-label={isAppFullscreen ? 'Keluar layar penuh' : 'Layar penuh'}
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50"
                             >
                                 {isAppFullscreen ? (
                                     <Minimize2 className="h-4 w-4" />
@@ -343,56 +314,68 @@ function LaporanBulananContent() {
                 <UploadCard onUploaded={handleUploaded} />
 
                 {error ? (
-                    <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                    <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
                         {error}
                     </div>
                 ) : null}
 
                 {isEmpty ? (
-                    <div className="rounded-xl border border-dashed border-gray-200 bg-white p-12 text-center">
-                        <CalendarRange className="mx-auto h-8 w-8 text-gray-300" />
-                        <p className="mt-3 text-sm font-medium text-gray-700">Belum ada data bulanan</p>
-                        <p className="mt-1 text-xs text-gray-400">Upload file Excel untuk mulai.</p>
+                    <div className="rounded-lg border border-dashed border-gray-200 bg-white p-12 text-center">
+                                                <p className="mt-3 text-sm font-medium text-gray-700">Belum ada data bulanan</p>
+                        <p className="mt-1 text-xs text-gray-500">Upload file Excel untuk mulai.</p>
                     </div>
                 ) : null}
 
                 {selected ? (
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                        <StatTile
-                            label="Total BJD"
-                            value={`${fmtId(selected.totalBjd / 1000, 1)} kg`}
-                            delta={selected.deltaBjd !== null ? selected.deltaBjd / 1000 : null}
-                            deltaSuffix=" kg"
-                            accent="#008300"
-                        />
-                        <StatTile
-                            label="Total Baku Basah"
-                            value={`${fmtId(selected.totalBakuBasah / 1000, 1)} kg`}
-                            delta={selected.deltaBakuBasah !== null ? selected.deltaBakuBasah / 1000 : null}
-                            deltaSuffix=" kg"
-                            accent="#2a78d6"
-                        />
-                        <StatTile
-                            label="Rendemen"
-                            value={fmtBpsId(selected.weightedRendemenPctBps)}
-                            delta={selected.deltaRendemenPctBps !== null ? selected.deltaRendemenPctBps / 100 : null}
-                            deltaSuffix="%"
-                            accent="#1baf7a"
-                        />
-                        <StatTile
-                            label="Kapasitas Rata-rata / Hari Per Mitra"
-                            value={capacityPerDay !== null ? `${fmtId(capacityPerDay, 1)} g` : '–'}
-                            delta={deltaCapacityPerDay}
-                            deltaSuffix=" g"
-                            accent="#eda100"
-                        />
-                    </div>
+                    <StatStrip
+                        items={[
+                            {
+                                label: 'Total BJD',
+                                value: `${fmtId(selected.totalBjd / 1000, 1)} kg`,
+                                hint: (
+                                    <DeltaBadge
+                                        value={selected.deltaBjd !== null ? selected.deltaBjd / 1000 : null}
+                                        suffix=" kg"
+                                    />
+                                ),
+                            },
+                            {
+                                label: 'Total baku basah',
+                                value: `${fmtId(selected.totalBakuBasah / 1000, 1)} kg`,
+                                hint: (
+                                    <DeltaBadge
+                                        value={selected.deltaBakuBasah !== null ? selected.deltaBakuBasah / 1000 : null}
+                                        suffix=" kg"
+                                    />
+                                ),
+                            },
+                            {
+                                label: 'Rendemen',
+                                value: fmtBpsId(selected.weightedRendemenPctBps),
+                                hint: (
+                                    <DeltaBadge
+                                        value={
+                                            selected.deltaRendemenPctBps !== null
+                                                ? selected.deltaRendemenPctBps / 100
+                                                : null
+                                        }
+                                        suffix="%"
+                                    />
+                                ),
+                            },
+                            {
+                                label: 'Rata-rata per hari per mitra',
+                                value: capacityPerDay !== null ? `${fmtId(capacityPerDay, 1)} g` : '–',
+                                hint: <DeltaBadge value={deltaCapacityPerDay} suffix=" g" />,
+                            },
+                        ]}
+                    />
                 ) : null}
 
                 {months.length > 0 ? (
-                    <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                    <div className="rounded-lg border border-gray-200 bg-white p-5">
                         <h2 className="text-sm font-semibold text-gray-800">Tren Bulanan</h2>
-                        <p className="mt-0.5 text-xs text-gray-400">Total BJD per bulan</p>
+                        <p className="mt-0.5 text-xs text-gray-500">Total BJD per bulan</p>
                         <div className="mt-3">
                             <MonthlyTrendChart months={months} />
                         </div>
@@ -400,32 +383,32 @@ function LaporanBulananContent() {
                 ) : null}
 
                 {months.length > 0 ? (
-                    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+                    <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
                         <div className="overflow-x-auto">
-                            <table className="w-full text-sm">
-                                <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+                            <table className="w-full whitespace-nowrap text-sm">
+                                <thead className="bg-gray-50 text-xs text-gray-500">
                                     <tr>
-                                        <th className="px-4 py-2.5 text-left font-medium">Bulan</th>
-                                        <th className="px-4 py-2.5 text-right font-medium">Total Baku Basah</th>
-                                        <th className="px-4 py-2.5 text-right font-medium">Total BJD</th>
-                                        <th className="px-4 py-2.5 text-right font-medium">Rendemen</th>
-                                        <th className="px-4 py-2.5 text-right font-medium">Jumlah Mitra</th>
+                                        <th className="px-3 py-2.5 sm:px-4 text-left font-medium">Bulan</th>
+                                        <th className="px-3 py-2.5 sm:px-4 text-right font-medium">Total Baku Basah</th>
+                                        <th className="px-3 py-2.5 sm:px-4 text-right font-medium">Total BJD</th>
+                                        <th className="px-3 py-2.5 sm:px-4 text-right font-medium">Rendemen</th>
+                                        <th className="px-3 py-2.5 sm:px-4 text-right font-medium">Mitra</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-100">
                                     {[...months].reverse().map((m) => (
                                         <tr key={m.id} className="hover:bg-gray-50">
-                                            <td className="px-4 py-2.5 font-medium text-gray-800">{m.label}</td>
-                                            <td className="px-4 py-2.5 text-right text-gray-700">
+                                            <td className="px-3 py-2.5 sm:px-4 font-medium text-gray-800">{m.label}</td>
+                                            <td className="px-3 py-2.5 sm:px-4 text-right text-gray-700">
                                                 {fmtId(m.totalBakuBasah, 1)} g
                                             </td>
-                                            <td className="px-4 py-2.5 text-right text-gray-700">
+                                            <td className="px-3 py-2.5 sm:px-4 text-right text-gray-700">
                                                 {fmtId(m.totalBjd, 1)} g
                                             </td>
-                                            <td className="px-4 py-2.5 text-right text-gray-700">
+                                            <td className="px-3 py-2.5 sm:px-4 text-right text-gray-700">
                                                 {fmtBpsId(m.weightedRendemenPctBps)}
                                             </td>
-                                            <td className="px-4 py-2.5 text-right text-gray-700">
+                                            <td className="px-3 py-2.5 sm:px-4 text-right text-gray-700">
                                                 {fmtId(m.totalPersons)}
                                             </td>
                                         </tr>

@@ -1,5 +1,22 @@
 @import "tailwindcss";
 
+/* Hijau SECCA. Dipakai semua halaman kecuali /performa, yang masih memakai
+   kelas green-* dan emerald-* lewat "Global palette normalization" di bawah.
+   600 = warna merek (#059833) untuk garis, titik, dan fokus.
+   700 = tombol dan teks: kontrasnya cukup untuk teks putih/di atas putih (AA). */
+@theme {
+  --color-brand-50: #f0f9f2;
+  --color-brand-100: #dcf1e1;
+  --color-brand-200: #b7e2c2;
+  --color-brand-300: #84cc97;
+  --color-brand-400: #45ad63;
+  --color-brand-500: #1a9f45;
+  --color-brand-600: #059833;
+  --color-brand-700: #047a29;
+  --color-brand-800: #066122;
+  --color-brand-900: #084d1c;
+}
+
 :root {
   /* Primary Colors - SECCA Emerald Neon */
   --primary: 16 185 129;
@@ -10,34 +27,6 @@
   --sidebar-width: 256px;
   --sidebar-collapsed-width: 80px;
   --header-height: 72px;
-}
-
-@keyframes logoBounce {
-  0% { transform: scale(1); }
-  30% { transform: scale(0.88) rotate(-4deg); }
-  60% { transform: scale(1.15) rotate(3deg); }
-  80% { transform: scale(0.96) rotate(-1deg); }
-  100% { transform: scale(1) rotate(0deg); }
-}
-
-@keyframes sidebarItemClick {
-  0% { transform: scale(1); }
-  40% { transform: scale(0.94); }
-  75% { transform: scale(1.04); }
-  100% { transform: scale(1); }
-}
-
-@keyframes ripplePulse {
-  0% { transform: scale(0); opacity: 0.6; }
-  100% { transform: scale(2.5); opacity: 0; }
-}
-
-.logo-bounce {
-  animation: logoBounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.menu-click-anim {
-  animation: sidebarItemClick 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* Global palette normalization */
@@ -163,45 +152,6 @@ body {
     animation: scaleIn 0.2s ease-out;
   }
 
-  .animate-progress-linear {
-    animation: progress-linear 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  }
-
-  .animate-pulse-subtle {
-    animation: pulse-subtle 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  }
-
-  .animate-bar-grow {
-    animation: bar-grow 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-}
-
-@keyframes progress-linear {
-  0% {
-    transform: translateX(-100%) scaleX(0.2);
-  }
-
-  50% {
-    transform: translateX(0) scaleX(0.5);
-  }
-
-  100% {
-    transform: translateX(100%) scaleX(0.2);
-  }
-}
-
-@keyframes pulse-subtle {
-
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  50% {
-    opacity: 0.7;
-    transform: scale(0.98);
-  }
 }
 
 @keyframes spin {
@@ -260,16 +210,6 @@ body {
   }
 }
 
-@keyframes bar-grow {
-  from {
-    transform: scaleY(0);
-  }
-
-  to {
-    transform: scaleY(1);
-  }
-}
-
 @keyframes slide-up-mobile {
   from {
     transform: translateY(100%);
@@ -294,50 +234,6 @@ body {
   }
 }
 
-/* Card Hover Utility */
-.card-hover {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.card-hover:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    0 4px 12px rgba(0, 0, 0, 0.06),
-    0 1px 3px rgba(0, 0, 0, 0.04);
-}
-
-.card-hover:active {
-  transform: translateY(0);
-}
-
-/* Glassmorphism Utility */
-.glass {
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-}
-
-.glass-dark {
-  background: rgba(17, 24, 39, 0.95);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-}
-
-/* Sidebar Specific Styles */
-.sidebar-gradient {
-  background: linear-gradient(180deg,
-      rgba(255, 255, 255, 0.98) 0%,
-      rgba(240, 253, 244, 0.95) 100%);
-}
-
-/* Menu Item Hover Effect */
-.menu-item-active {
-  background: linear-gradient(135deg,
-      rgb(16 185 129) 0%,
-      rgb(20 184 166) 100%);
-  box-shadow: 0 4px 15px rgba(16, 185, 129, 0.35);
-}
-
 /* Responsive Utilities */
 @media (max-width: 768px) {
   .hide-on-mobile {
@@ -358,6 +254,15 @@ body {
   outline-style: solid;
 }
 
+body:not(:has(main[data-page='performa'])) *:focus-visible {
+  outline-color: var(--color-brand-600);
+}
+
+/* Modal menerima fokus saat dibuka; garis fokusnya cukup di isi modal. */
+body:not(:has(main[data-page='performa'])) [role='dialog']:focus-visible {
+  outline: none;
+}
+
 /* Button Press Effect */
 button:active:not(:disabled) {
   transform: scale(0.98);
@@ -368,117 +273,17 @@ button:active:not(:disabled) {
   transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
-/* ─── Ambient Blobs ───────────────────────────────────────────── */
-
-.ambient-blobs-container {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.ambient-blob {
-  position: absolute;
-  border-radius: 50%;
-  will-change: transform;
-  filter: blur(80px);
-}
-
-.ambient-blob-1 {
-  width: 520px;
-  height: 520px;
-  top: -12%;
-  right: -8%;
-  animation: blob-drift-1 22s ease-in-out infinite;
-}
-
-.ambient-blob-2 {
-  width: 440px;
-  height: 440px;
-  bottom: -10%;
-  left: -6%;
-  animation: blob-drift-2 26s ease-in-out infinite;
-}
-
-.ambient-blob-3 {
-  width: 360px;
-  height: 360px;
-  top: 40%;
-  left: 50%;
-  transform: translateX(-50%);
-  animation: blob-drift-3 30s ease-in-out infinite;
-}
-
-@keyframes blob-drift-1 {
-
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-
-  33% {
-    transform: translate(-30px, 20px) scale(1.05);
-  }
-
-  66% {
-    transform: translate(20px, -15px) scale(0.97);
-  }
-}
-
-@keyframes blob-drift-2 {
-
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-
-  33% {
-    transform: translate(25px, -20px) scale(1.04);
-  }
-
-  66% {
-    transform: translate(-15px, 25px) scale(0.96);
-  }
-}
-
-@keyframes blob-drift-3 {
-
-  0%,
-  100% {
-    transform: translateX(-50%) scale(1);
-  }
-
-  50% {
-    transform: translateX(-50%) translate(20px, -30px) scale(1.06);
-  }
-}
-
 /* ─── Reduced Motion ──────────────────────────────────────────── */
 
 /* Dulu mengikuti @media (prefers-reduced-motion: reduce); di Windows itu aktif
    bila "Show animations" mati, sehingga semua animasi hilang. Sekarang hanya
    aktif bila diminta per perangkat (lihat lib/motion.ts). */
-:root[data-reduce-motion='true'] .ambient-blob,
-:root[data-reduce-motion='true'] .ambient-blob-1,
-:root[data-reduce-motion='true'] .ambient-blob-2,
-:root[data-reduce-motion='true'] .ambient-blob-3 {
-  animation: none !important;
-}
-
 :root[data-reduce-motion='true'] .animate-spin-slow,
 :root[data-reduce-motion='true'] .animate-fade-in,
 :root[data-reduce-motion='true'] .animate-slide-in-left,
 :root[data-reduce-motion='true'] .animate-slide-in-right,
-:root[data-reduce-motion='true'] .animate-scale-in,
-:root[data-reduce-motion='true'] .animate-bar-grow,
-:root[data-reduce-motion='true'] .animate-pulse-subtle {
+:root[data-reduce-motion='true'] .animate-scale-in {
   animation: none !important;
-}
-
-:root[data-reduce-motion='true'] .card-hover:hover {
-  transform: none !important;
-  box-shadow: none !important;
 }
 
 :root[data-reduce-motion='true'] *,

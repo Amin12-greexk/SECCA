@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { CalendarCheck, Clock, Pencil, Plus, RefreshCw, Search, Upload, Users } from 'lucide-react';
+import { Clock, Pencil, Plus, RefreshCw, Search, Upload } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { getPresensi, type PresensiPerson, type PresensiRecord, type PresensiResponse } from '@/lib/api';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { useToast } from '@/lib/toast';
+import { Badge } from '@/components/ui/badge';
+import { StatStrip } from '@/components/ui/stat-strip';
 import RecordDialog, { type RecordTarget } from './RecordDialog';
 import {
     dayName,
@@ -21,16 +23,6 @@ import {
 } from './presensiFormat';
 
 const PAGE_SIZE = 100;
-
-function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
-    return (
-        <div className="rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-sm">
-            <p className="text-[11px] font-medium uppercase tracking-wide text-gray-500">{label}</p>
-            <p className="mt-0.5 text-lg font-bold text-gray-900">{value}</p>
-            {hint ? <p className="mt-0.5 text-[10px] text-gray-400">{hint}</p> : null}
-        </div>
-    );
-}
 
 function clockText(record: Pick<PresensiRecord, 'clockIn' | 'clockOut' | 'shift'>) {
     const out = record.clockOut ?? '–';
@@ -136,17 +128,12 @@ function PresensiContent() {
         });
 
     return (
-        <div className="mx-auto max-w-7xl space-y-5 p-4 pb-16 md:p-6">
+        <div className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-gray-900">
-                        <span className="rounded-xl border border-green-200 bg-green-100 p-2 text-green-700">
-                            <CalendarCheck className="h-5 w-5" />
-                        </span>
-                        Presensi
-                    </h1>
-                    <p className="mt-1.5 text-sm text-gray-600">
-                        Jam masuk &amp; pulang finger per bulan. Pilih minggu (Kamis – Rabu) untuk melihat harian.
+                    <h1 className="text-xl font-semibold text-gray-900">Presensi</h1>
+                    <p className="mt-1 max-w-2xl text-sm text-gray-600">
+                        Jam masuk dan pulang finger. Pilih minggu (Kamis sampai Rabu) untuk melihat harian.
                     </p>
                 </div>
                 <div className="flex gap-2">
@@ -154,14 +141,14 @@ function PresensiContent() {
                         type="button"
                         onClick={load}
                         disabled={loading}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 disabled:opacity-50"
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
                     >
                         <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
                     </button>
                     {canEdit ? (
                         <Link
                             href="/presensi/upload"
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-green-700"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800"
                         >
                             <Upload className="h-4 w-4" /> Upload Presensi
                         </Link>
@@ -170,7 +157,7 @@ function PresensiContent() {
             </div>
 
             {/* Filter */}
-            <div className="space-y-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+            <div className="space-y-3 rounded-lg border border-gray-200 bg-white p-4">
                 <div className="flex flex-wrap items-end gap-3">
                     <label className="text-xs font-medium text-gray-500">
                         Bulan
@@ -204,7 +191,7 @@ function PresensiContent() {
                     <label className="min-w-[12rem] flex-1 text-xs font-medium text-gray-500">
                         Cari nama / PIN
                         <span className="relative mt-1 block">
-                            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
                             <input
                                 type="search"
                                 value={searchInput}
@@ -220,35 +207,35 @@ function PresensiContent() {
                     <button
                         type="button"
                         onClick={() => setWeekStart('')}
-                        className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-medium ${
+                        className={`cursor-pointer min-h-9 rounded-md border px-3 py-1 text-sm ${
                             !weekStart
-                                ? 'border-green-600 bg-green-600 text-white'
-                                : 'border-gray-200 text-gray-600 hover:bg-gray-50'
+                                ? 'border-brand-600 bg-brand-100 font-medium text-brand-800'
+                                : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-100'
                         }`}
                     >
                         Sebulan penuh
                     </button>
-                    {(data?.weeks ?? []).map((week, index) => (
+                    {(data?.weeks ?? []).map((week) => (
                         <button
                             key={week.start}
                             type="button"
                             onClick={() => setWeekStart(week.start)}
-                            className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-medium ${
+                            className={`cursor-pointer min-h-9 rounded-md border px-3 py-1 text-sm ${
                                 weekStart === week.start
-                                    ? 'border-green-600 bg-green-600 text-white'
-                                    : 'border-gray-200 text-gray-600 hover:bg-gray-50'
+                                    ? 'border-brand-600 bg-brand-100 font-medium text-brand-800'
+                                    : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-100'
                             }`}
                         >
-                            Minggu {index + 1} • {weekLabel(week)}
+                            {weekLabel(week)}
                         </button>
                     ))}
                 </div>
             </div>
 
             {data && data.month === null ? (
-                <div className="rounded-xl border border-dashed border-gray-200 bg-white p-12 text-center">
+                <div className="rounded-lg border border-dashed border-gray-200 bg-white p-12 text-center">
                     <p className="text-sm font-medium text-gray-700">Belum ada data presensi</p>
-                    <p className="mt-1 text-xs text-gray-400">
+                    <p className="mt-1 text-xs text-gray-500">
                         {canEdit ? 'Upload file presensi dulu lewat tombol di kanan atas.' : 'Minta manager mengunggah file presensi.'}
                     </p>
                 </div>
@@ -256,42 +243,51 @@ function PresensiContent() {
 
             {data && data.month ? (
                 <>
-                    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                        <Stat label="Orang" value={String(data.totals.people)} hint={`Shift 1: ${data.totals.shift1} • Shift 2: ${data.totals.shift2}`} />
-                        <Stat label="Total hadir (orang-hari)" value={data.totals.hadirDays.toLocaleString('id-ID')} />
-                        <Stat
-                            label="Rata-rata hadir / orang"
-                            value={data.totals.people ? (data.totals.hadirDays / data.totals.people).toFixed(1) : '–'}
-                            hint="hari"
-                        />
-                        <Stat
-                            label="Periode"
-                            value={isWeek && data.range ? weekLabel({ start: data.range.from, end: data.range.to }) : monthLabel(data.month)}
-                        />
-                    </div>
+                    <StatStrip
+                        items={[
+                            {
+                                label: 'Orang',
+                                value: data.totals.people.toLocaleString('id-ID'),
+                                hint: `Shift 1: ${data.totals.shift1}, shift 2: ${data.totals.shift2}`,
+                            },
+                            { label: 'Total hadir (orang-hari)', value: data.totals.hadirDays.toLocaleString('id-ID') },
+                            {
+                                label: 'Rata-rata hadir per orang',
+                                value: data.totals.people
+                                    ? `${(data.totals.hadirDays / data.totals.people).toFixed(1).replace('.', ',')} hari`
+                                    : '–',
+                            },
+                            {
+                                label: 'Periode',
+                                value:
+                                    isWeek && data.range
+                                        ? weekLabel({ start: data.range.from, end: data.range.to })
+                                        : monthLabel(data.month),
+                            },
+                        ]}
+                    />
 
-                    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+                    <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
                         <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
                             <p className="flex items-center gap-2 text-sm font-semibold text-gray-800">
-                                <Users className="h-4 w-4 text-green-600" />
-                                {people.length} orang
+                                                                {people.length} orang
                             </p>
                             {canEdit && isWeek ? (
-                                <p className="text-xs text-gray-400">Klik jam untuk mengubah, klik + untuk menambah.</p>
+                                <p className="text-xs text-gray-500">Klik jam untuk mengubah, klik + untuk menambah.</p>
                             ) : null}
-                            {!isWeek ? <p className="text-xs text-gray-400">Klik baris untuk rincian harian.</p> : null}
+                            {!isWeek ? <p className="text-xs text-gray-500">Klik baris untuk rincian harian.</p> : null}
                         </div>
 
                         <div className="overflow-x-auto">
                             {isWeek ? (
                                 <table className="w-full text-sm">
                                     <thead>
-                                        <tr className="border-b border-gray-100 text-left text-[11px] font-medium uppercase tracking-wide text-gray-500">
+                                        <tr className="border-b border-gray-100 text-left text-xs font-medium text-gray-500">
                                             <th className="sticky left-0 bg-white px-4 py-2">Nama</th>
                                             {days.map((day) => (
                                                 <th
                                                     key={day}
-                                                    className={`px-3 py-2 text-center ${isSunday(day) ? 'text-red-400' : ''}`}
+                                                    className={`px-3 py-2 text-center ${isSunday(day) ? 'text-red-700' : ''}`}
                                                 >
                                                     {dayName(day)} {dayNumber(day)}
                                                 </th>
@@ -305,7 +301,7 @@ function PresensiContent() {
                                             <tr key={person.pin} className="border-b border-gray-50 last:border-0 align-top">
                                                 <td className="sticky left-0 bg-white px-4 py-2">
                                                     <p className="font-medium text-gray-800">{person.name}</p>
-                                                    <p className="text-[11px] text-gray-400">
+                                                    <p className="text-xs text-gray-500">
                                                         {person.pin} • {shiftLabel(person.shifts)}
                                                     </p>
                                                 </td>
@@ -323,9 +319,9 @@ function PresensiContent() {
                                                                         title={canEdit ? 'Ubah' : undefined}
                                                                         className={`block w-full whitespace-nowrap rounded-md px-1.5 py-1 text-xs tabular-nums ${
                                                                             record.clockIn && record.clockOut
-                                                                                ? 'bg-emerald-50 text-emerald-800'
+                                                                                ? 'bg-brand-50 text-brand-800'
                                                                                 : 'bg-amber-50 text-amber-800'
-                                                                        } ${canEdit ? 'cursor-pointer hover:ring-1 hover:ring-green-400' : 'cursor-default'} ${
+                                                                        } ${canEdit ? 'cursor-pointer hover:ring-1 hover:ring-brand-400' : 'cursor-default'} ${
                                                                             record.edited ? 'ring-1 ring-blue-300' : ''
                                                                         }`}
                                                                     >
@@ -338,7 +334,7 @@ function PresensiContent() {
                                                                             type="button"
                                                                             onClick={() => openAdd(person, day)}
                                                                             title="Tambah presensi"
-                                                                            className="mx-auto flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-gray-300 hover:bg-gray-100 hover:text-green-600"
+                                                                            className="mx-auto flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-gray-300 hover:bg-gray-100 hover:text-brand-800"
                                                                         >
                                                                             <Plus className="h-3.5 w-3.5" />
                                                                         </button>
@@ -361,10 +357,10 @@ function PresensiContent() {
                             ) : (
                                 <table className="w-full text-sm">
                                     <thead>
-                                        <tr className="border-b border-gray-100 text-left text-[11px] font-medium uppercase tracking-wide text-gray-500">
+                                        <tr className="border-b border-gray-100 text-left text-xs font-medium text-gray-500">
                                             <th className="px-4 py-2">Nama</th>
-                                            <th className="px-4 py-2">PIN</th>
-                                            <th className="px-4 py-2">Shift</th>
+                                            <th className="hidden px-4 py-2 sm:table-cell">PIN</th>
+                                            <th className="hidden px-4 py-2 sm:table-cell">Shift</th>
                                             <th className="px-4 py-2 text-right">Hadir (hari)</th>
                                             <th className="px-4 py-2 text-right">Rata-rata masuk</th>
                                             <th className="px-4 py-2 text-right">Rata-rata pulang</th>
@@ -379,18 +375,21 @@ function PresensiContent() {
                                                 onClick={() => setDetailPin(person.pin)}
                                                 className="cursor-pointer border-b border-gray-50 last:border-0 hover:bg-gray-50"
                                             >
-                                                <td className="px-4 py-2 font-medium text-gray-800">{person.name}</td>
-                                                <td className="px-4 py-2 text-gray-500">{person.pin}</td>
-                                                <td className="px-4 py-2 text-gray-600">{shiftLabel(person.shifts)}</td>
+                                                <td className="px-4 py-2 font-medium text-gray-900">
+                                                    {person.name}
+                                                    <span className="block text-xs font-normal text-gray-600 sm:hidden">
+                                                        {person.pin}, {shiftLabel(person.shifts)}
+                                                    </span>
+                                                </td>
+                                                <td className="hidden px-4 py-2 text-gray-600 sm:table-cell">{person.pin}</td>
+                                                <td className="hidden px-4 py-2 text-gray-600 sm:table-cell">{shiftLabel(person.shifts)}</td>
                                                 <td className="px-4 py-2 text-right font-semibold tabular-nums">{person.hadirDays}</td>
                                                 <td className="px-4 py-2 text-right tabular-nums">{person.avgIn ?? '–'}</td>
                                                 <td className="px-4 py-2 text-right tabular-nums">{person.avgOut ?? '–'}</td>
                                                 <td className="px-4 py-2 text-right tabular-nums">{formatDuration(person.totalMinutes)}</td>
                                                 <td className="px-4 py-2 text-right tabular-nums">
                                                     {person.incompleteDays > 0 ? (
-                                                        <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">
-                                                            {person.incompleteDays}
-                                                        </span>
+                                                        <Badge tone="warning">{person.incompleteDays}</Badge>
                                                     ) : (
                                                         <span className="text-gray-300">–</span>
                                                     )}
@@ -401,7 +400,7 @@ function PresensiContent() {
                                 </table>
                             )}
                             {!loading && people.length === 0 ? (
-                                <p className="p-8 text-center text-sm text-gray-400">Tidak ada data pada filter ini.</p>
+                                <p className="p-8 text-center text-sm text-gray-500">Tidak ada data pada filter ini.</p>
                             ) : null}
                         </div>
 
@@ -427,17 +426,17 @@ function PresensiContent() {
                         <DialogTitle>{detail?.name ?? 'Rincian presensi'}</DialogTitle>
                         <DialogDescription>
                             {detail
-                                ? `PIN ${detail.pin} • ${shiftLabel(detail.shifts)} • ${detail.hadirDays} hari hadir • ${formatDuration(detail.totalMinutes)}`
+                                ? `PIN ${detail.pin}, ${shiftLabel(detail.shifts)}, ${detail.hadirDays} hari hadir, ${formatDuration(detail.totalMinutes)}`
                                 : 'Memuat...'}
                         </DialogDescription>
                     </DialogHeader>
                     <DialogBody>
                         <table className="w-full text-sm">
                             <thead>
-                                <tr className="border-b border-gray-100 text-left text-[11px] font-medium uppercase tracking-wide text-gray-500">
-                                    <th className="py-2">Tanggal</th>
-                                    <th className="py-2">Shift</th>
-                                    <th className="py-2">Masuk – Pulang</th>
+                                <tr className="border-b border-gray-100 text-left text-xs font-medium text-gray-500">
+                                    <th className="py-2 pr-3">Tanggal</th>
+                                    <th className="py-2 pr-3">Shift</th>
+                                    <th className="py-2 pr-3">Masuk – Pulang</th>
                                     <th className="py-2 text-right">Durasi</th>
                                     {canEdit ? <th className="py-2" /> : null}
                                 </tr>
@@ -445,21 +444,21 @@ function PresensiContent() {
                             <tbody>
                                 {(detail?.records ?? []).map((record) => (
                                     <tr key={record.id} className="border-b border-gray-50 last:border-0">
-                                        <td className="py-1.5">{longDate(record.date)}</td>
-                                        <td className="py-1.5 text-gray-500">{record.shift}</td>
-                                        <td className="py-1.5 tabular-nums">
+                                        <td className="whitespace-nowrap py-1.5 pr-3">{longDate(record.date)}</td>
+                                        <td className="whitespace-nowrap py-1.5 pr-3 text-gray-500">{record.shift}</td>
+                                        <td className="whitespace-nowrap py-1.5 pr-3 tabular-nums">
                                             {clockText(record)}
                                             {record.edited ? (
-                                                <span className="ml-1.5 rounded bg-blue-50 px-1 text-[10px] text-blue-600">diubah</span>
+                                                <span className="ml-1.5 rounded bg-blue-50 px-1 text-xs text-blue-600">diubah</span>
                                             ) : null}
                                         </td>
-                                        <td className="py-1.5 text-right tabular-nums text-gray-600">{formatDuration(record.minutes)}</td>
+                                        <td className="whitespace-nowrap py-1.5 pr-3 text-right tabular-nums text-gray-600">{formatDuration(record.minutes)}</td>
                                         {canEdit && detail ? (
-                                            <td className="py-1.5 text-right">
+                                            <td className="whitespace-nowrap py-1.5 pr-3 text-right">
                                                 <button
                                                     type="button"
                                                     onClick={() => openEdit(detail, record)}
-                                                    className="cursor-pointer rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-green-700"
+                                                    className="cursor-pointer rounded p-1 text-gray-500 hover:bg-gray-100 hover:text-brand-800"
                                                     aria-label="Ubah"
                                                 >
                                                     <Pencil className="h-3.5 w-3.5" />
@@ -471,7 +470,7 @@ function PresensiContent() {
                             </tbody>
                         </table>
                         {detail && detail.records.length === 0 ? (
-                            <p className="py-6 text-center text-sm text-gray-400">
+                            <p className="py-6 text-center text-sm text-gray-500">
                                 <Clock className="mx-auto mb-1 h-5 w-5" />
                                 Tidak ada catatan bulan ini.
                             </p>

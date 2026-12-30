@@ -224,13 +224,13 @@ function MitraPengawasContent() {
         mitraWorkers.length > 0 && mitraWorkers.every((worker) => selectedWorkerIds.includes(worker.id));
 
     return (
-        <div className="min-h-[calc(100vh-72px)] bg-gray-50 p-6">
-            <div className="mx-auto max-w-6xl space-y-5">
+        <div className="px-4 py-6 sm:px-6">
+            <div className="mx-auto max-w-7xl space-y-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                        <h1 className="text-2xl font-semibold text-gray-900">Assign Pengawas ke Mitra</h1>
-                        <p className="text-sm text-gray-600">
-                            Hubungkan mitra ke trainer/pengawas agar muncul di board pengawas.
+                        <h1 className="text-xl font-semibold text-gray-900">Assign Pengawas ke Mitra</h1>
+                        <p className="mt-1 max-w-2xl text-sm text-gray-600">
+                            Mitra muncul di board pengawas yang dipilih di sini.
                         </p>
                     </div>
                     <Button variant="outline" onClick={loadData} disabled={loading || bulkSaving}>
@@ -238,7 +238,7 @@ function MitraPengawasContent() {
                     </Button>
                 </div>
 
-                <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+                <div className="rounded-lg border border-gray-200 bg-white p-4">
                     <div className="grid gap-3 md:grid-cols-[1fr_220px_auto_auto]">
                         <div className="space-y-1.5">
                             <Label>Cari Mitra</Label>
@@ -249,7 +249,7 @@ function MitraPengawasContent() {
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <Label>Bulk Pengawas</Label>
+                            <Label>Pengawas untuk yang dipilih</Label>
                             <Select value={bulkTrainerId} onValueChange={setBulkTrainerId}>
                                 <SelectTrigger>
                                     <SelectValue />
@@ -266,25 +266,25 @@ function MitraPengawasContent() {
                         </div>
                         <div className="flex items-end">
                             <Button variant="outline" onClick={toggleSelectAllFiltered} disabled={mitraWorkers.length === 0}>
-                                {allFilteredSelected ? 'Uncheck Semua' : 'Check Semua'}
+                                {allFilteredSelected ? 'Batal pilih' : 'Pilih semua'}
                             </Button>
                         </div>
                         <div className="flex items-end">
                             <Button onClick={saveBulk} disabled={bulkSaving || selectedWorkerIds.length === 0}>
-                                {bulkSaving ? 'Menyimpan...' : `Simpan Bulk (${selectedWorkerIds.length})`}
+                                {bulkSaving ? 'Menyimpan...' : `Simpan ${selectedWorkerIds.length} mitra`}
                             </Button>
                         </div>
                     </div>
                 </div>
 
-                <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
                     <div className="max-h-[70vh] overflow-auto">
                         <table className="w-full text-sm">
-                            <thead className="sticky top-0 bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+                            <thead className="sticky top-0 bg-gray-50 text-xs text-gray-500">
                                 <tr>
                                     <th className="px-3 py-2 text-left">Pilih</th>
                                     <th className="px-3 py-2 text-left">Mitra</th>
-                                    <th className="px-3 py-2 text-left">Akun Mitra</th>
+                                    <th className="hidden px-3 py-2 text-left md:table-cell">Akun Mitra</th>
                                     <th className="px-3 py-2 text-left">Pengawas</th>
                                     <th className="px-3 py-2 text-right">Aksi</th>
                                 </tr>
@@ -315,7 +315,8 @@ function MitraPengawasContent() {
                                                 <td className="px-3 py-2">
                                                     <input
                                                         type="checkbox"
-                                                        className="h-4 w-4 rounded border-gray-300"
+                                                        aria-label={`Pilih ${worker.name}`}
+                                                        className="h-5 w-5 accent-brand-700"
                                                         checked={selectedWorkerIds.includes(worker.id)}
                                                         onChange={() => toggleRow(worker.id)}
                                                     />
@@ -323,10 +324,10 @@ function MitraPengawasContent() {
                                                 <td className="px-3 py-2">
                                                     <p className="font-medium text-gray-900">{worker.name}</p>
                                                     <p className="text-xs text-gray-500">
-                                                        {worker.code ?? '-'} • PIN {worker.pin ?? '-'}
+                                                        {worker.code ?? '-'}, PIN {worker.pin ?? '-'}
                                                     </p>
                                                 </td>
-                                                <td className="px-3 py-2 text-gray-700">
+                                                <td className="hidden px-3 py-2 text-gray-700 md:table-cell">
                                                     {mitraUser ? (
                                                         <div>
                                                             <p>{mitraUser.name}</p>
@@ -358,7 +359,7 @@ function MitraPengawasContent() {
                                                     </div>
                                                 </td>
                                                 <td className="px-3 py-2 text-right">
-                                                    <Button size="sm" onClick={() => saveSingle(worker)} disabled={rowSaving}>
+                                                    <Button size="sm" variant="outline" onClick={() => saveSingle(worker)} disabled={rowSaving}>
                                                         {rowSaving ? 'Menyimpan...' : 'Simpan'}
                                                     </Button>
                                                 </td>

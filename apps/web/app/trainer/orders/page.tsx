@@ -1,9 +1,12 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { LoaderCircle, Plus, RefreshCw } from 'lucide-react';
+import { Plus, RefreshCw } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { Button } from '@/components/ui/button';
+import { orderStatus } from '@/lib/status-labels';
+import { Badge } from '@/components/ui/badge';
+import { StatStrip } from '@/components/ui/stat-strip';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -46,38 +49,29 @@ function WorkerStatusBadge({
     if (hasActiveWorkOrder) {
         if (isOrderEligible) {
             return (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
-                    <LoaderCircle className="h-3.5 w-3.5 animate-spin text-amber-600" />
-                    Cabut Bulu (+1 Antrian)
-                </span>
+                <Badge tone="info">Cabut Bulu (+1 Antrian)</Badge>
             );
         }
         return (
-            <span className="rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-xs font-medium text-rose-700">
-                Maksimal (3 Order)
-            </span>
+            <Badge tone="warning">Maksimal (3 Order)</Badge>
         );
     }
 
     if (isOrderEligible) {
         return (
-            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">
-                Siap Diorder
-            </span>
+            <Badge tone="brand">Siap Diorder</Badge>
         );
     }
 
     return (
-        <span className="rounded-full border border-gray-200 bg-gray-50 px-2 py-0.5 text-xs font-medium text-gray-600">
-            Maksimal (3 Order)
-        </span>
+        <Badge>Maksimal (3 Order)</Badge>
     );
 }
 
 function TrainerOrderStatus({ worker }: { worker: TrainerWorkerOrderCandidate }) {
     const order = worker.trainerOrder;
 
-    if (!order) return <span className="text-xs text-gray-400">Belum ada</span>;
+    if (!order) return <span className="text-xs text-gray-500">Belum ada</span>;
 
     const isAllocated = order.assignedLots.length > 0;
     const isFulfilled = order.status === 'FULFILLED';
@@ -88,7 +82,7 @@ function TrainerOrderStatus({ worker }: { worker: TrainerWorkerOrderCandidate })
             <span
                 className={`inline-flex rounded-full border px-2 py-0.5 font-medium ${
                     isFulfilled
-                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                        ? 'border-brand-200 bg-brand-50 text-brand-700'
                         : isAllocated
                             ? 'border-blue-200 bg-blue-50 text-blue-700'
                             : 'border-amber-200 bg-amber-50 text-amber-700'
@@ -97,7 +91,7 @@ function TrainerOrderStatus({ worker }: { worker: TrainerWorkerOrderCandidate })
                 {isFulfilled ? 'Sudah dialokasikan' : isAllocated ? 'Sebagian dialokasikan' : 'Menunggu LP'}
             </span>
             {isAllocated && (
-                <p className="font-mono text-[11px] text-gray-600">
+                <p className="font-mono text-xs text-gray-600">
                     LP: {order.assignedLots.map((lot) => lot.lpNumber).join(', ')}
                 </p>
             )}
@@ -334,12 +328,12 @@ function TrainerOrdersContent() {
         eligibleWorkerIds.length > 0 && eligibleWorkerIds.every((id) => selectedWorkerIds.includes(id));
 
     return (
-        <div className="space-y-6 p-6 md:p-8">
+        <div className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Orderkan Mitra</h1>
-                    <p className="mt-1 text-sm text-gray-600">
-                        Pilih beberapa mitra binaan, isi target LP per mitra, lalu kirim template ke baku. LP yang dipecah akan otomatis ter-assign sesuai order.
+                    <h1 className="text-xl font-semibold text-gray-900">Orderkan Mitra</h1>
+                    <p className="mt-1 max-w-2xl text-sm text-gray-600">
+                        Pilih mitra, isi target LP, lalu kirim ke baku. LP yang dipecah otomatis ter-assign sesuai order.
                     </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -354,28 +348,15 @@ function TrainerOrdersContent() {
                 </div>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-4">
-                <div className="rounded-xl border border-gray-200 bg-white p-3">
-                    <p className="text-xs text-gray-500">Total Mitra Binaan</p>
-                    <p className="text-2xl font-semibold text-gray-900">{workers.length}</p>
-                </div>
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
-                    <p className="text-xs text-emerald-700">Siap Diorder</p>
-                    <p className="text-2xl font-semibold text-emerald-800">{totalEligible}</p>
-                </div>
-                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
-                    <p className="text-xs text-amber-700">Sedang Proses / Pending</p>
-                    <p className="text-2xl font-semibold text-amber-800">{totalBusy}</p>
-                </div>
-                <div className="rounded-xl border border-blue-200 bg-blue-50 p-3">
-                    <p className="text-xs text-blue-700">Kapasitas Aktual Bulan Ini (Setoran)</p>
-                    <p className="text-2xl font-semibold text-blue-800">
-                        {monthlyTotalCapacity.toLocaleString('id-ID')} gr
-                    </p>
-                </div>
-            </div>
+            <StatStrip
+                items={[
+                    { label: 'Siap diorder', value: totalEligible, hint: `dari ${workers.length} mitra binaan` },
+                    { label: 'Sedang proses / pending', value: totalBusy },
+                    { label: 'Setoran bulan ini', value: `${monthlyTotalCapacity.toLocaleString('id-ID')} gr` },
+                ]}
+            />
 
-            <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+            <div className="rounded-lg border border-gray-200 bg-white p-4">
                 <div className="grid gap-3 md:grid-cols-[1fr_auto]">
                     <div className="space-y-1.5">
                         <p className="text-xs font-medium text-gray-600">Cari Mitra</p>
@@ -387,34 +368,35 @@ function TrainerOrdersContent() {
                     </div>
                     <div className="flex items-end">
                         <Button variant="outline" onClick={toggleSelectEligible} disabled={eligibleWorkerIds.length === 0}>
-                            {allEligibleSelected ? 'Uncheck Eligible' : 'Check Eligible'}
+                            {allEligibleSelected ? 'Batal pilih' : 'Pilih yang siap'}
                         </Button>
                     </div>
                 </div>
             </div>
 
-            <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+            <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
                 <div className="max-h-[65vh] overflow-auto">
                     <table className="w-full text-sm">
-                        <thead className="sticky top-0 bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+                        <thead className="sticky top-0 bg-gray-50 text-xs text-gray-500">
                             <tr>
                                 <th className="px-3 py-2 text-left">Pilih</th>
                                 <th className="px-3 py-2 text-left">Mitra</th>
-                                <th className="px-3 py-2 text-left">Kapasitas Aktual</th>
+                                <th className="hidden px-3 py-2 text-right md:table-cell">Minggu ini</th>
+                                <th className="hidden px-3 py-2 text-right md:table-cell">Rata-rata/minggu</th>
                                 <th className="px-3 py-2 text-left">Status</th>
-                                <th className="px-3 py-2 text-left">Order Pending</th>
+                                <th className="hidden px-3 py-2 text-left sm:table-cell">Order Pending</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-100">
                             {loading ? (
                                 <tr>
-                                    <td colSpan={5} className="px-3 py-8 text-center text-sm text-gray-500">
+                                    <td colSpan={6} className="px-3 py-8 text-center text-sm text-gray-500">
                                         Memuat daftar mitra...
                                     </td>
                                 </tr>
                             ) : filteredWorkers.length === 0 ? (
                                 <tr>
-                                    <td colSpan={5} className="px-3 py-8 text-center text-sm text-gray-500">
+                                    <td colSpan={6} className="px-3 py-8 text-center text-sm text-gray-500">
                                         Tidak ada mitra yang sesuai.
                                     </td>
                                 </tr>
@@ -424,7 +406,8 @@ function TrainerOrdersContent() {
                                         <td className="px-3 py-2">
                                             <input
                                                 type="checkbox"
-                                                className="h-4 w-4 rounded border-gray-300"
+                                                aria-label={`Pilih ${worker.name}`}
+                                                className="h-5 w-5 accent-brand-700"
                                                 checked={selectedWorkerIds.includes(worker.id)}
                                                 onChange={() => toggleWorker(worker.id)}
                                                 disabled={!worker.isOrderEligible}
@@ -432,15 +415,16 @@ function TrainerOrdersContent() {
                                         </td>
                                         <td className="px-3 py-2">
                                             <p className="font-medium text-gray-900">{worker.name}</p>
-                                            <p className="text-xs text-gray-500">{worker.code ?? worker.id.slice(0, 8)}</p>
+                                            <p className="text-xs text-gray-600">{worker.code ?? worker.id.slice(0, 8)}</p>
+                                            <p className="text-xs text-gray-600 md:hidden">
+                                                {(worker.capacityStats?.avgWeeklyDryInGram ?? 0).toLocaleString('id-ID')} gr/minggu
+                                            </p>
                                         </td>
-                                        <td className="px-3 py-2 text-gray-700">
-                                            <div className="text-xs text-gray-700">
-                                                <p>Minggu ini: {(worker.capacityStats?.currentWeekDryInGram ?? 0).toLocaleString('id-ID')} gr</p>
-                                                <p className="text-gray-500">
-                                                    Rata2/minggu bulan ini: {(worker.capacityStats?.avgWeeklyDryInGram ?? 0).toLocaleString('id-ID')} gr
-                                                </p>
-                                            </div>
+                                        <td className="hidden px-3 py-2 text-right tabular-nums text-gray-900 md:table-cell">
+                                            {(worker.capacityStats?.currentWeekDryInGram ?? 0).toLocaleString('id-ID')} gr
+                                        </td>
+                                        <td className="hidden px-3 py-2 text-right tabular-nums text-gray-700 md:table-cell">
+                                            {(worker.capacityStats?.avgWeeklyDryInGram ?? 0).toLocaleString('id-ID')} gr
                                         </td>
                                         <td className="px-3 py-2">
                                             <WorkerStatusBadge
@@ -448,11 +432,11 @@ function TrainerOrdersContent() {
                                                 isOrderEligible={worker.isOrderEligible}
                                             />
                                         </td>
-                                        <td className="px-3 py-2 text-gray-700">
+                                        <td className="hidden px-3 py-2 text-gray-700 sm:table-cell">
                                             {worker.pendingOrderCount > 0 && worker.pendingOrder ? (
                                                 <div className="text-xs">
                                                     <p className="font-medium">{worker.pendingOrder.requestedGram} gr</p>
-                                                    <p className="text-gray-500">{worker.pendingOrder.status}</p>
+                                                    <p className="text-gray-600">{orderStatus(worker.pendingOrder.status).label}</p>
                                                 </div>
                                             ) : (
                                                 '-'
@@ -476,14 +460,14 @@ function TrainerOrdersContent() {
                     </DialogHeader>
 
                     <DialogBody className="space-y-4">
-                        <div className="overflow-hidden rounded-lg border border-gray-200">
-                            <table className="w-full text-sm">
-                                <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+                        <div className="overflow-x-auto rounded-lg border border-gray-200">
+                            <table className="w-full min-w-[20rem] text-sm">
+                                <thead className="bg-gray-50 text-xs text-gray-500">
                                     <tr>
-                                        <th className="px-3 py-2 text-left">Mitra</th>
-                                        <th className="px-3 py-2 text-left">Berat / LP</th>
-                                        <th className="px-3 py-2 text-left">Jumlah LP</th>
-                                        <th className="px-3 py-2 text-left">Total (gr)</th>
+                                        <th className="px-2 py-2 sm:px-3 text-left">Mitra</th>
+                                        <th className="px-2 py-2 sm:px-3 text-left">Berat / LP</th>
+                                        <th className="px-2 py-2 sm:px-3 text-left">Jumlah LP</th>
+                                        <th className="px-2 py-2 sm:px-3 text-left">Total (gr)</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-100">
@@ -497,13 +481,13 @@ function TrainerOrdersContent() {
 
                                         return (
                                             <tr key={worker.id}>
-                                                <td className="px-3 py-2">
+                                                <td className="px-2 py-2 sm:px-3">
                                                     <p className="font-medium text-gray-900">{worker.name}</p>
                                                     <p className="text-xs text-gray-500">
                                                         Minggu ini: {(worker.capacityStats?.currentWeekDryInGram ?? 0).toLocaleString('id-ID')} gr
                                                     </p>
                                                 </td>
-                                                <td className="px-3 py-2">
+                                                <td className="px-2 py-2 sm:px-3">
                                                     <div className="space-y-1.5">
                                                         <Input
                                                             type="number"
@@ -523,7 +507,7 @@ function TrainerOrdersContent() {
                                                                     onClick={() =>
                                                                         setDraftField(worker.id, 'weightGram', String(preset))
                                                                     }
-                                                                    className="rounded border border-gray-200 px-2 py-0.5 text-[11px] text-gray-600 hover:bg-gray-50"
+                                                                    className="rounded border border-gray-200 px-2 py-0.5 text-xs text-gray-600 hover:bg-gray-50"
                                                                 >
                                                                     {preset}g
                                                                 </button>
@@ -531,7 +515,7 @@ function TrainerOrdersContent() {
                                                         </div>
                                                     </div>
                                                 </td>
-                                                <td className="px-3 py-2">
+                                                <td className="px-2 py-2 sm:px-3">
                                                     <Input
                                                         type="number"
                                                         min={1}
@@ -543,7 +527,7 @@ function TrainerOrdersContent() {
                                                         className="h-9"
                                                     />
                                                 </td>
-                                                <td className="px-3 py-2 font-semibold text-gray-900">
+                                                <td className="px-2 py-2 sm:px-3 font-semibold text-gray-900">
                                                     {total.toLocaleString('id-ID')}
                                                 </td>
                                             </tr>
@@ -562,14 +546,14 @@ function TrainerOrdersContent() {
                             />
                         </div>
 
-                        <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
+                        <div className="rounded-lg bg-gray-100 p-3 text-sm text-gray-800">
                             <p className="font-semibold">
-                                Preview template: {preview.totalLp} LP / {preview.totalGram.toLocaleString('id-ID')} gram
+                                Total order: {preview.totalLp} LP / {preview.totalGram.toLocaleString('id-ID')} gram
                             </p>
                             <p className="mt-1 text-xs">
                                 {preview.groupedLines.length === 0
                                     ? 'Belum ada rincian valid.'
-                                    : preview.groupedLines.map(([weightGram, lpCount]) => `${weightGram}g x ${lpCount} LP`).join(' | ')}
+                                    : preview.groupedLines.map(([weightGram, lpCount]) => `${weightGram}g x ${lpCount} LP`).join(', ')}
                             </p>
                         </div>
                     </DialogBody>

@@ -3,6 +3,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { Button } from '@/components/ui/button';
+import { lotStatus } from '@/lib/status-labels';
+import { Badge } from '@/components/ui/badge';
+import { StatStrip } from '@/components/ui/stat-strip';
 import {
     Select,
     SelectContent,
@@ -168,11 +171,11 @@ function TrainerAssignContent() {
         filteredLots.length > 0 && filteredLots.every((lot) => selectedLotIds.includes(lot.id));
 
     return (
-        <div className="space-y-6 p-6 md:p-8">
+        <div className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Assign LP ke Mitra</h1>
-                    <p className="mt-1 text-sm text-gray-600">
+                    <h1 className="text-xl font-semibold text-gray-900">Assign LP ke Mitra</h1>
+                    <p className="mt-1 max-w-2xl text-sm text-gray-600">
                         Ambil LP dari Rak Order Mitra lalu assign ke mitra binaan.
                     </p>
                 </div>
@@ -181,24 +184,18 @@ function TrainerAssignContent() {
                 </Button>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-3">
-                <div className="rounded-xl border border-gray-200 bg-white p-3">
-                    <p className="text-xs text-gray-500">LP di Rak Order</p>
-                    <p className="text-2xl font-semibold text-gray-900">{assignableLots.length}</p>
-                </div>
-                <div className="rounded-xl border border-green-200 bg-green-50 p-3">
-                    <p className="text-xs text-green-700">Total Gram Pool</p>
-                    <p className="text-2xl font-semibold text-green-800">{totalPoolGram.toLocaleString('id-ID')}</p>
-                </div>
-                <div className="rounded-xl border border-blue-200 bg-blue-50 p-3">
-                    <p className="text-xs text-blue-700">Rekap Template Approved</p>
-                    <p className="text-sm font-semibold text-blue-900">
-                        {templateSummary.totalGram.toLocaleString('id-ID')} gr / {templateSummary.totalLp.toLocaleString('id-ID')} LP
-                    </p>
-                </div>
-            </div>
+            <StatStrip
+                items={[
+                    { label: 'LP di rak order', value: assignableLots.length, hint: `${totalPoolGram.toLocaleString('id-ID')} gr` },
+                    {
+                        label: 'Order disetujui',
+                        value: `${templateSummary.totalLp.toLocaleString('id-ID')} LP`,
+                        hint: `${templateSummary.totalGram.toLocaleString('id-ID')} gr`,
+                    },
+                ]}
+            />
 
-            <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+            <div className="rounded-lg border border-gray-200 bg-white p-4">
                 <div className="grid gap-3 md:grid-cols-[1fr_1fr_auto]">
                     <div className="space-y-1.5">
                         <p className="text-xs font-medium text-gray-600">Mitra Tujuan</p>
@@ -229,33 +226,30 @@ function TrainerAssignContent() {
                             onClick={handleAssign}
                             disabled={assigning || loading || selectedLotIds.length === 0 || !selectedWorkerId}
                         >
-                            {assigning ? 'Assigning...' : `Assign ${selectedLotIds.length} LP`}
+                            {assigning ? 'Memproses...' : `Assign ${selectedLotIds.length} LP`}
                         </Button>
                     </div>
                 </div>
             </div>
 
-            <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+            <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
                 <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
                     <div>
-                        <p className="text-sm font-semibold text-gray-900">Pool LP Rak Order Mitra</p>
-                        <p className="text-xs text-gray-500">
-                            Pilih LP yang sudah disiapkan baku, lalu assign ke mitra.
-                        </p>
+                        <p className="text-sm font-semibold text-gray-900">LP di Rak Order Mitra</p>
                     </div>
                     <Button variant="outline" size="sm" onClick={toggleSelectAllFiltered} disabled={filteredLots.length === 0}>
-                        {allFilteredSelected ? 'Uncheck Semua' : 'Check Semua'}
+                        {allFilteredSelected ? 'Batal pilih' : 'Pilih semua'}
                     </Button>
                 </div>
                 <div className="max-h-[65vh] overflow-auto">
                     <table className="w-full text-sm">
-                        <thead className="sticky top-0 bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+                        <thead className="sticky top-0 bg-gray-50 text-xs text-gray-500">
                             <tr>
                                 <th className="px-3 py-2 text-left">Pilih</th>
                                 <th className="px-3 py-2 text-left">Nomor LP</th>
                                 <th className="px-3 py-2 text-left">Grade</th>
-                                <th className="px-3 py-2 text-left">Berat (gr)</th>
-                                <th className="px-3 py-2 text-left">Status</th>
+                                <th className="px-3 py-2 text-right">Berat (gr)</th>
+                                <th className="hidden px-3 py-2 text-left sm:table-cell">Status</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-100">
@@ -277,15 +271,16 @@ function TrainerAssignContent() {
                                         <td className="px-3 py-2">
                                             <input
                                                 type="checkbox"
-                                                className="h-4 w-4 rounded border-gray-300"
+                                                aria-label={`Pilih ${lot.lotNumber}`}
+                                                className="h-5 w-5 accent-brand-700"
                                                 checked={selectedLotIds.includes(lot.id)}
                                                 onChange={() => toggleLot(lot.id)}
                                             />
                                         </td>
                                         <td className="px-3 py-2 font-medium text-gray-900">{lot.lotNumber}</td>
                                         <td className="px-3 py-2 text-gray-700">{lot.grade?.code ?? '-'}</td>
-                                        <td className="px-3 py-2 text-gray-700">{lot.wetWeightGram.toLocaleString('id-ID')}</td>
-                                        <td className="px-3 py-2 text-gray-700">{lot.status}</td>
+                                        <td className="px-3 py-2 text-right tabular-nums text-gray-900">{lot.wetWeightGram.toLocaleString('id-ID')}</td>
+                                        <td className="hidden px-3 py-2 sm:table-cell"><Badge tone={lotStatus(lot.status).tone}>{lotStatus(lot.status).label}</Badge></td>
                                     </tr>
                                 ))
                             )}

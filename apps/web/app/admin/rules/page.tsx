@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { gsap } from 'gsap';
+import { useEffect, useMemo, useState } from 'react';
 import { Loader2, Pencil, Trash2 } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import Alert from '@/components/Alert';
 import { Button } from '@/components/ui/button';
+import { Segmented } from '@/components/ui/segmented';
+import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -48,7 +49,6 @@ type TabType = 'resultTariffs' | 'tariffs' | 'moisture' | 'presets';
 
 function AdminRulesContent() {
     const toast = useToast();
-    const containerRef = useRef<HTMLDivElement>(null);
     const [activeTab, setActiveTab] = useState<TabType>('resultTariffs');
 
     // System Setting (WET vs DRY raw material purchase base)
@@ -109,15 +109,6 @@ function AdminRulesContent() {
     const [presetsLoading, setPresetsLoading] = useState(true);
     const [presetsError, setPresetsError] = useState<string | null>(null);
 
-    useEffect(() => {
-        if (containerRef.current) {
-            gsap.fromTo(
-                containerRef.current,
-                { opacity: 0, y: 30 },
-                { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }
-            );
-        }
-    }, []);
 
     const loadTariffs = async () => {
         setTariffsLoading(true);
@@ -462,77 +453,56 @@ function AdminRulesContent() {
     }, [barangJadiOptions]);
 
     return (
-        <div ref={containerRef} className="min-h-[calc(100vh-72px)] bg-slate-50 py-10 px-4">
-            <div className="mx-auto max-w-6xl space-y-8">
-                <div className="flex flex-col gap-3">
-                    <h1 className="text-3xl font-semibold text-gray-900">
-                        Admin & Manager - Aturan & Pengaturan Tarif
+        <div className="px-4 py-6 sm:px-6">
+            <div className="mx-auto max-w-7xl space-y-5">
+                <div>
+                    <h1 className="text-xl font-semibold text-gray-900">
+                        Manajemen Data
                     </h1>
-                    <p className="text-sm text-gray-600">
-                        Kelola tarif grade bahan baku, tarif grade hasil barang jadi, dan preferensi perhitungan upah mitra.
+                    <p className="mt-1 max-w-2xl text-sm text-gray-600">
+                        Tarif grade, aturan kelembaban, preset pecah bon, dan basis perhitungan upah mitra.
                     </p>
                 </div>
 
                 {/* ── CARD: Manager Preference Setting (WET vs DRY) ── */}
-                <div className="rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50/90 to-white p-5 shadow-sm">
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                        <div>
-                            <div className="flex items-center gap-2">
-                                <span className="rounded-full bg-[#059833] px-2.5 py-0.5 text-xs font-bold text-white uppercase">Pengaturan Manager</span>
-                                <h2 className="text-base font-bold text-gray-900">Basis Pembelian Bahan Baku Mitra</h2>
-                            </div>
-                            <p className="mt-1 text-xs text-gray-600 max-w-2xl">
-                                Pilih basis berat bahan baku yang &quot;dibeli&quot; oleh mitra saat pengambilan LP. Berat Basah (sebelum kadar air) atau Berat Kering (setelah potong kadar air).
-                            </p>
-                        </div>
-
-                        <div className="flex items-center gap-2 rounded-xl border border-emerald-300 bg-white p-1.5 shadow-sm">
-                            <button
-                                type="button"
-                                disabled={settingLoading}
-                                onClick={() => void handleUpdateRawCalcBase('WET')}
-                                className={`rounded-lg px-4 py-2 text-xs font-bold transition-all ${
-                                    rawCalcBase === 'WET'
-                                        ? 'bg-[#059833] text-white shadow-sm'
-                                        : 'text-gray-600 hover:bg-gray-100'
-                                }`}
-                            >
-                                💧 Berat Basah (WET)
-                            </button>
-                            <button
-                                type="button"
-                                disabled={settingLoading}
-                                onClick={() => void handleUpdateRawCalcBase('DRY')}
-                                className={`rounded-lg px-4 py-2 text-xs font-bold transition-all ${
-                                    rawCalcBase === 'DRY'
-                                        ? 'bg-[#059833] text-white shadow-sm'
-                                        : 'text-gray-600 hover:bg-gray-100'
-                                }`}
-                            >
-                                ☀️ Berat Kering (DRY)
-                            </button>
-                        </div>
+                <div className="flex flex-col gap-3 rounded-lg border border-gray-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <h2 className="text-sm font-semibold text-gray-900">Basis pembelian bahan baku mitra</h2>
+                        <p className="mt-1 max-w-2xl text-sm text-gray-600">
+                            Berat yang &quot;dibeli&quot; mitra saat ambil LP: basah (sebelum potong kadar air) atau kering (sesudahnya).
+                        </p>
                     </div>
+                    <fieldset disabled={settingLoading} className="shrink-0 disabled:opacity-60">
+                        <Segmented
+                            label="Basis pembelian bahan baku mitra"
+                            value={rawCalcBase}
+                            onChange={(value) => void handleUpdateRawCalcBase(value)}
+                            options={[
+                                { value: 'WET', label: 'Berat basah' },
+                                { value: 'DRY', label: 'Berat kering' },
+                            ]}
+                        />
+                    </fieldset>
                 </div>
 
                 {/* Tabs Navigation */}
                 <div className="border-b border-gray-200">
-                    <nav className="-mb-px flex space-x-8 overflow-x-auto">
+                    <nav className="-mb-px flex gap-6 overflow-x-auto">
                         {tabs.map((tab) => (
                             <button
                                 key={tab.id}
                                 onClick={() => setActiveTab(tab.id)}
-                                className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors whitespace-nowrap ${
+                                className={`py-3 px-1 border-b-2 font-medium text-sm transition-colors whitespace-nowrap ${
                                     activeTab === tab.id
-                                        ? 'border-[#059833] text-[#059833]'
+                                        ? 'border-brand-600 text-brand-700'
                                         : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                                 }`}
                             >
                                 {tab.label}
-                                <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${
+                                <span className={`ml-1.5 text-xs tabular-nums ${
                                     activeTab === tab.id
-                                        ? 'bg-emerald-100 text-emerald-700'
-                                        : 'bg-gray-100 text-gray-600'
+                                        ? 'text-gray-700'
+                                        : 'text-gray-500'
                                 }`}>
                                     {tab.count}
                                 </span>
@@ -543,10 +513,10 @@ function AdminRulesContent() {
 
                 {/* Result Grade Tariffs Tab */}
                 {activeTab === 'resultTariffs' && (
-                    <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+                    <div className="rounded-lg border border-gray-200 bg-white p-4">
                         <div className="flex items-center justify-between mb-4">
                             <div>
-                                <h2 className="text-lg font-bold text-gray-900">Tarif Grade Hasil Barang Jadi</h2>
+                                <h2 className="text-base font-semibold text-gray-900">Tarif Grade Hasil Barang Jadi</h2>
                                 <p className="text-xs text-gray-500">Tarif per gram ini digunakan untuk menghitung nilai penjualan hasil karya mitra saat setoran.</p>
                             </div>
                             <Button type="button" variant="outline" size="sm" onClick={loadResultTariffs}>
@@ -555,15 +525,15 @@ function AdminRulesContent() {
                         </div>
 
                         {/* Form Tambah Tarif Grade Hasil */}
-                        <form onSubmit={handleCreateResultTariff} className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
+                        <form onSubmit={handleCreateResultTariff} className="mb-5 border-b border-gray-200 pb-5">
                             <h3 className="text-sm font-semibold text-gray-800 mb-3">Tambah Tarif Grade Hasil Baru</h3>
                             <div className="grid gap-4 sm:grid-cols-3 items-end">
                                 <div className="space-y-1.5">
-                                    <Label className="text-xs">Tipe Grade Hasil Barang Jadi</Label>
+                                    <Label>Tipe Grade Hasil Barang Jadi</Label>
                                     <select
                                         value={resultTariffForm.resultGradeTypeId}
                                         onChange={(e) => setResultTariffForm((prev) => ({ ...prev, resultGradeTypeId: e.target.value }))}
-                                        className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-xs outline-none focus:border-[#059833]"
+                                        className="h-10 w-full rounded-md border border-gray-300 bg-white px-3 text-sm focus:border-brand-600"
                                     >
                                         <option value="">-- Pilih Grade Hasil --</option>
                                         {allResultGradeTypes.map((item) => (
@@ -574,26 +544,26 @@ function AdminRulesContent() {
                                     </select>
                                 </div>
                                 <div className="space-y-1.5">
-                                    <Label className="text-xs">Tarif (Rp / Gram)</Label>
+                                    <Label>Tarif (Rp / Gram)</Label>
                                     <Input
                                         type="number"
                                         min={0}
                                         placeholder="Contoh: 1500"
                                         value={resultTariffForm.rateRpPerGram}
                                         onChange={(e) => setResultTariffForm((prev) => ({ ...prev, rateRpPerGram: e.target.value }))}
-                                        className="h-10 text-xs shadow-none"
+                                        className="h-10"
                                     />
                                 </div>
-                                <Button type="submit" className="h-10 bg-[#059833] hover:bg-[#047a29] font-semibold text-xs">
+                                <Button type="submit" className="h-10">
                                     Simpan Tarif Hasil
                                 </Button>
                             </div>
                         </form>
 
                         {/* Tabel Tarif Grade Hasil */}
-                        <div className="overflow-hidden rounded-xl border border-gray-200">
-                            <table className="w-full text-xs">
-                                <thead className="bg-gray-50 font-bold uppercase text-gray-600">
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-sm">
+                                <thead className="bg-gray-50 font-semibold text-gray-600">
                                     <tr>
                                         <th className="px-4 py-3 text-left">Nama Grade Hasil</th>
                                         <th className="px-4 py-3 text-right">Tarif (Rp / Gram)</th>
@@ -614,7 +584,7 @@ function AdminRulesContent() {
                                         resultTariffs.map((item) => (
                                             <tr key={item.id} className="hover:bg-gray-50">
                                                 <td className="px-4 py-3 font-semibold text-gray-900">{item.resultGradeType?.name ?? '-'}</td>
-                                                <td className="px-4 py-3 text-right font-mono font-bold text-[#059833]">{formatCurrency(item.rateRpPerGram)} / g</td>
+                                                <td className="px-4 py-3 text-right font-medium tabular-nums text-gray-900">{formatCurrency(item.rateRpPerGram)} / g</td>
                                                 <td className="px-4 py-3 text-gray-600">{formatDate(item.effectiveFrom)}</td>
                                                 <td className="px-4 py-3 text-center">
                                                     <div className="flex items-center justify-center gap-1">
@@ -623,8 +593,9 @@ function AdminRulesContent() {
                                                             variant="ghost"
                                                             size="sm"
                                                             onClick={() => handleOpenEditResultTariff(item)}
-                                                            className="h-8 text-blue-600 hover:bg-blue-50"
+                                                            className="h-8 text-gray-600"
                                                             title="Edit Tarif Grade Hasil"
+                                                            aria-label="Edit tarif"
                                                         >
                                                             <Pencil className="h-4 w-4" />
                                                         </Button>
@@ -633,8 +604,9 @@ function AdminRulesContent() {
                                                             variant="ghost"
                                                             size="sm"
                                                             onClick={() => void handleDeleteResultTariff(item.id, item.resultGradeType?.name ?? '')}
-                                                            className="h-8 text-rose-600 hover:bg-rose-50"
+                                                            className="h-8 text-red-700 hover:bg-red-50"
                                                             title="Hapus Tarif"
+                                                            aria-label="Hapus tarif"
                                                         >
                                                             <Trash2 className="h-4 w-4" />
                                                         </Button>
@@ -651,15 +623,15 @@ function AdminRulesContent() {
 
                 {/* Grade Tariffs Tab */}
                 {activeTab === 'tariffs' && (
-                    <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+                    <div className="rounded-lg border border-gray-200 bg-white p-4">
                         <div className="flex items-center justify-between mb-4">
-                            <h2 className="text-lg font-semibold text-gray-900">Daftar Tarif Grade</h2>
+                            <h2 className="text-base font-semibold text-gray-900">Tarif Grade Baku</h2>
                             <Button type="button" variant="outline" size="sm" onClick={loadTariffs}>
                                 Refresh
                             </Button>
                         </div>
 
-                        <div className="mb-6 rounded-xl border border-gray-200 bg-gray-50 p-4">
+                        <div className="mb-5 border-b border-gray-200 pb-5">
                             <h3 className="text-sm font-semibold text-gray-800">Tambah Tarif Hirarki</h3>
                             <div className="mt-4 grid gap-4 lg:grid-cols-3">
                                 <div className="space-y-2">
@@ -800,7 +772,7 @@ function AdminRulesContent() {
                             <p className="py-6 text-sm text-gray-500">Belum ada data tarif grade.</p>
                         ) : (
                             <div className="overflow-x-auto">
-                                <table className="w-full text-sm">
+                                <table className="w-full whitespace-nowrap text-sm">
                                     <thead>
                                         <tr className="border-b border-gray-200 text-left text-gray-500">
                                             <th className="py-3 pr-4 font-medium">Bentuk</th>
@@ -846,7 +818,7 @@ function AdminRulesContent() {
                                                         </Button>
                                                         <Button
                                                             type="button"
-                                                            variant="destructive"
+                                                            variant="destructive-outline"
                                                             size="sm"
                                                             onClick={() => handleDeleteTariff(item)}
                                                         >
@@ -866,9 +838,9 @@ function AdminRulesContent() {
 
                 {/* Moisture Rules Tab */}
                 {activeTab === 'moisture' && (
-                    <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+                    <div className="rounded-lg border border-gray-200 bg-white p-4">
                         <div className="flex items-center justify-between mb-4">
-                            <h2 className="text-lg font-semibold text-gray-900">Daftar Aturan Kelembaban</h2>
+                            <h2 className="text-base font-semibold text-gray-900">Daftar Aturan Kelembaban</h2>
                             <Button type="button" variant="outline" size="sm" onClick={loadMoistureRules}>
                                 Refresh
                             </Button>
@@ -889,7 +861,7 @@ function AdminRulesContent() {
                             <p className="py-6 text-sm text-gray-500">Belum ada data aturan kelembaban.</p>
                         ) : (
                             <div className="overflow-x-auto">
-                                <table className="w-full text-sm">
+                                <table className="w-full whitespace-nowrap text-sm">
                                     <thead>
                                         <tr className="border-b border-gray-200 text-left text-gray-500">
                                             <th className="py-3 pr-4 font-medium">Grade</th>
@@ -917,7 +889,7 @@ function AdminRulesContent() {
                                                 <td className="py-3 text-right">
                                                     <Button
                                                         type="button"
-                                                        variant="destructive"
+                                                        variant="destructive-outline"
                                                         size="sm"
                                                         onClick={() => handleDeleteMoistureRule(item)}
                                                     >
@@ -936,9 +908,9 @@ function AdminRulesContent() {
 
                 {/* Pecah Bon Presets Tab */}
                 {activeTab === 'presets' && (
-                    <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+                    <div className="rounded-lg border border-gray-200 bg-white p-4">
                         <div className="flex items-center justify-between mb-4">
-                            <h2 className="text-lg font-semibold text-gray-900">Daftar Preset Pecah Bon</h2>
+                            <h2 className="text-base font-semibold text-gray-900">Daftar Preset Pecah Bon</h2>
                             <Button type="button" variant="outline" size="sm" onClick={loadPresets}>
                                 Refresh
                             </Button>
@@ -959,7 +931,7 @@ function AdminRulesContent() {
                             <p className="py-6 text-sm text-gray-500">Belum ada data preset pecah bon.</p>
                         ) : (
                             <div className="overflow-x-auto">
-                                <table className="w-full text-sm">
+                                <table className="w-full whitespace-nowrap text-sm">
                                     <thead>
                                         <tr className="border-b border-gray-200 text-left text-gray-500">
                                             <th className="py-3 pr-4 font-medium">Nama</th>
@@ -978,17 +950,12 @@ function AdminRulesContent() {
                                                     {item.weightGram.toLocaleString('id-ID')} g
                                                 </td>
                                                 <td className="py-3 pr-4">
-                                                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${item.isActive
-                                                            ? 'bg-green-100 text-green-700'
-                                                            : 'bg-gray-100 text-gray-600'
-                                                        }`}>
-                                                        {item.isActive ? 'Aktif' : 'Nonaktif'}
-                                                    </span>
+                                                    <Badge tone={item.isActive ? 'brand' : 'neutral'}>{item.isActive ? 'Aktif' : 'Nonaktif'}</Badge>
                                                 </td>
                                                 <td className="py-3 text-right">
                                                     <Button
                                                         type="button"
-                                                        variant="destructive"
+                                                        variant="destructive-outline"
                                                         size="sm"
                                                         onClick={() => handleDeletePreset(item)}
                                                     >
@@ -1005,10 +972,10 @@ function AdminRulesContent() {
                     </div>
                 )}
 
-                <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+                <div className="rounded-lg border border-gray-200 bg-white p-4">
                     <div className="mb-4 flex items-center justify-between">
                         <div>
-                            <h2 className="text-lg font-semibold text-gray-900">Histori Perubahan Tarif</h2>
+                            <h2 className="text-base font-semibold text-gray-900">Histori Perubahan Tarif</h2>
                             <p className="mt-1 text-xs text-gray-500">Mencatat siapa yang mengubah tarif, nilai sebelum/sesudah, dan waktunya.</p>
                         </div>
                         <Button type="button" variant="outline" size="sm" onClick={loadTariffAudits} disabled={tariffAuditsLoading}>
@@ -1037,7 +1004,7 @@ function AdminRulesContent() {
                                             <td className="px-3 py-2 text-gray-600">{new Date(audit.changedAt).toLocaleString('id-ID')}</td>
                                             <td className="px-3 py-2 font-medium text-gray-900">{audit.changedBy.name}</td>
                                             <td className="px-3 py-2 text-gray-600">{audit.tariffType}</td>
-                                            <td className="px-3 py-2 font-mono text-gray-700">{audit.previousRateRpPerGram == null ? '-' : formatCurrency(audit.previousRateRpPerGram)} → {audit.newRateRpPerGram == null ? '-' : formatCurrency(audit.newRateRpPerGram)}</td>
+                                            <td className="px-3 py-2 tabular-nums text-gray-700">{audit.previousRateRpPerGram == null ? '-' : formatCurrency(audit.previousRateRpPerGram)} → {audit.newRateRpPerGram == null ? '-' : formatCurrency(audit.newRateRpPerGram)}</td>
                                             <td className="px-3 py-2 text-gray-600">{audit.action}</td>
                                         </tr>
                                     ))}
@@ -1075,7 +1042,7 @@ function AdminRulesContent() {
                     </div>
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setEditingResultTariff(null)}>Batal</Button>
-                        <Button onClick={handleSaveEditResultTariff} disabled={editResultSubmitting} className="bg-[#059833] hover:bg-[#047a29]">
+                        <Button onClick={handleSaveEditResultTariff} disabled={editResultSubmitting}>
                             {editResultSubmitting ? 'Memperbarui...' : 'Simpan Perubahan'}
                         </Button>
                     </DialogFooter>
@@ -1119,7 +1086,7 @@ function AdminRulesContent() {
                     </div>
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setEditingGradeTariff(null)}>Batal</Button>
-                        <Button onClick={handleSaveEditGradeTariff} disabled={editGradeSubmitting} className="bg-[#059833] hover:bg-[#047a29]">
+                        <Button onClick={handleSaveEditGradeTariff} disabled={editGradeSubmitting}>
                             {editGradeSubmitting ? 'Memperbarui...' : 'Simpan Perubahan'}
                         </Button>
                     </DialogFooter>
