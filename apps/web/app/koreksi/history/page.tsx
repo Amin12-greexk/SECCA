@@ -3,6 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { Button } from "@/components/ui/button";
+import { StatStrip } from "@/components/ui/stat-strip";
+import { Segmented } from "@/components/ui/segmented";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -622,102 +625,65 @@ function KoreksiHistoryContent() {
   const toRow = Math.min((currentPage + 1) * activeLimit, activeTotal);
 
   return (
-    <div className="min-h-[calc(100vh-72px)] bg-gray-50 p-6">
+    <div className="px-4 py-6 sm:px-6">
       <div className="mx-auto max-w-7xl space-y-5">
         {/* ── Page Header & Tab Switcher ── */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">
+            <h1 className="text-xl font-semibold text-gray-900">
               Riwayat Setoran & Pecah Bon
             </h1>
-            <p className="text-sm text-gray-500">
+            <p className="mt-1 max-w-2xl text-sm text-gray-600">
               {viewTab === "manager"
-                ? "Tampilan Finansial Manager: Rekap lengkap setoran, tarif grade, dan kalkulasi penggajian."
-                : "Tampilan Operasional Koreksi: Riwayat penimbangan pecah bon dan kadar air."}
+                ? "Rekap setoran, tarif grade, dan upah."
+                : "Penimbangan pecah bon, kadar air, dan status setoran."}
             </p>
           </div>
 
           {isManagerRole && (
-            <div className="flex rounded-xl border border-gray-200 bg-white p-1 shadow-sm">
-              <button
-                type="button"
-                onClick={() => setViewTab("manager")}
-                className={`rounded-lg px-4 py-2 text-xs font-bold transition-all ${
-                  viewTab === "manager"
-                    ? "bg-[#059833] text-white shadow-sm"
-                    : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-                }`}
-              >
-                📊 Tampilan Manager (Tarif & Payroll)
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewTab("operasional")}
-                className={`rounded-lg px-4 py-2 text-xs font-bold transition-all ${
-                  viewTab === "operasional"
-                    ? "bg-[#059833] text-white shadow-sm"
-                    : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-                }`}
-              >
-                📋 Tampilan Koreksi (Operasional)
-              </button>
-            </div>
+            <Segmented
+              className="self-start"
+              label="Tampilan riwayat"
+              value={viewTab}
+              onChange={setViewTab}
+              options={[
+                { value: "manager", label: "Tarif & upah" },
+                { value: "operasional", label: "Operasional" },
+              ]}
+            />
           )}
         </div>
 
         {/* ── Manager Stats Bar (Only in Manager Tab) ── */}
         {viewTab === "manager" && managerStats && (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 p-4">
-              <p className="text-xs font-semibold text-emerald-700">
-                Total Setoran LP (Halaman Ini)
-              </p>
-              <p className="text-2xl font-black text-emerald-900 tabular-nums">
-                {receiptsData.total} LP
-              </p>
-              <p className="text-xs text-emerald-700 mt-0.5">
-                Berat Kering: {formatNumber(managerStats.totalDryIn, 1)} gr
-              </p>
-            </div>
-            <div className="rounded-xl border border-indigo-200 bg-indigo-50/80 p-4">
-              <p className="text-xs font-semibold text-indigo-700">
-                Total Barang Jadi Output
-              </p>
-              <p className="text-2xl font-black text-indigo-900 tabular-nums">
-                {formatNumber(managerStats.totalMainOut, 1)} gr
-              </p>
-              <p className="text-xs text-indigo-700 mt-0.5">
-                + By-Product: {formatNumber(managerStats.totalByProduct, 1)} gr
-              </p>
-            </div>
-            <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-4">
-              <p className="text-xs font-semibold text-amber-700">
-                Estimasi Payroll / Upah (Rp)
-              </p>
-              <p className="text-2xl font-black text-amber-900 tabular-nums">
-                {formatRp(managerStats.totalPayrollRp)}
-              </p>
-              <p className="text-xs text-amber-700 mt-0.5">
-                Total hak bayar mitra
-              </p>
-            </div>
-            <div className="rounded-xl border border-cyan-200 bg-cyan-50/80 p-4">
-              <p className="text-xs font-semibold text-cyan-700">
-                Rata-Rata Tarif Per Gram
-              </p>
-              <p className="text-2xl font-black text-cyan-900 tabular-nums">
-                {formatRp(managerStats.avgTariffPerGram)} / gr
-              </p>
-              <p className="text-xs text-cyan-700 mt-0.5">
-                Rendemen Bersih:{" "}
-                {formatNumber(managerStats.overallNetRendemen, 1)}%
-              </p>
-            </div>
-          </div>
+          <StatStrip
+            items={[
+              {
+                label: "Setoran",
+                value: `${receiptsData.total} LP`,
+                hint: `Berat kering ${formatNumber(managerStats.totalDryIn, 1)} gr`,
+              },
+              {
+                label: "Barang jadi",
+                value: `${formatNumber(managerStats.totalMainOut, 1)} gr`,
+                hint: `By-product ${formatNumber(managerStats.totalByProduct, 1)} gr`,
+              },
+              {
+                label: "Estimasi upah",
+                value: formatRp(managerStats.totalPayrollRp),
+                hint: "Berat dan upah dihitung dari halaman ini",
+              },
+              {
+                label: "Rata-rata tarif per gram",
+                value: formatRp(managerStats.avgTariffPerGram),
+                hint: `Rendemen bersih ${formatNumber(managerStats.overallNetRendemen, 1)}%`,
+              },
+            ]}
+          />
         )}
 
         {/* ── Filters Bar ── */}
-        <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+        <div className="rounded-lg border border-gray-200 bg-white p-4">
           <div className="grid gap-3 md:grid-cols-[1.5fr_1fr_1fr_auto]">
             <div className="space-y-1">
               <Label htmlFor="searchQuery">Cari LP / Pekerja / Grade</Label>
@@ -753,7 +719,6 @@ function KoreksiHistoryContent() {
               <Button
                 onClick={() => void applyFilters()}
                 disabled={loading}
-                className="bg-[#059833] hover:bg-[#047a29]"
               >
                 {loading ? "Memuat..." : "Terapkan"}
               </Button>
@@ -804,10 +769,10 @@ function KoreksiHistoryContent() {
                     );
                   }}
                   disabled={loading}
-                  className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                  className={`min-h-9 rounded-md border px-3 text-sm transition-colors ${
                     submittedFilter === opt.value
-                      ? "border-[#059833] bg-[#059833] text-white"
-                      : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
+                      ? "border-brand-600 bg-brand-100 font-medium text-brand-800"
+                      : "border-gray-300 bg-white text-gray-700 hover:bg-gray-100"
                   }`}
                 >
                   {opt.label}
@@ -818,23 +783,22 @@ function KoreksiHistoryContent() {
         </div>
 
         {/* ── Main Data Table ── */}
-        <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+        <div className="rounded-lg border border-gray-200 bg-white p-4">
           <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-sm font-bold text-gray-900">
+              <h2 className="text-sm font-semibold text-gray-900">
                 {viewTab === "manager"
-                  ? "Riwayat Setoran Finansial & Tarif"
-                  : "Daftar Pecah Bon Operasional"}
+                  ? "Setoran"
+                  : "Pecah bon"}
               </h2>
               <p className="text-xs text-gray-500">
-                {fromRow}-{toRow} dari {activeTotal} data • {selectedIds.length}{" "}
+                {fromRow}-{toRow} dari {activeTotal} data, {selectedIds.length}{" "}
                 terpilih
               </p>
               {viewTab === "operasional" && (
-                <p className="mt-0.5 text-[11px] text-gray-400">
-                  Diurutkan berdasarkan nomor LP (terkecil lebih dulu). Download
-                  CSV mengunduh semua baris sesuai filter, bukan hanya halaman
-                  ini.
+                <p className="mt-0.5 text-xs text-gray-500">
+                  Urut dari nomor LP terkecil. Unduh CSV mencakup semua baris
+                  sesuai filter, bukan hanya halaman ini.
                 </p>
               )}
             </div>
@@ -851,7 +815,7 @@ function KoreksiHistoryContent() {
                   value={pageSize}
                   onChange={(event) => handlePageSizeChange(event.target.value)}
                   disabled={loading}
-                  className="rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500 disabled:opacity-50"
+                  className="rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600 disabled:opacity-50"
                 >
                   {PAGE_SIZE_OPTIONS.map((option) => (
                     <option key={option} value={option}>
@@ -872,7 +836,6 @@ function KoreksiHistoryContent() {
                 type="button"
                 onClick={() => void downloadExcelAll()}
                 disabled={loading || activeRowCount === 0 || exporting !== null}
-                className="bg-[#059833] hover:bg-[#047a29]"
                 title={
                   selectedIds.length > 0
                     ? `Unduh ${selectedIds.length} baris terpilih`
@@ -882,8 +845,8 @@ function KoreksiHistoryContent() {
                 {exporting !== null
                   ? "Menyiapkan..."
                   : selectedIds.length > 0
-                    ? `Download CSV (${selectedIds.length})`
-                    : "Download CSV"}
+                    ? `Unduh CSV (${selectedIds.length})`
+                    : "Unduh CSV"}
               </Button>
             </div>
           </div>
@@ -891,12 +854,13 @@ function KoreksiHistoryContent() {
           <div className="overflow-x-auto rounded-lg border border-gray-200">
             {viewTab === "manager" ? (
               /* ── TABLE VIEW: MANAGER (TARIF & PAYROLL) ── */
-              <table className="w-full min-w-[1220px] text-xs">
+              <table className="w-full min-w-[1220px] text-sm">
                 <thead>
-                  <tr className="border-b border-gray-200 bg-gray-50 text-gray-700">
+                  <tr className="border-b border-gray-200 bg-gray-50 text-xs text-gray-600">
                     <th className="px-3 py-2.5 text-center">
                       <input
                         type="checkbox"
+                        aria-label="Pilih semua di halaman ini"
                         checked={allSelectedOnPage}
                         onChange={(event) =>
                           toggleAllPage(event.target.checked)
@@ -904,39 +868,39 @@ function KoreksiHistoryContent() {
                         disabled={receiptsData.items.length === 0}
                       />
                     </th>
-                    <th className="px-3 py-2.5 text-left font-bold text-gray-600">
+                    <th className="px-3 py-2.5 text-left font-medium">
                       PIN Mitra
                     </th>
-                    <th className="px-3 py-2.5 text-left font-bold">
+                    <th className="px-3 py-2.5 text-left font-medium">
                       Pekerja / Mitra
                     </th>
-                    <th className="px-3 py-2.5 text-left font-bold">Tanggal</th>
-                    <th className="px-3 py-2.5 text-left font-bold">ID LP</th>
-                    <th className="px-3 py-2.5 text-left font-bold">
+                    <th className="px-3 py-2.5 text-left font-medium">Tanggal</th>
+                    <th className="px-3 py-2.5 text-left font-medium">ID LP</th>
+                    <th className="px-3 py-2.5 text-left font-medium">
                       Grade Baku
                     </th>
-                    <th className="px-3 py-2.5 text-right font-bold">
+                    <th className="px-3 py-2.5 text-right font-medium">
                       Kering (g)
                     </th>
-                    <th className="px-3 py-2.5 text-left font-bold text-emerald-700">
+                    <th className="px-3 py-2.5 text-left font-medium">
                       Barang Jadi / Main Product
                     </th>
-                    <th className="px-3 py-2.5 text-right font-bold">
+                    <th className="px-3 py-2.5 text-right font-medium">
                       By-Prod (g)
                     </th>
-                    <th className="px-3 py-2.5 text-right font-bold text-amber-700">
+                    <th className="px-3 py-2.5 text-right font-medium">
                       Susut Proses
                     </th>
-                    <th className="px-3 py-2.5 text-right font-bold text-rose-700">
+                    <th className="px-3 py-2.5 text-right font-medium">
                       Susut Hilang
                     </th>
-                    <th className="px-3 py-2.5 text-right font-bold text-indigo-700">
+                    <th className="px-3 py-2.5 text-right font-medium">
                       Rendemen Utama (%)
                     </th>
-                    <th className="px-3 py-2.5 text-right font-bold text-indigo-900">
+                    <th className="px-3 py-2.5 text-right font-medium">
                       Tarif / Gram
                     </th>
-                    <th className="px-3 py-2.5 text-right font-bold text-emerald-800">
+                    <th className="px-3 py-2.5 text-right font-medium">
                       Total Upah (Rp)
                     </th>
                   </tr>
@@ -987,13 +951,14 @@ function KoreksiHistoryContent() {
                           <td className="px-3 py-2.5 text-center">
                             <input
                               type="checkbox"
+                              aria-label={`Pilih ${item.noLp}`}
                               checked={selectedIds.includes(item.id)}
                               onChange={(event) =>
                                 toggleRow(item.id, event.target.checked)
                               }
                             />
                           </td>
-                          <td className="px-3 py-2.5 font-mono text-gray-600">
+                          <td className="px-3 py-2.5 tabular-nums text-gray-600">
                             {item.workerPin ?? "-"}
                           </td>
                           <td className="px-3 py-2.5 font-medium text-gray-900">
@@ -1006,58 +971,57 @@ function KoreksiHistoryContent() {
                                 )
                               : "-"}
                           </td>
-                          <td className="px-3 py-2.5 font-mono font-bold text-gray-900">
-                            {item.noLp}
+                          <td className="whitespace-nowrap px-3 py-2.5 tabular-nums font-semibold text-gray-900">{item.noLp}
                           </td>
                           <td className="px-3 py-2.5 text-gray-700">
                             {item.grade}
                           </td>
-                          <td className="px-3 py-2.5 text-right font-mono text-gray-700">
+                          <td className="px-3 py-2.5 text-right tabular-nums text-gray-700">
                             {formatNumber(dryIn, 2)}
                           </td>
                           <td className="px-3 py-2.5 text-left text-gray-800">
-                            <div className="font-mono font-bold text-emerald-700">
+                            <div className="tabular-nums font-medium">
                               {formatNumber(mainOut, 2)}g
                             </div>
                             {item.resultGrades &&
                               item.resultGrades.length > 0 && (
-                                <div className="mt-1 flex flex-wrap gap-1">
+                                <div className="mt-0.5 flex flex-wrap gap-x-2">
                                   {item.resultGrades.map((rg) => (
                                     <span
                                       key={rg.id}
-                                      className="inline-flex items-center gap-1 rounded bg-emerald-100/70 px-1 py-0.5 text-[9px] font-semibold text-emerald-800"
+                                      className="whitespace-nowrap text-xs text-gray-600"
                                     >
                                       {rg.name}:{" "}
-                                      <strong className="font-mono">
+                                      <span className="tabular-nums">
                                         {formatNumber(rg.weightGram, 1)}g
-                                      </strong>
+                                      </span>
                                     </span>
                                   ))}
                                 </div>
                               )}
                           </td>
-                          <td className="px-3 py-2.5 text-right font-mono text-gray-700">
+                          <td className="px-3 py-2.5 text-right tabular-nums text-gray-700">
                             {formatNumber(byProduct, 2)}
                           </td>
-                          <td className="px-3 py-2.5 text-right font-mono text-amber-800">
+                          <td className="px-3 py-2.5 text-right tabular-nums">
                             {formatNumber(susutProsesG, 2)}g{" "}
-                            <span className="text-[10px] text-amber-600">
+                            <span className="text-xs text-gray-600">
                               ({formatNumber(susutProsesPct, 1)}%)
                             </span>
                           </td>
-                          <td className="px-3 py-2.5 text-right font-mono text-rose-800">
+                          <td className="px-3 py-2.5 text-right tabular-nums">
                             {formatNumber(susutHilangG, 2)}g{" "}
-                            <span className="text-[10px] text-rose-600">
+                            <span className="text-xs text-gray-600">
                               ({formatNumber(susutHilangPct, 1)}%)
                             </span>
                           </td>
-                          <td className="px-3 py-2.5 text-right font-mono font-bold text-indigo-900">
+                          <td className="px-3 py-2.5 text-right tabular-nums font-medium">
                             {formatNumber(rendemenUtama, 1)}%
                           </td>
-                          <td className="px-3 py-2.5 text-right font-mono font-semibold text-indigo-900">
+                          <td className="px-3 py-2.5 text-right tabular-nums font-medium">
                             {formatRp(item.payroll?.rateRpPerGram ?? 0)}/g
                           </td>
-                          <td className="px-3 py-2.5 text-right font-mono font-bold text-emerald-800 bg-emerald-50/50">
+                          <td className="px-3 py-2.5 text-right tabular-nums font-medium">
                             {formatRp(item.payroll?.amountRp ?? 0)}
                           </td>
                         </tr>
@@ -1068,12 +1032,13 @@ function KoreksiHistoryContent() {
               </table>
             ) : (
               /* ── TABLE VIEW: KOREKSI (OPERASIONAL) ── */
-              <table className="w-full min-w-[1400px] text-xs">
+              <table className="w-full min-w-[1500px] text-sm">
                 <thead>
-                  <tr className="border-b border-gray-200 bg-gray-50 text-gray-700">
+                  <tr className="border-b border-gray-200 bg-gray-50 text-xs text-gray-600">
                     <th className="px-3 py-2.5 text-center">
                       <input
                         type="checkbox"
+                        aria-label="Pilih semua di halaman ini"
                         checked={allSelectedOnPage}
                         onChange={(event) =>
                           toggleAllPage(event.target.checked)
@@ -1081,43 +1046,43 @@ function KoreksiHistoryContent() {
                         disabled={pecahBonData.items.length === 0}
                       />
                     </th>
-                    <th className="px-3 py-2.5 text-left font-bold text-gray-600">
+                    <th className="px-3 py-2.5 text-left font-medium">
                       PIN Mitra
                     </th>
-                    <th className="px-3 py-2.5 text-left font-bold">
+                    <th className="px-3 py-2.5 text-left font-medium">
                       Pekerja / Mitra
                     </th>
-                    <th className="px-3 py-2.5 text-left font-bold">
+                    <th className="px-3 py-2.5 text-left font-medium">
                       Status Setoran
                     </th>
-                    <th className="px-3 py-2.5 text-left font-bold">ID LP</th>
-                    <th className="px-3 py-2.5 text-left font-bold">Batch</th>
-                    <th className="px-3 py-2.5 text-left font-bold">
+                    <th className="px-3 py-2.5 text-left font-medium">ID LP</th>
+                    <th className="px-3 py-2.5 text-left font-medium">Batch</th>
+                    <th className="px-3 py-2.5 text-left font-medium">
                       Grade Baku
                     </th>
-                    <th className="px-3 py-2.5 text-right font-bold">PCS</th>
-                    <th className="px-3 py-2.5 text-right font-bold">
+                    <th className="px-3 py-2.5 text-right font-medium">PCS</th>
+                    <th className="px-3 py-2.5 text-right font-medium">
                       Basah (g)
                     </th>
-                    <th className="px-3 py-2.5 text-right font-bold">
+                    <th className="px-3 py-2.5 text-right font-medium">
                       K.Air (%)
                     </th>
-                    <th className="px-3 py-2.5 text-right font-bold">
+                    <th className="px-3 py-2.5 text-right font-medium">
                       Kering (g)
                     </th>
-                    <th className="px-3 py-2.5 text-left font-bold text-emerald-700">
+                    <th className="px-3 py-2.5 text-left font-medium">
                       Barang Jadi / Main Product
                     </th>
-                    <th className="px-3 py-2.5 text-right font-bold">
+                    <th className="px-3 py-2.5 text-right font-medium">
                       By-Prod (g)
                     </th>
-                    <th className="px-3 py-2.5 text-right font-bold text-amber-700">
+                    <th className="px-3 py-2.5 text-right font-medium">
                       Susut Proses
                     </th>
-                    <th className="px-3 py-2.5 text-right font-bold text-rose-700">
+                    <th className="px-3 py-2.5 text-right font-medium">
                       Susut Hilang
                     </th>
-                    <th className="px-3 py-2.5 text-right font-bold text-indigo-700">
+                    <th className="px-3 py-2.5 text-right font-medium">
                       Rendemen Utama (%)
                     </th>
                   </tr>
@@ -1179,13 +1144,14 @@ function KoreksiHistoryContent() {
                           <td className="px-3 py-2.5 text-center">
                             <input
                               type="checkbox"
+                              aria-label={`Pilih ${entry.pecahBonId ?? "LP"}`}
                               checked={selectedIds.includes(entry.id)}
                               onChange={(event) =>
                                 toggleRow(entry.id, event.target.checked)
                               }
                             />
                           </td>
-                          <td className="px-3 py-2.5 font-mono text-gray-600">
+                          <td className="px-3 py-2.5 tabular-nums text-gray-600">
                             {receipt?.workerPin ?? "-"}
                           </td>
                           <td className="px-3 py-2.5 font-medium text-gray-900">
@@ -1194,60 +1160,57 @@ function KoreksiHistoryContent() {
                           <td className="px-3 py-2.5">
                             {entry.submittedAt ? (
                               <span className="inline-flex flex-col">
-                                <span className="inline-flex w-fit items-center rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 border border-emerald-200">
+                                <span className="text-gray-900">
                                   Sudah disetor
                                 </span>
-                                <span className="mt-0.5 text-[10px] text-gray-500">
+                                <span className="mt-0.5 text-xs text-gray-500">
                                   {new Date(
                                     entry.submittedAt,
                                   ).toLocaleDateString("id-ID")}
                                 </span>
                               </span>
                             ) : (
-                              <span className="inline-flex w-fit items-center rounded-md bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 border border-amber-200">
-                                Belum disetor
-                              </span>
+                              <Badge tone="warning">Belum disetor</Badge>
                             )}
                           </td>
-                          <td className="px-3 py-2.5 font-mono font-bold text-gray-900">
-                            {entry.pecahBonId ?? "-"}
+                          <td className="whitespace-nowrap px-3 py-2.5 tabular-nums font-semibold text-gray-900">{entry.pecahBonId ?? "-"}
                           </td>
-                          <td className="px-3 py-2.5 font-mono text-gray-700">
+                          <td className="px-3 py-2.5 tabular-nums text-gray-700">
                             {entry.rawBatch?.batchNumber ?? "-"}
                           </td>
                           <td className="px-3 py-2.5 text-gray-700">
                             {gradeLabel}
                           </td>
-                          <td className="px-3 py-2.5 text-right font-mono text-gray-700">
+                          <td className="px-3 py-2.5 text-right tabular-nums text-gray-700">
                             {entry.pieceCount}
                           </td>
-                          <td className="px-3 py-2.5 text-right font-mono text-gray-700">
+                          <td className="px-3 py-2.5 text-right tabular-nums text-gray-700">
                             {formatNumber(entry.initialWeightGram, 2)}
                           </td>
-                          <td className="px-3 py-2.5 text-right font-mono text-gray-700">
+                          <td className="px-3 py-2.5 text-right tabular-nums text-gray-700">
                             {formatNumber(entry.moisturePercent, 1)}%
                           </td>
-                          <td className="px-3 py-2.5 text-right font-mono text-gray-700">
+                          <td className="px-3 py-2.5 text-right tabular-nums text-gray-700">
                             {formatNumber(entry.dryWeightGram, 2)}
                           </td>
                           <td className="px-3 py-2.5 text-left text-gray-800">
                             {receipt ? (
                               <>
-                                <div className="font-mono font-bold text-emerald-700">
+                                <div className="tabular-nums font-medium">
                                   {formatNumber(mainOut, 2)}g
                                 </div>
                                 {receipt.resultGrades &&
                                   receipt.resultGrades.length > 0 && (
-                                    <div className="mt-1 flex flex-wrap gap-1">
+                                    <div className="mt-0.5 flex flex-wrap gap-x-2">
                                       {receipt.resultGrades.map((rg) => (
                                         <span
                                           key={rg.id}
-                                          className="inline-flex items-center gap-1 rounded bg-emerald-100/70 px-1 py-0.5 text-[9px] font-semibold text-emerald-800"
+                                          className="whitespace-nowrap text-xs text-gray-600"
                                         >
                                           {rg.name}:{" "}
-                                          <strong className="font-mono">
+                                          <span className="tabular-nums">
                                             {formatNumber(rg.weightGram, 1)}g
-                                          </strong>
+                                          </span>
                                         </span>
                                       ))}
                                     </div>
@@ -1257,14 +1220,14 @@ function KoreksiHistoryContent() {
                               "-"
                             )}
                           </td>
-                          <td className="px-3 py-2.5 text-right font-mono text-gray-700">
+                          <td className="px-3 py-2.5 text-right tabular-nums text-gray-700">
                             {receipt ? formatNumber(byProduct, 2) : "-"}
                           </td>
-                          <td className="px-3 py-2.5 text-right font-mono text-amber-800">
+                          <td className="px-3 py-2.5 text-right tabular-nums">
                             {receipt ? (
                               <>
                                 {formatNumber(susutProsesG, 2)}g{" "}
-                                <span className="text-[10px] text-amber-600">
+                                <span className="text-xs text-gray-600">
                                   ({formatNumber(susutProsesPct, 1)}%)
                                 </span>
                               </>
@@ -1272,11 +1235,11 @@ function KoreksiHistoryContent() {
                               "-"
                             )}
                           </td>
-                          <td className="px-3 py-2.5 text-right font-mono text-rose-800">
+                          <td className="px-3 py-2.5 text-right tabular-nums">
                             {receipt ? (
                               <>
                                 {formatNumber(susutHilangG, 2)}g{" "}
-                                <span className="text-[10px] text-rose-600">
+                                <span className="text-xs text-gray-600">
                                   ({formatNumber(susutHilangPct, 1)}%)
                                 </span>
                               </>
@@ -1284,7 +1247,7 @@ function KoreksiHistoryContent() {
                               "-"
                             )}
                           </td>
-                          <td className="px-3 py-2.5 text-right font-mono font-bold text-indigo-900">
+                          <td className="px-3 py-2.5 text-right tabular-nums font-medium">
                             {receipt ? `${formatNumber(rendemenUtama, 1)}%` : "-"}
                           </td>
                         </tr>

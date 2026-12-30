@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { FileDown, Printer, RefreshCw, TrendingUp } from 'lucide-react';
+import { FileDown, Printer, RefreshCw } from 'lucide-react';
 import type { EChartsOption } from 'echarts';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import LazyEChart from '@/components/charts/LazyEChart';
@@ -20,9 +20,10 @@ import {
   type PerformaPeriod,
 } from '@/lib/api';
 import { useToast } from '@/lib/toast';
+import { Segmented } from '@/components/ui/segmented';
+import { StatStrip } from '@/components/ui/stat-strip';
 import StickyPeriodPicker from '../performa/components/StickyPeriodPicker';
 import { formatPeriodLabel } from '../performa/components/periodLabel';
-import { ExpenseTile } from '../performa/components/PayrollExpensePanel';
 import { downloadPayrollExcel } from '../performa/components/payrollExport';
 
 const fmtRp = (value: number | null | undefined) =>
@@ -268,37 +269,26 @@ function ReportsContent() {
   const hasData = !!summary || !!harianSummary;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-5 p-4 pb-16 md:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
+      <div className="space-y-4">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-gray-900">
-            <span className="rounded-xl border border-purple-200 bg-purple-100 p-2 text-purple-700">
-              <TrendingUp className="h-5 w-5" />
-            </span>
-            Laporan Keuangan &amp; Payroll
-          </h1>
-          <p className="mt-1.5 text-sm text-gray-600">
-            Pengeluaran upah mitra borong, bulanan, dan anak harian per periode — dari data dashboard Performa (mingguan) atau Data Penggajian (bulanan).
+          <h1 className="text-xl font-semibold text-gray-900">Laporan Keuangan &amp; Payroll</h1>
+          <p className="mt-1 max-w-2xl text-sm text-gray-600">
+            Upah mitra borong, bulanan, dan anak harian. Sumber: dashboard Performa (mingguan) atau Data Penggajian (bulanan).
           </p>
-          <p className="mt-0.5 text-xs text-gray-400">{periodLabel ?? 'Data periode'}</p>
         </div>
 
-        <div className="flex flex-wrap items-end gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {monthList.length > 0 ? (
-            <div className="inline-flex rounded-lg border border-gray-200 bg-white p-0.5 text-sm shadow-sm">
-              {(['mingguan', 'bulanan'] as const).map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => switchSource(item)}
-                  className={`cursor-pointer rounded-md px-3 py-1.5 font-medium transition-colors ${
-                    source === item ? 'bg-green-600 text-white' : 'text-gray-600 hover:bg-gray-50'
-                  }`}
-                >
-                  {item === 'mingguan' ? 'Mingguan' : 'Bulanan'}
-                </button>
-              ))}
-            </div>
+            <Segmented
+              label="Sumber data"
+              value={source}
+              onChange={switchSource}
+              options={[
+                { value: 'mingguan', label: 'Mingguan' },
+                { value: 'bulanan', label: 'Bulanan' },
+              ]}
+            />
           ) : null}
           {source === 'bulanan' ? (
             <select
@@ -329,7 +319,7 @@ function ReportsContent() {
             type="button"
             onClick={refresh}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
           </button>
@@ -341,165 +331,163 @@ function ReportsContent() {
               )
             }
             disabled={!hasData || loading}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-green-600 px-3 py-2 text-sm font-medium text-white shadow-sm hover:bg-green-700 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3 py-2 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-50"
           >
-            <FileDown className="h-4 w-4" /> Download Rangkuman (Excel)
+            <FileDown className="h-4 w-4" /> Unduh Excel
           </button>
           <button
             type="button"
             onClick={exportCsv}
             disabled={!expense || loading}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
           >
-            <FileDown className="h-4 w-4 text-indigo-600" /> CSV
+            <FileDown className="h-4 w-4" /> CSV
           </button>
           <button
             type="button"
             onClick={() => window.print()}
             disabled={!hasData || loading}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
           >
-            <Printer className="h-4 w-4 text-gray-600" /> Cetak
+            <Printer className="h-4 w-4" /> Cetak
           </button>
         </div>
       </div>
 
       {isEmpty ? (
-        <div className="rounded-xl border border-dashed border-gray-200 bg-white p-12 text-center">
+        <div className="rounded-lg border border-dashed border-gray-200 bg-white p-12 text-center">
           <p className="text-sm font-medium text-gray-700">Belum ada data periode</p>
-          <p className="mt-1 text-xs text-gray-400">Upload data dulu di halaman Dashboard Performa.</p>
+          <p className="mt-1 text-xs text-gray-500">Upload data dulu di halaman Dashboard Performa.</p>
         </div>
       ) : null}
 
       {!isEmpty && !loading && !hasData ? (
-        <div className="rounded-xl border border-dashed border-gray-200 bg-white p-8 text-center text-sm text-gray-500">
+        <div className="rounded-lg border border-dashed border-gray-200 bg-white p-8 text-center text-sm text-gray-500">
           Periode ini belum punya rincian payroll (format lama). Pilih periode yang lebih baru.
         </div>
       ) : null}
 
       {hasData ? (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <ExpenseTile
-              label="Upah Borong"
-              value={fmtRp(summary?.totalBorongWageRp ?? summary?.totalPieceworkWageRp ?? 0)}
-              accent="#2a78d6"
-              hint={summary?.totalBorongCount ? `${summary.totalBorongCount} mitra` : undefined}
-            />
-            <ExpenseTile
-              label="Gaji Bulanan"
-              value={fmtRp(summary?.totalBulananWageRp ?? 0)}
-              accent="#8b5cf6"
-              hint={summary?.totalBulananCount ? `${summary.totalBulananCount} mitra` : undefined}
-            />
-            <ExpenseTile
-              label="Anak Harian"
-              value={fmtRp(harianNet)}
-              accent="#0ea5a4"
-              hint={harianSummary ? `${harianSummary.totalPeople} orang` : undefined}
-            />
-            <ExpenseTile
-              label="Total Pengeluaran Upah"
-              value={fmtRp(totalPengeluaran)}
-              accent="#047f2b"
-              hint="Borong + bulanan + harian"
-              hero
-            />
-          </div>
+          <StatStrip
+            items={[
+              { label: 'Total pengeluaran upah', value: fmtRp(totalPengeluaran), hint: periodLabel ?? undefined },
+              {
+                label: 'Upah borong',
+                value: fmtRp(summary?.totalBorongWageRp ?? summary?.totalPieceworkWageRp ?? 0),
+                hint: summary?.totalBorongCount ? `${summary.totalBorongCount} mitra` : undefined,
+              },
+              {
+                label: 'Gaji bulanan',
+                value: fmtRp(summary?.totalBulananWageRp ?? 0),
+                hint: summary?.totalBulananCount ? `${summary.totalBulananCount} mitra` : undefined,
+              },
+              {
+                label: 'Anak harian',
+                value: fmtRp(harianNet),
+                hint: harianSummary ? `${harianSummary.totalPeople} orang` : undefined,
+              },
+            ]}
+          />
 
           {summary ? (
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              <ExpenseTile label="Subsidi" value={fmtRp(summary.totalSubsidyRp)} accent="#eda100" />
-              <ExpenseTile label="Premi" value={fmtRp(summary.totalPremiumRp)} accent="#eda100" />
-              <ExpenseTile label="Uang Makan" value={fmtRp(summary.totalMealAllowanceRp)} accent="#eda100" />
-              <ExpenseTile
-                label="Potongan"
-                value={`-${fmtRp(Math.abs(summary.totalDeductionRp))}`}
-                accent="#dc2626"
-              />
-            </div>
-          ) : null}
-
-          {summary && (source === 'mingguan' || totals.bjd > 0) ? (
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              <ExpenseTile label="Total HK" value={fmtNum(totals.hk)} accent="#64748b" />
-              <ExpenseTile label="Baku Basah (g)" value={fmtNum(totals.baku)} accent="#64748b" />
-              <ExpenseTile label="BJD (g)" value={fmtNum(totals.bjd)} accent="#64748b" />
-              <ExpenseTile
-                label="Rendemen"
-                value={fmtBps(totals.rendemenBps)}
-                accent="#64748b"
-                hint={
-                  totals.bjd > 0
-                    ? `Upah per kg BJD ${fmtRp((summary.totalNetWageRp / totals.bjd) * 1000)}`
-                    : undefined
-                }
-              />
-            </div>
+            <dl className="grid gap-x-10 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-4">
+              {(
+                [
+                  ['Subsidi', fmtRp(summary.totalSubsidyRp)],
+                  ['Premi', fmtRp(summary.totalPremiumRp)],
+                  ['Uang makan', fmtRp(summary.totalMealAllowanceRp)],
+                  ['Potongan', `-${fmtRp(Math.abs(summary.totalDeductionRp))}`],
+                  ...(source === 'mingguan' || totals.bjd > 0
+                    ? [
+                        ['Total HK', fmtNum(totals.hk)],
+                        ['Baku basah', `${fmtNum(totals.baku)} g`],
+                        ['BJD', `${fmtNum(totals.bjd)} g`],
+                        ['Rendemen', fmtBps(totals.rendemenBps)],
+                        ...(totals.bjd > 0
+                          ? [['Upah per kg BJD', fmtRp((summary.totalNetWageRp / totals.bjd) * 1000)]]
+                          : []),
+                      ]
+                    : []),
+                ] as Array<[string, string]>
+              ).map(([label, value]) => (
+                <div key={label} className="flex justify-between gap-3 border-b border-gray-200 pb-2">
+                  <dt className="text-gray-600">{label}</dt>
+                  <dd className="font-medium tabular-nums text-gray-900">{value}</dd>
+                </div>
+              ))}
+            </dl>
           ) : null}
         </>
       ) : null}
 
       {chartPoints.length > 0 ? (
-        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-          <h2 className="mb-3 text-sm font-bold text-gray-700">Pengeluaran Upah per {source === 'bulanan' ? 'Bulan' : 'Periode'}</h2>
+        <div className="rounded-lg border border-gray-200 bg-white p-5">
+          <h2 className="mb-3 text-sm font-semibold text-gray-700">Pengeluaran Upah per {source === 'bulanan' ? 'Bulan' : 'Periode'}</h2>
           <LazyEChart option={chartOption} height={300} />
         </div>
       ) : null}
 
       {rows.length > 0 || search ? (
-        <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
             <div>
-              <h2 className="text-sm font-bold text-gray-800">Rincian Upah per Mitra</h2>
-              <p className="text-xs text-gray-500">{rows.length} mitra • diurutkan dari upah bersih terbesar</p>
+              <h2 className="text-sm font-semibold text-gray-800">Rincian Upah per Mitra</h2>
+              <p className="text-xs text-gray-500">{rows.length} mitra, urut dari upah bersih terbesar</p>
             </div>
             <input
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Cari nama..."
-              className="w-48 rounded-lg border border-gray-300 bg-gray-50 px-3 py-1.5 text-sm focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500"
+              className="w-48 rounded-lg border border-gray-300 bg-gray-50 px-3 py-1.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600"
             />
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-100 text-left text-[11px] font-medium uppercase tracking-wide text-gray-500">
+                <tr className="border-b border-gray-100 text-left text-xs font-medium text-gray-500">
                   <th className="px-4 py-2">Nama</th>
-                  <th className="px-4 py-2">Level</th>
-                  <th className="px-4 py-2 text-right">HK</th>
-                  <th className="px-4 py-2 text-right">BJD (g)</th>
-                  <th className="px-4 py-2 text-right">Rendemen</th>
-                  <th className="px-4 py-2 text-right">Upah Pokok/Borong</th>
-                  <th className="px-4 py-2 text-right">Subsidi+Premi+Makan</th>
-                  <th className="px-4 py-2 text-right">Potongan</th>
+                  <th className="hidden px-4 py-2 md:table-cell">Level</th>
+                  <th className="hidden px-4 py-2 text-right md:table-cell">HK</th>
+                  <th className="hidden px-4 py-2 text-right md:table-cell">BJD (g)</th>
+                  <th className="hidden px-4 py-2 text-right md:table-cell">Rendemen</th>
+                  <th className="hidden px-4 py-2 text-right md:table-cell">Upah Pokok/Borong</th>
+                  <th className="hidden px-4 py-2 text-right md:table-cell">Subsidi+Premi+Makan</th>
+                  <th className="hidden px-4 py-2 text-right md:table-cell">Potongan</th>
                   <th className="px-4 py-2 text-right">Upah Bersih</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((row) => (
                   <tr key={row.personId} className="border-b border-gray-50 last:border-0 hover:bg-gray-50">
-                    <td className="px-4 py-2 font-medium text-gray-800">{row.name}</td>
-                    <td className="px-4 py-2 text-xs text-gray-500">{row.normalizedLevel ?? row.rawUserLevel ?? '–'}</td>
-                    <td className="px-4 py-2 text-right tabular-nums">{fmtNum(row.hk)}</td>
-                    <td className="px-4 py-2 text-right tabular-nums">{fmtNum(row.totalBjd)}</td>
-                    <td className="px-4 py-2 text-right tabular-nums">{fmtBps(row.rendemenPctBps)}</td>
-                    <td className="px-4 py-2 text-right tabular-nums">{fmtRp(row.pieceworkWageRp)}</td>
-                    <td className="px-4 py-2 text-right tabular-nums">
+                    <td className="px-4 py-2 font-medium text-gray-900">
+                      {row.name}
+                      <span className="block text-xs font-normal text-gray-600 md:hidden">
+                        {fmtNum(row.hk)} HK, BJD {fmtNum(row.totalBjd)} g, rendemen {fmtBps(row.rendemenPctBps)}
+                        {row.deductionRp ? `, potongan ${fmtRp(Math.abs(row.deductionRp))}` : ''}
+                      </span>
+                    </td>
+                    <td className="hidden px-4 py-2 text-xs text-gray-500 md:table-cell">{row.normalizedLevel ?? row.rawUserLevel ?? '–'}</td>
+                    <td className="hidden px-4 py-2 text-right tabular-nums md:table-cell">{fmtNum(row.hk)}</td>
+                    <td className="hidden px-4 py-2 text-right tabular-nums md:table-cell">{fmtNum(row.totalBjd)}</td>
+                    <td className="hidden px-4 py-2 text-right tabular-nums md:table-cell">{fmtBps(row.rendemenPctBps)}</td>
+                    <td className="hidden px-4 py-2 text-right tabular-nums md:table-cell">{fmtRp(row.pieceworkWageRp)}</td>
+                    <td className="hidden px-4 py-2 text-right tabular-nums md:table-cell">
                       {fmtRp((row.subsidyRp ?? 0) + (row.premiumRp ?? 0) + (row.mealAllowanceRp ?? 0))}
                     </td>
-                    <td className="px-4 py-2 text-right tabular-nums text-red-600">
+                    <td className="hidden px-4 py-2 text-right tabular-nums whitespace-nowrap text-red-700 md:table-cell">
                       {row.deductionRp ? `-${fmtRp(Math.abs(row.deductionRp))}` : '–'}
                     </td>
-                    <td className="px-4 py-2 text-right font-bold tabular-nums text-gray-900">{fmtRp(row.netWageRp)}</td>
+                    <td className="whitespace-nowrap px-4 py-2 text-right font-semibold tabular-nums text-gray-900">{fmtRp(row.netWageRp)}</td>
                   </tr>
                 ))}
               </tbody>
               {summary && !search ? (
                 <tfoot>
-                  <tr className="border-t border-gray-200 bg-gray-50 text-xs font-bold text-gray-700">
-                    <td className="px-4 py-2.5" colSpan={8}>Total</td>
+                  <tr className="border-t border-gray-200 bg-gray-50 text-xs font-semibold text-gray-700">
+                    <td className="px-4 py-2.5">Total</td>
+                    <td className="hidden md:table-cell" colSpan={7} />
                     <td className="px-4 py-2.5 text-right tabular-nums">{fmtRp(summary.totalNetWageRp)}</td>
                   </tr>
                 </tfoot>
@@ -510,13 +498,13 @@ function ReportsContent() {
       ) : null}
 
       {harian && harian.byBagian.length > 0 ? (
-        <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
           <div className="border-b border-gray-100 px-4 py-3">
-            <h2 className="text-sm font-bold text-gray-800">Anak Harian per Bagian</h2>
+            <h2 className="text-sm font-semibold text-gray-800">Anak Harian per Bagian</h2>
           </div>
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-100 text-left text-[11px] font-medium uppercase tracking-wide text-gray-500">
+              <tr className="border-b border-gray-100 text-left text-xs font-medium text-gray-500">
                 <th className="px-4 py-2">Bagian</th>
                 <th className="px-4 py-2 text-right">Orang</th>
                 <th className="px-4 py-2 text-right">Total Upah</th>
@@ -535,9 +523,9 @@ function ReportsContent() {
         </div>
       ) : null}
 
-      <p className="text-xs text-gray-400">
+      <p className="text-xs text-gray-500">
         Rincian lebih lengkap per mitra ada di{' '}
-        <Link href="/performa/payroll" className="font-medium text-green-700 hover:underline">
+        <Link href="/performa/payroll" className="font-medium text-brand-700 hover:underline">
           Payroll &amp; Biaya Borong/Bulanan
         </Link>
         .

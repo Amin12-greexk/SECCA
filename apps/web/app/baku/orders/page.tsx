@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { Button } from '@/components/ui/button';
+import { orderStatus } from '@/lib/status-labels';
+import { Badge } from '@/components/ui/badge';
 import {
     Dialog,
     DialogContent,
@@ -35,13 +37,6 @@ import {
 import { Input } from '@/components/ui/input';
 
 type StatusFilter = MitraOrderRequestStatus | 'ALL';
-
-const statusTone: Record<MitraOrderRequestStatus, string> = {
-    REQUESTED: 'bg-amber-50 text-amber-700 border-amber-200',
-    APPROVED: 'bg-blue-50 text-blue-700 border-blue-200',
-    REJECTED: 'bg-red-50 text-red-700 border-red-200',
-    FULFILLED: 'bg-green-50 text-green-700 border-green-200',
-};
 
 function BakuOrdersContent() {
     const toast = useToast();
@@ -103,15 +98,6 @@ function BakuOrdersContent() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [statusFilter, workerFilter]);
 
-    const counts = useMemo(() => {
-        return requests.reduce(
-            (acc, item) => {
-                acc[item.status] += 1;
-                return acc;
-            },
-            { REQUESTED: 0, APPROVED: 0, REJECTED: 0, FULFILLED: 0 } as Record<MitraOrderRequestStatus, number>
-        );
-    }, [requests]);
 
     const sortedRequests = useMemo(() => {
         const statusPriority: Record<MitraOrderRequestStatus, number> = {
@@ -244,13 +230,13 @@ function BakuOrdersContent() {
     };
 
     return (
-        <div className="min-h-[calc(100vh-72px)] bg-gray-50 p-6">
+        <div className="px-4 py-6 sm:px-6">
             <div className="mx-auto max-w-6xl space-y-5">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h1 className="text-2xl font-semibold text-gray-900">Order Mitra</h1>
-                        <p className="text-sm text-gray-600">
-                            Baku memproses antrian order mitra dengan prioritas order dari trainer.
+                        <h1 className="text-xl font-semibold text-gray-900">Order Mitra</h1>
+                        <p className="mt-1 max-w-2xl text-sm text-gray-600">
+                            Order dari trainer diproses lebih dulu.
                         </p>
                     </div>
                     <Button variant="outline" onClick={loadRequests} disabled={loading}>
@@ -258,27 +244,8 @@ function BakuOrdersContent() {
                     </Button>
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
-                        <p className="text-xs text-amber-700">Requested</p>
-                        <p className="text-2xl font-semibold text-amber-800">{counts.REQUESTED}</p>
-                    </div>
-                    <div className="rounded-xl border border-blue-200 bg-blue-50 p-3">
-                        <p className="text-xs text-blue-700">Approved</p>
-                        <p className="text-2xl font-semibold text-blue-800">{counts.APPROVED}</p>
-                    </div>
-                    <div className="rounded-xl border border-red-200 bg-red-50 p-3">
-                        <p className="text-xs text-red-700">Rejected</p>
-                        <p className="text-2xl font-semibold text-red-800">{counts.REJECTED}</p>
-                    </div>
-                    <div className="rounded-xl border border-green-200 bg-green-50 p-3">
-                        <p className="text-xs text-green-700">Fulfilled</p>
-                        <p className="text-2xl font-semibold text-green-800">{counts.FULFILLED}</p>
-                    </div>
-                </div>
-
-                <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-                    <div className="grid gap-3 md:grid-cols-2">
+                <div>
+                    <div className="grid gap-3 sm:grid-cols-2 lg:max-w-2xl">
                         <div className="space-y-1.5">
                             <Label>Status</Label>
                             <Select
@@ -290,10 +257,10 @@ function BakuOrdersContent() {
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="ALL">Semua</SelectItem>
-                                    <SelectItem value="REQUESTED">Requested</SelectItem>
-                                    <SelectItem value="APPROVED">Approved</SelectItem>
-                                    <SelectItem value="REJECTED">Rejected</SelectItem>
-                                    <SelectItem value="FULFILLED">Fulfilled</SelectItem>
+                                    <SelectItem value="REQUESTED">Menunggu</SelectItem>
+                                    <SelectItem value="APPROVED">Disetujui</SelectItem>
+                                    <SelectItem value="REJECTED">Ditolak</SelectItem>
+                                    <SelectItem value="FULFILLED">Terpenuhi</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
@@ -318,11 +285,11 @@ function BakuOrdersContent() {
 
                 <div className="space-y-3">
                     {loading ? (
-                        <div className="rounded-xl border border-dashed border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
+                        <div className="rounded-lg border border-dashed border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
                             Memuat antrian order...
                         </div>
                     ) : requests.length === 0 ? (
-                        <div className="rounded-xl border border-dashed border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
+                        <div className="rounded-lg border border-dashed border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
                             Tidak ada order mitra pada filter ini.
                         </div>
                     ) : (
@@ -331,23 +298,25 @@ function BakuOrdersContent() {
                             return (
                                 <div
                                     key={request.id}
-                                    className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+                                    className="rounded-lg border border-gray-200 bg-white p-4"
                                 >
                                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                                         <div className="space-y-1">
                                             <p className="text-base font-semibold text-gray-900">
-                                                {request.worker?.name ?? 'Belum assign mitra'} - {request.requestedGram} gram
+                                                {request.worker?.name ?? 'Belum assign mitra'}
                                             </p>
                                             <p className="text-xs text-gray-500">
                                                 Diminta oleh {request.requestedBy?.name ?? '-'} •{' '}
                                                 {new Date(request.createdAt).toLocaleString('id-ID')}
                                             </p>
                                             {request.lines && request.lines.length > 0 && (
-                                                <div className="rounded-md border border-gray-200 bg-gray-50 px-2 py-1.5 text-xs text-gray-700">
+                                                <p className="text-sm text-gray-700">
+                                                    <span className="font-medium text-gray-900">{request.requestedGram} gram</span>
+                                                    {': '}
                                                     {request.lines
                                                         .map((line) => `${line.weightGram}g x ${line.lpCount} LP`)
-                                                        .join(' | ')}
-                                                </div>
+                                                        .join(', ')}
+                                                </p>
                                             )}
                                             {request.note && (
                                                 <p className="text-sm text-gray-700">{request.note}</p>
@@ -365,17 +334,9 @@ function BakuOrdersContent() {
                                         </div>
                                         <div className="flex flex-wrap items-center gap-1.5">
                                             {request.requestedBy?.role === 'TRAINER' && (
-                                                <span className="inline-flex rounded-full border border-purple-200 bg-purple-50 px-2.5 py-1 text-[10px] font-semibold text-purple-700">
-                                                    PRIORITAS TRAINER
-                                                </span>
+                                                <Badge>Prioritas trainer</Badge>
                                             )}
-                                            <span
-                                                className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${
-                                                    statusTone[request.status]
-                                                }`}
-                                            >
-                                                {request.status}
-                                            </span>
+                                            <Badge tone={orderStatus(request.status).tone}>{orderStatus(request.status).label}</Badge>
                                         </div>
                                     </div>
 
@@ -387,15 +348,15 @@ function BakuOrdersContent() {
                                                     onClick={() => handleApprove(request)}
                                                     disabled={isBusy}
                                                 >
-                                                    {isBusy ? 'Memproses...' : 'Approve'}
+                                                    {isBusy ? 'Memproses...' : 'Setujui'}
                                                 </Button>
                                                 <Button
                                                     size="sm"
-                                                    variant="destructive"
+                                                    variant="destructive-outline"
                                                     onClick={() => openRejectDialog(request)}
                                                     disabled={isBusy}
                                                 >
-                                                    Reject
+                                                    Tolak
                                                 </Button>
                                             </>
                                         )}
@@ -406,7 +367,7 @@ function BakuOrdersContent() {
                                                 onClick={() => handleFulfill(request)}
                                                 disabled={isBusy}
                                             >
-                                                {isBusy ? 'Memproses...' : 'Mark Fulfilled'}
+                                                {isBusy ? 'Memproses...' : 'Tandai terpenuhi'}
                                             </Button>
                                         )}
                                         {(request.status === 'REQUESTED' || request.status === 'APPROVED') && (
@@ -421,8 +382,8 @@ function BakuOrdersContent() {
                                         )}
                                         <Button
                                             size="sm"
-                                            variant="destructive"
-                                            className="bg-rose-600 hover:bg-rose-700 text-white"
+                                            variant="destructive-outline"
+                                            className="ml-auto"
                                             onClick={() => openDeleteDialog(request)}
                                             disabled={isBusy}
                                         >
@@ -516,12 +477,12 @@ function BakuOrdersContent() {
                     <div className="space-y-2">
                         <p className="text-sm text-gray-700">
                             Apakah Anda yakin ingin menghapus order dari{' '}
-                            <span className="font-bold text-gray-900">
+                            <span className="font-semibold text-gray-900">
                                 {deleteTarget?.requestedBy?.name ?? deleteTarget?.worker?.name ?? 'Mitra'}
                             </span>{' '}
-                            sebesar <span className="font-bold text-gray-900">{deleteTarget?.requestedGram} gram</span>?
+                            sebesar <span className="font-semibold text-gray-900">{deleteTarget?.requestedGram} gram</span>?
                         </p>
-                        <p className="text-xs text-rose-600 font-medium">
+                        <p className="text-sm text-red-700">
                             Tindakan ini akan menghapus order dan antrian terkait secara permanen.
                         </p>
                     </div>

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Save } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -120,13 +120,13 @@ function MitraAddContent() {
     };
 
     return (
-        <div className="min-h-[calc(100vh-72px)] bg-gray-50 p-4 md:p-6">
-            <div className="mx-auto max-w-3xl space-y-4">
+        <div className="px-4 py-6 sm:px-6">
+            <div className="mx-auto max-w-3xl space-y-5">
                 <div className="flex items-start justify-between gap-3">
                     <div>
-                        <h1 className="text-xl font-semibold text-gray-900 md:text-2xl">Tambah Mitra</h1>
-                        <p className="text-sm text-gray-600">
-                            Input data mitra operasional. Kapasitas order dihitung otomatis dari data setoran.
+                        <h1 className="text-xl font-semibold text-gray-900">Tambah Mitra</h1>
+                        <p className="mt-1 max-w-2xl text-sm text-gray-600">
+                            Kapasitas order dihitung otomatis dari data setoran.
                         </p>
                     </div>
                     <Link href="/mitra/list">
@@ -137,7 +137,7 @@ function MitraAddContent() {
                     </Link>
                 </div>
 
-                <form onSubmit={handleSubmit} className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm md:p-6">
+                <form onSubmit={handleSubmit} className="rounded-lg border border-gray-200 bg-white p-4 md:p-6">
                     <div className="grid gap-4 md:grid-cols-2">
                         <div className="space-y-1.5 md:col-span-2">
                             <Label htmlFor="mitra-name">Nama Mitra</Label>
@@ -213,8 +213,7 @@ function MitraAddContent() {
                             </Button>
                         </Link>
                         <Button type="submit" disabled={submitting} className="gap-2">
-                            <Save className="h-4 w-4" />
-                            {submitting ? 'Menyimpan...' : 'Simpan Mitra'}
+                                                        {submitting ? 'Menyimpan...' : 'Simpan Mitra'}
                         </Button>
                     </div>
                 </form>

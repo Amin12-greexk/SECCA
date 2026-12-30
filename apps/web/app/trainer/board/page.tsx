@@ -3,18 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '@/lib/auth/AuthContext';
 import ProtectedRoute from '@/components/ProtectedRoute';
-import PageTransition from '@/components/animations/PageTransition';
-import StaggerCards from '@/components/animations/StaggerCards';
-import LoadingCircle from '@/components/LoadingCircle';
 import { useToast } from '@/lib/toast';
 import {
     ChevronLeft,
     ChevronRight,
-    Clock3,
-    Grid3X3,
-    PackageOpen,
-    Search,
-} from 'lucide-react';
+    } from 'lucide-react';
 import type {
     WorkOrderBoard,
     MitraWorkCard,
@@ -41,6 +34,10 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
+import Link from 'next/link';
+import { Input } from '@/components/ui/input';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Badge } from '@/components/ui/badge';
 
 const formatCardDate = (value: string | null) =>
     value
@@ -66,28 +63,22 @@ const getCardAgeInfo = (card: MitraWorkCard) => {
     if (days <= 1) {
         return {
             days,
-            tone: 'border-emerald-300 bg-emerald-50/70 text-slate-900',
-            dot: 'bg-emerald-500',
-            badge: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-            label: '1 Hari',
+            tone: 'brand' as const,
+            label: '1 hari',
         };
     }
     if (days === 2) {
         return {
             days,
-            tone: 'border-amber-300 bg-amber-50/80 text-slate-900',
-            dot: 'bg-amber-500',
-            badge: 'bg-amber-100 text-amber-800 border-amber-200',
-            label: '2 Hari',
+            tone: 'warning' as const,
+            label: '2 hari',
         };
     }
     // >= 3 hari
     return {
         days,
-        tone: 'border-red-400 bg-red-50/90 text-slate-900',
-        dot: 'bg-red-500 animate-pulse',
-        badge: 'bg-red-100 text-red-800 border-red-200',
-        label: `${days} Hari`,
+        tone: 'danger' as const,
+        label: `${days} hari`,
     };
 };
 
@@ -215,165 +206,114 @@ function TrainerBoardContent() {
         fetchBoard();
     }, [fetchBoard]);
 
+    const lateCount = useMemo(
+        () => (board?.cards ?? []).filter((card) => getCardAgeInfo(card).days >= 3).length,
+        [board?.cards],
+    );
+
     if (!user) return null;
 
     return (
-        <PageTransition className="space-y-6">
+        <div className="space-y-5">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Proses Pengerjaan</h1>
-                    <p className="text-sm text-gray-500 mt-1">Pantau seluruh LP mitra dari proses produksi sampai siap setor</p>
+                    <h1 className="text-xl font-semibold text-gray-900">Proses Pengerjaan</h1>
+                    <p className="mt-1 max-w-2xl text-sm text-gray-600">LP yang sedang dikerjakan mitra sampai siap setor.</p>
                 </div>
-                <a
-                    href="/trainer/orders"
-                    className="inline-flex items-center gap-1 text-sm text-green-600 hover:text-green-700 hover:underline font-medium"
-                >
-                    + Buat Order Baru
-                </a>
+                <Button asChild size="sm" className="self-start">
+                    <Link href="/trainer/orders">Buat order</Link>
+                </Button>
             </div>
 
             {/* Loading */}
             {loading && (
-                <div className="flex justify-center py-12">
-                    <LoadingCircle size="lg" />
-                </div>
+                <p role="status" className="py-12 text-center text-sm text-gray-600">Memuat LP...</p>
             )}
 
-            {/* Empty state */}
             {!loading && (!board?.cards || board.cards.length === 0) && (
-                <div className="text-center py-16 bg-white border border-gray-200 rounded-lg">
-                    <div className="text-4xl mb-3">📋</div>
-                    <h3 className="font-semibold text-gray-700">Tidak ada pekerjaan LP aktif</h3>
-                    <p className="text-sm text-gray-500 mt-1">
-                        Belum ada LP aktif untuk seluruh mitra pekerja saat ini.
-                    </p>
-                </div>
-            )}
-
-            {/* Summary indicator legend */}
-            {!loading && board?.cards && board.cards.length > 0 && (
-                <div className="bg-white border border-gray-200 rounded-lg p-3 flex flex-wrap items-center justify-between gap-4 text-xs card-hover">
-                    <div className="flex items-center gap-3">
-                        <span className="text-gray-500">Total LP Aktif:</span>
-                        <span className="font-bold text-teal-700 text-sm">
-                            {board.cards.length}
-                        </span>
-                    </div>
-
-                    <div className="flex items-center gap-3 text-[11px]">
-                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border bg-emerald-50 border-emerald-200 text-emerald-800 font-medium">
-                            <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                            1 Hari (Baru)
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border bg-amber-50 border-amber-200 text-amber-800 font-medium">
-                            <span className="h-2 w-2 rounded-full bg-amber-500" />
-                            2 Hari
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border bg-red-50 border-red-200 text-red-800 font-medium">
-                            <span className="h-2 w-2 rounded-full bg-red-500" />
-                            &gt;= 3 Hari (Terlambat)
-                        </span>
-                    </div>
-                </div>
+                <EmptyState
+                    className="rounded-lg border border-gray-200 bg-white"
+                    title="Tidak ada LP yang sedang dikerjakan"
+                />
             )}
 
             {/* Card board */}
             {!loading && board?.cards && board.cards.length > 0 && (
                 <div ref={cardsTopRef} className="scroll-mt-24 space-y-4">
-                    <div className="flex flex-wrap items-center justify-center gap-2 border-b border-slate-200 pb-4">
-                        <button type="button" className="inline-flex h-9 w-10 items-center justify-center rounded-md bg-emerald-600 text-white shadow-sm" title="Tampilan kartu">
-                            <Grid3X3 className="h-4 w-4" />
-                        </button>
-                        <div className="flex h-9 w-full max-w-sm overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm focus-within:border-emerald-500">
-                            <input
-                                value={cardSearch}
-                                onChange={(event) => {
-                                    setCardSearch(event.target.value);
-                                    setPage(1);
-                                }}
-                                placeholder="Cari Nama Atau ID"
-                                className="min-w-0 flex-1 px-3 text-xs text-slate-700 outline-none placeholder:text-slate-400"
-                            />
-                            <button type="button" className="inline-flex w-10 items-center justify-center bg-emerald-600 text-white" title="Cari">
-                                <Search className="h-4 w-4" />
-                            </button>
-                        </div>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <Input
+                            type="search"
+                            aria-label="Cari nama atau ID"
+                            value={cardSearch}
+                            onChange={(event) => {
+                                setCardSearch(event.target.value);
+                                setPage(1);
+                            }}
+                            placeholder="Cari nama atau ID"
+                            className="sm:w-72"
+                        />
+                        <p className="text-sm text-gray-600">
+                            <span className="font-semibold text-gray-900">{board.cards.length} LP aktif</span>
+                            {lateCount > 0 ? `, ${lateCount} sudah 3 hari atau lebih` : ''}
+                        </p>
                     </div>
 
                     {visibleCards.length === 0 ? (
-                        <div className="rounded-lg border border-dashed border-slate-300 bg-white p-12 text-center text-sm text-slate-500">
+                        <div className="rounded-lg border border-gray-200 bg-white p-10 text-center text-sm text-gray-600">
                             LP tidak ditemukan.
                         </div>
                     ) : (
-                        <StaggerCards className="flex flex-wrap gap-3" triggerKey={`cards-${visibleCards.length}-${currentPage}-${pageSize}`}>
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                             {pageCards.map((card) => {
                                 const ageInfo = getCardAgeInfo(card);
                                 return (
-                                    <article key={card.id} className={`w-[260px] flex flex-col justify-between rounded-lg border p-3 shadow-sm transition-all hover:shadow-md ${ageInfo.tone}`}>
-                                        <div>
-                                            {/* Header: LP number + age badge */}
-                                            <div className="flex items-center justify-between gap-1 pb-1.5 border-b border-black/5">
-                                                <h2 className="text-xs font-bold text-slate-950 truncate" title={card.lpNumber}>
-                                                    {card.lpNumber}
-                                                </h2>
-                                                <span className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold border whitespace-nowrap ${ageInfo.badge}`}>
-                                                    <span className={`h-1.5 w-1.5 rounded-full ${ageInfo.dot}`} />
-                                                    {ageInfo.label}
-                                                </span>
+                                    <article key={card.id} className="flex flex-col rounded-lg border border-gray-200 bg-white p-4 text-sm">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <h2 className="truncate font-semibold text-gray-900" title={card.lpNumber}>
+                                                {card.lpNumber}
+                                            </h2>
+                                            <Badge tone={ageInfo.tone}>{ageInfo.label}</Badge>
+                                        </div>
+                                        <p className="mt-1 truncate text-gray-900">{card.workerName}</p>
+                                        <dl className="mt-2 space-y-1 text-gray-600">
+                                            <div className="flex justify-between gap-2">
+                                                <dt>ID stok</dt>
+                                                <dd className="truncate text-gray-900">{card.stockId ?? '-'}</dd>
                                             </div>
-
-                                            {/* Worker name prominent */}
-                                            <p className="mt-2 text-sm font-bold text-gray-900 truncate">{card.workerName}</p>
-
-                                            {/* Details */}
-                                            <dl className="mt-1.5 space-y-0.5 text-[11px]">
-                                                <div className="flex justify-between gap-2">
-                                                    <dt className="text-slate-500">ID Stok</dt>
-                                                    <dd className="font-semibold text-teal-700 truncate">{card.stockId ?? '-'}</dd>
-                                                </div>
-                                                <div className="flex justify-between gap-2">
-                                                    <dt className="flex items-center gap-0.5 text-slate-500">
-                                                        <Clock3 className="h-3 w-3" /> Tgl Kerja
-                                                    </dt>
-                                                    <dd className="font-semibold text-slate-900">{formatCardDate(card.workDate)}</dd>
-                                                </div>
-                                                <div className="flex justify-between gap-2">
-                                                    <dt className="flex items-center gap-0.5 text-slate-500">
-                                                        <PackageOpen className="h-3 w-3" /> Grade
-                                                    </dt>
-                                                    <dd className="truncate text-right font-semibold text-slate-900">{formatCardGrade(card)}</dd>
-                                                </div>
-                                            </dl>
-                                        </div>
-
-                                        {/* Cancel Order */}
-                                        <div className="mt-2 pt-1.5 border-t border-slate-200/60 flex items-center justify-end">
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    setCancelDialog({
-                                                        open: true,
-                                                        workOrderId: card.workOrderId,
-                                                        workerName: card.workerName,
-                                                        itemCount: 1,
-                                                    });
-                                                    loadWorkers();
-                                                }}
-                                                className="text-xs font-semibold text-red-500 hover:text-red-700 transition-colors"
-                                            >
-                                                Cancel Order
-                                            </button>
-                                        </div>
+                                            <div className="flex justify-between gap-2">
+                                                <dt>Tgl kerja</dt>
+                                                <dd className="tabular-nums text-gray-900">{formatCardDate(card.workDate)}</dd>
+                                            </div>
+                                            <div className="flex justify-between gap-2">
+                                                <dt>Grade</dt>
+                                                <dd className="truncate text-gray-900">{formatCardGrade(card)}</dd>
+                                            </div>
+                                        </dl>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setCancelDialog({
+                                                    open: true,
+                                                    workOrderId: card.workOrderId,
+                                                    workerName: card.workerName,
+                                                    itemCount: 1,
+                                                });
+                                                loadWorkers();
+                                            }}
+                                            className="-mb-2 -mr-2 mt-1 min-h-9 self-end rounded-md px-2 text-sm text-red-700 hover:bg-red-50"
+                                        >
+                                            Batalkan order
+                                        </button>
                                     </article>
                                 );
                             })}
-                        </StaggerCards>
+                        </div>
                     )}
 
                     {/* Paginasi */}
                     {visibleCards.length > 0 && (
-                        <div className="flex flex-col items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white p-3 text-xs text-slate-600 sm:flex-row">
+                        <div className="flex flex-col items-center justify-between gap-3 text-sm text-gray-600 sm:flex-row">
                             <div className="flex flex-wrap items-center justify-center gap-3">
                                 <span>
                                     Menampilkan {pageStart + 1}–{pageStart + pageCards.length} dari {visibleCards.length} LP
@@ -386,7 +326,7 @@ function TrainerBoardContent() {
                                             setPageSize(Number(event.target.value));
                                             setPage(1);
                                         }}
-                                        className="h-8 rounded-md border border-slate-200 bg-white px-2 outline-none focus:border-emerald-500"
+                                        className="h-8 rounded-md border border-gray-200 bg-white px-2 outline-none focus:border-brand-600"
                                     >
                                         {PAGE_SIZE_OPTIONS.map((size) => (
                                             <option key={size} value={size}>
@@ -402,14 +342,14 @@ function TrainerBoardContent() {
                                     type="button"
                                     onClick={() => goToPage(currentPage - 1)}
                                     disabled={currentPage === 1}
-                                    className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 hover:border-emerald-400 disabled:cursor-not-allowed disabled:opacity-40"
+                                    className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-gray-200 hover:border-brand-400 disabled:cursor-not-allowed disabled:opacity-40"
                                     aria-label="Halaman sebelumnya"
                                 >
                                     <ChevronLeft className="h-4 w-4" />
                                 </button>
                                 {getPageItems(currentPage, totalPages).map((item, index) =>
                                     item === 'gap' ? (
-                                        <span key={`gap-${index}`} className="px-1 text-slate-400">
+                                        <span key={`gap-${index}`} className="px-1 text-gray-500">
                                             …
                                         </span>
                                     ) : (
@@ -418,7 +358,7 @@ function TrainerBoardContent() {
                                             type="button"
                                             onClick={() => goToPage(item)}
                                             aria-current={item === currentPage ? 'page' : undefined}
-                                            className={`h-8 min-w-8 rounded-md border px-2 font-semibold ${item === currentPage ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-200 hover:border-emerald-400'}`}
+                                            className={`h-9 min-w-9 rounded-md border px-2 font-medium ${item === currentPage ? 'border-brand-600 bg-brand-700 text-white' : 'border-gray-200 hover:border-brand-400'}`}
                                         >
                                             {item}
                                         </button>
@@ -428,7 +368,7 @@ function TrainerBoardContent() {
                                     type="button"
                                     onClick={() => goToPage(currentPage + 1)}
                                     disabled={currentPage === totalPages}
-                                    className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 hover:border-emerald-400 disabled:cursor-not-allowed disabled:opacity-40"
+                                    className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-gray-200 hover:border-brand-400 disabled:cursor-not-allowed disabled:opacity-40"
                                     aria-label="Halaman berikutnya"
                                 >
                                     <ChevronRight className="h-4 w-4" />
@@ -443,24 +383,24 @@ function TrainerBoardContent() {
               <Dialog open={cancelDialog.open} onOpenChange={(open) => !open && setCancelDialog(null)}>
                 <DialogContent className="sm:max-w-md">
                   <DialogHeader>
-                    <DialogTitle>Cancel Order</DialogTitle>
+                    <DialogTitle>Batalkan order</DialogTitle>
                     <DialogDescription>
-                      Cancel semua {cancelDialog.itemCount} LP dari order {cancelDialog.workerName}?
+                      {cancelDialog.itemCount} LP milik {cancelDialog.workerName} akan dilepas. Mau diapakan LP-nya?
                     </DialogDescription>
                   </DialogHeader>
                   <div className="space-y-4">
                     <div className="flex gap-3">
                       <button
                         onClick={() => setCancelMode('return')}
-                        className={`flex-1 rounded-lg border-2 p-3 text-sm font-medium transition ${cancelMode === 'return' ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-gray-200 text-gray-600 hover:border-gray-300'}`}
+                        className={`flex-1 rounded-md border p-3 text-sm font-medium transition ${cancelMode === 'return' ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-gray-200 text-gray-600 hover:border-gray-300'}`}
                       >
-                        Kembalikan ke Rak
+                        Kembalikan ke rak
                       </button>
                       <button
                         onClick={() => { setCancelMode('reassign'); loadWorkers(); }}
-                        className={`flex-1 rounded-lg border-2 p-3 text-sm font-medium transition ${cancelMode === 'reassign' ? 'border-green-500 bg-green-50 text-green-700' : 'border-gray-200 text-gray-600 hover:border-gray-300'}`}
+                        className={`flex-1 rounded-md border p-3 text-sm font-medium transition ${cancelMode === 'reassign' ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-gray-200 text-gray-600 hover:border-gray-300'}`}
                       >
-                        Reassign ke Mitra Lain
+                        Pindahkan ke mitra lain
                       </button>
                     </div>
                     {cancelMode === 'reassign' && (
@@ -482,20 +422,20 @@ function TrainerBoardContent() {
                   </div>
                   <DialogFooter>
                     <Button variant="outline" onClick={() => setCancelDialog(null)} disabled={canceling}>
-                      Batal
+                      Kembali
                     </Button>
                     <Button
                       variant="destructive"
                       onClick={handleCancelOrder}
                       disabled={canceling || (cancelMode === 'reassign' && !reassignWorkerId)}
                     >
-                      {canceling ? 'Processing...' : 'Konfirmasi Cancel'}
+                      {canceling ? 'Memproses...' : 'Batalkan order'}
                     </Button>
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
             )}
-        </PageTransition>
+        </div>
     );
 }
 
@@ -504,7 +444,7 @@ function TrainerBoardContent() {
 export default function TrainerBoardPage() {
     return (
         <ProtectedRoute>
-            <div className="p-6 md:p-8">
+            <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
                 <TrainerBoardContent />
             </div>
         </ProtectedRoute>

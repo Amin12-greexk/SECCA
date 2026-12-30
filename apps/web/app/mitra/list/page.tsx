@@ -2,9 +2,11 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { LoaderCircle, RefreshCw, UserPlus } from 'lucide-react';
+import { RefreshCw, UserPlus } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { Button } from '@/components/ui/button';
+import { Badge, type BadgeTone } from '@/components/ui/badge';
+import { StatStrip } from '@/components/ui/stat-strip';
 import { Input } from '@/components/ui/input';
 import {
     Select,
@@ -20,18 +22,12 @@ import { getTrainerOrderWorkers, type TrainerWorkerOrderCandidate } from '@/lib/
 type StatusFilter = 'MY_MITRA' | 'ALL' | 'ELIGIBLE' | 'BUSY' | 'UNASSIGNED';
 type StatusInfo = {
     label: string;
-    className: string;
-    spinning?: boolean;
+    tone: BadgeTone;
 };
 
 function StatusBadge({ status }: { status: StatusInfo }) {
     return (
-        <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium ${status.className}`}
-        >
-            {status.spinning ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : null}
-            {status.label}
-        </span>
+        <Badge tone={status.tone}>{status.label}</Badge>
     );
 }
 
@@ -131,36 +127,35 @@ function MitraListContent() {
         if (worker.isOrderEligible) {
             return {
                 label: 'Siap Diorder',
-                className: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+                tone: 'brand',
             } satisfies StatusInfo;
         }
         if (worker.hasActiveWorkOrder) {
             return {
                 label: 'Sedang Produksi',
-                className: 'border-amber-200 bg-amber-50 text-amber-700',
-                spinning: true,
+                tone: 'info',
             } satisfies StatusInfo;
         }
         if (worker.pendingOrderCount > 0) {
             return {
                 label: 'Order Pending',
-                className: 'border-blue-200 bg-blue-50 text-blue-700',
+                tone: 'warning',
             } satisfies StatusInfo;
         }
         return {
             label: 'Menunggu',
-            className: 'border-gray-200 bg-gray-50 text-gray-600',
+            tone: 'neutral',
         } satisfies StatusInfo;
     };
 
     return (
-        <div className="min-h-[calc(100vh-72px)] bg-gray-50 p-4 md:p-6">
+        <div className="px-4 py-6 sm:px-6">
             <div className="mx-auto max-w-6xl space-y-4 md:space-y-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                        <h1 className="text-xl font-semibold text-gray-900 md:text-2xl">Daftar Mitra Binaan</h1>
-                        <p className="text-sm text-gray-600">
-                            Pantau status kesiapan order tiap mitra secara cepat.
+                        <h1 className="text-xl font-semibold text-gray-900">Daftar Mitra Binaan</h1>
+                        <p className="mt-1 max-w-2xl text-sm text-gray-600">
+                            Kesiapan order dan setoran tiap mitra.
                         </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -177,41 +172,25 @@ function MitraListContent() {
                     </div>
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
-                    <div className="rounded-xl border border-gray-200 bg-white p-3">
-                        <p className="text-xs text-gray-500">Total Mitra</p>
-                        <p className="text-2xl font-semibold text-gray-900">{stats.total}</p>
-                    </div>
-                    <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
-                        <p className="text-xs text-emerald-700">Siap Diorder</p>
-                        <p className="text-2xl font-semibold text-emerald-800">{stats.ready}</p>
-                    </div>
-                    <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
-                        <p className="text-xs text-amber-700">Sedang Proses / Pending</p>
-                        <p className="text-2xl font-semibold text-amber-800">{stats.busy}</p>
-                    </div>
-                    <div className="rounded-xl border border-blue-200 bg-blue-50 p-3">
-                        <p className="text-xs text-blue-700">Belum Assign Pengawas</p>
-                        <p className="text-2xl font-semibold text-blue-800">{stats.unassigned}</p>
-                    </div>
-                    <div className="rounded-xl border border-violet-200 bg-violet-50 p-3">
-                        <p className="text-xs text-violet-700">Setoran Minggu Ini</p>
-                        <p className="text-2xl font-semibold text-violet-800">
-                            {stats.currentWeekTotalGram.toLocaleString('id-ID')} gr
-                        </p>
-                    </div>
-                    <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-3">
-                        <p className="text-xs text-indigo-700">Rekap Bulan Ini</p>
-                        <p className="text-lg font-semibold text-indigo-900">
-                            {stats.monthlyTotalGram.toLocaleString('id-ID')} gr
-                        </p>
-                        <p className="text-xs text-indigo-700">
-                            Rata2/minggu: {stats.avgWeeklyPerWorkerGram.toLocaleString('id-ID', { maximumFractionDigits: 2 })} gr/mitra
-                        </p>
-                    </div>
-                </div>
+                <StatStrip
+                    items={[
+                        { label: 'Siap diorder', value: stats.ready, hint: `dari ${stats.total} mitra` },
+                        { label: 'Sedang proses / pending', value: stats.busy },
+                        {
+                            label: 'Belum ada pengawas',
+                            value: stats.unassigned,
+                            tone: stats.unassigned > 0 ? 'warning' : 'default',
+                        },
+                        { label: 'Setoran minggu ini', value: `${stats.currentWeekTotalGram.toLocaleString('id-ID')} gr` },
+                        {
+                            label: 'Setoran bulan ini',
+                            value: `${stats.monthlyTotalGram.toLocaleString('id-ID')} gr`,
+                            hint: `rata-rata ${stats.avgWeeklyPerWorkerGram.toLocaleString('id-ID', { maximumFractionDigits: 0 })} gr/mitra per minggu`,
+                        },
+                    ]}
+                />
 
-                <div className="rounded-xl border border-gray-200 bg-white p-4">
+                <div className="rounded-lg border border-gray-200 bg-white p-4">
                     <div className="grid gap-3 md:grid-cols-[1fr_220px]">
                         <div className="space-y-1.5">
                             <p className="text-xs font-medium text-gray-600">Cari Mitra</p>
@@ -236,23 +215,23 @@ function MitraListContent() {
                             </Select>
                         </div>
                     </div>
-                    <p className="mt-3 text-xs text-gray-500">
-                        Status dipakai untuk cek kesiapan order: <b>Siap Diorder</b> berarti tidak ada order pending dan tidak ada LP aktif.
+                    <p className="mt-3 text-xs text-gray-600">
+                        Siap Diorder: tidak ada order pending dan tidak ada LP aktif.
                     </p>
                 </div>
 
                 <div className="space-y-3 md:hidden">
                     {loading ? (
-                        <div className="rounded-xl border border-dashed border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
+                        <div className="rounded-lg border border-dashed border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
                             Memuat daftar mitra...
                         </div>
                     ) : filteredWorkers.length === 0 ? (
-                        <div className="rounded-xl border border-dashed border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
+                        <div className="rounded-lg border border-dashed border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
                             Tidak ada data mitra untuk filter ini.
                         </div>
                     ) : (
                         filteredWorkers.map((worker) => (
-                            <div key={worker.id} className="rounded-xl border border-gray-200 bg-white p-4">
+                            <div key={worker.id} className="rounded-lg border border-gray-200 bg-white p-4">
                                 {(() => {
                                     const status = getStatusInfo(worker);
                                     return (
@@ -274,7 +253,7 @@ function MitraListContent() {
                                         Bulan ini: {(worker.capacityStats?.monthlyDryInGram ?? 0).toLocaleString('id-ID')} gr
                                     </div>
                                     <div>
-                                        Rata2/minggu: {(worker.capacityStats?.avgWeeklyDryInGram ?? 0).toLocaleString('id-ID')} gr
+                                        Rata-rata/minggu: {(worker.capacityStats?.avgWeeklyDryInGram ?? 0).toLocaleString('id-ID')} gr
                                     </div>
                                     <div className="col-span-2">Pengawas: {worker.trainer?.name ?? 'Belum assign'}</div>
                                 </div>
@@ -283,14 +262,16 @@ function MitraListContent() {
                     )}
                 </div>
 
-                <div className="hidden overflow-hidden rounded-xl border border-gray-200 bg-white md:block">
+                <div className="hidden overflow-hidden rounded-lg border border-gray-200 bg-white md:block">
                     <div className="max-h-[65vh] overflow-auto">
                         <table className="w-full text-sm">
-                            <thead className="sticky top-0 bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+                            <thead className="sticky top-0 bg-gray-50 text-xs text-gray-500">
                                 <tr>
                                     <th className="px-3 py-2 text-left">Mitra</th>
                                     <th className="px-3 py-2 text-left">PIN</th>
-                                    <th className="px-3 py-2 text-left">Rekap Kapasitas Aktual</th>
+                                    <th className="px-3 py-2 text-right">Minggu ini</th>
+                                    <th className="px-3 py-2 text-right">Bulan ini</th>
+                                    <th className="px-3 py-2 text-right">Rata-rata/minggu</th>
                                     <th className="px-3 py-2 text-left">Pengawas</th>
                                     <th className="px-3 py-2 text-left">Status</th>
                                 </tr>
@@ -298,13 +279,13 @@ function MitraListContent() {
                             <tbody className="divide-y divide-gray-100">
                                 {loading ? (
                                     <tr>
-                                        <td colSpan={5} className="px-3 py-8 text-center text-sm text-gray-500">
+                                        <td colSpan={7} className="px-3 py-8 text-center text-sm text-gray-500">
                                             Memuat daftar mitra...
                                         </td>
                                     </tr>
                                 ) : filteredWorkers.length === 0 ? (
                                     <tr>
-                                        <td colSpan={5} className="px-3 py-8 text-center text-sm text-gray-500">
+                                        <td colSpan={7} className="px-3 py-8 text-center text-sm text-gray-500">
                                             Tidak ada data mitra untuk filter ini.
                                         </td>
                                     </tr>
@@ -316,15 +297,9 @@ function MitraListContent() {
                                                 <p className="text-xs text-gray-500">{worker.code ?? worker.id.slice(0, 8)}</p>
                                             </td>
                                             <td className="px-3 py-2 text-gray-700">{worker.pin ?? '-'}</td>
-                                            <td className="px-3 py-2 text-gray-700">
-                                                <div className="text-xs text-gray-700">
-                                                    <p>Minggu ini: {(worker.capacityStats?.currentWeekDryInGram ?? 0).toLocaleString('id-ID')} gr</p>
-                                                    <p>Bulan ini: {(worker.capacityStats?.monthlyDryInGram ?? 0).toLocaleString('id-ID')} gr</p>
-                                                    <p className="text-gray-500">
-                                                        Rata2/minggu: {(worker.capacityStats?.avgWeeklyDryInGram ?? 0).toLocaleString('id-ID')} gr
-                                                    </p>
-                                                </div>
-                                            </td>
+                                            <td className="px-3 py-2 text-right tabular-nums text-gray-900">{(worker.capacityStats?.currentWeekDryInGram ?? 0).toLocaleString('id-ID')} gr</td>
+                                            <td className="px-3 py-2 text-right tabular-nums text-gray-900">{(worker.capacityStats?.monthlyDryInGram ?? 0).toLocaleString('id-ID')} gr</td>
+                                            <td className="px-3 py-2 text-right tabular-nums text-gray-700">{(worker.capacityStats?.avgWeeklyDryInGram ?? 0).toLocaleString('id-ID')} gr</td>
                                             <td className="px-3 py-2 text-gray-700">{worker.trainer?.name ?? 'Belum assign'}</td>
                                             <td className="px-3 py-2">
                                                 {(() => {

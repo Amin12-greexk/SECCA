@@ -142,26 +142,26 @@ function RoomsContent() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-72px)] bg-gray-50 p-6">
-      <div className="mx-auto max-w-5xl space-y-6">
+    <div className="px-4 py-6 sm:px-6">
+      <div className="mx-auto max-w-5xl space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-semibold text-gray-900">Manajemen Ruang Produksi</h1>
-            <p className="text-sm text-gray-600">
-              Kelola daftar ruang produksi Pabrik atau Miniplant.
+            <h1 className="text-xl font-semibold text-gray-900">Manajemen Ruang Produksi</h1>
+            <p className="mt-1 max-w-2xl text-sm text-gray-600">
+              Ruang di pabrik atau miniplant.
             </p>
           </div>
           <Button onClick={() => setAddOpen(true)}>
-            <Plus className="mr-2 h-4 w-4" />
+            <Plus className="h-4 w-4" />
             Tambah Ruang
           </Button>
         </div>
 
-        <div className="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+        <div className="rounded-lg border border-gray-200 bg-white overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
+                <tr className="border-b border-gray-200 bg-gray-50 text-left text-xs text-gray-600">
                   <th className="px-4 py-3">Kode</th>
                   <th className="px-4 py-3">Nama</th>
                   <th className="px-4 py-3">Tipe</th>
@@ -187,16 +187,14 @@ function RoomsContent() {
                       <td className="px-4 py-3 font-medium text-gray-900">{room.code}</td>
                       <td className="px-4 py-3">{room.name}</td>
                       <td className="px-4 py-3">
-                        <span className={`inline-flex items-center rounded-full px-2 py-1 text-xs font-medium ring-1 ring-inset ${room.type === 'FACTORY' ? 'bg-blue-50 text-blue-700 ring-blue-700/10' : 'bg-purple-50 text-purple-700 ring-purple-700/10'}`}>
-                          {room.type}
-                        </span>
+                        {room.type === 'FACTORY' ? 'Pabrik' : 'Miniplant'}
                       </td>
                       <td className="px-4 py-3 text-right">
                         <div className="flex justify-end gap-2">
-                          <Button variant="outline" size="sm" onClick={() => openEdit(room)} className="h-8 w-8 p-0">
-                            <Edit className="h-4 w-4 text-gray-500" />
+                          <Button variant="outline" size="sm" onClick={() => openEdit(room)} className="h-9 w-9 p-0" aria-label={`Edit ${room.name}`}>
+                            <Edit className="h-4 w-4" />
                           </Button>
-                          <Button variant="outline" size="sm" onClick={() => handleDelete(room)} className="h-8 w-8 p-0 hover:bg-red-50 hover:text-red-600">
+                          <Button variant="outline" size="sm" onClick={() => handleDelete(room)} className="h-9 w-9 p-0 text-red-700 hover:bg-red-50" aria-label={`Hapus ${room.name}`}>
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>

@@ -93,7 +93,7 @@ export default function RecordDialog({
                 <DialogHeader>
                     <DialogTitle>{target?.id ? 'Ubah presensi' : 'Tambah presensi'}</DialogTitle>
                     <DialogDescription>
-                        {target ? `${target.name} (${target.pin}) • ${longDate(target.date)}` : ''}
+                        {target ? `${target.name} (${target.pin}), ${longDate(target.date)}` : ''}
                     </DialogDescription>
                 </DialogHeader>
 
@@ -129,7 +129,7 @@ export default function RecordDialog({
                             </select>
                         </label>
                     ) : null}
-                    <p className="col-span-2 text-xs text-gray-400">
+                    <p className="col-span-2 text-xs text-gray-500">
                         Catatan yang diubah di sini tidak akan ditimpa kalau file presensi diunggah ulang.
                     </p>
                 </div>
@@ -162,7 +162,7 @@ export default function RecordDialog({
                             type="button"
                             disabled={busy}
                             onClick={save}
-                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50"
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-50"
                         >
                             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                             Simpan

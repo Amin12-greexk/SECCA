@@ -5,10 +5,11 @@ import { useRouter } from 'next/navigation';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { Check, ChevronsUpDown, Loader2, PackageCheck } from 'lucide-react';
+import { Check, ChevronsUpDown, Loader2 } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import Alert from '@/components/Alert';
 import { Button } from '@/components/ui/button';
+import { PageHeader } from '@/components/ui/page-header';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -120,25 +121,16 @@ function TerimaBakuContent() {
     }
 
     return (
-        <div className="min-h-[calc(100vh-72px)] bg-green-50 py-10 px-4">
-            <div className="mx-auto max-w-5xl">
-                <div className="mb-8 flex flex-col gap-3">
-                    <div className="flex items-center gap-4">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-green-600/10">
-                            <PackageCheck className="h-6 w-6 text-green-700" />
-                        </div>
-                        <div>
-                            <h1 className="text-3xl font-semibold text-gray-900">Penerimaan Bahan Baku</h1>
-                            <p className="text-sm text-gray-600">
-                                Catat penerimaan bahan baku. Data akan tersimpan di Stock Asal untuk cetak kartu.
-                            </p>
-                        </div>
-                    </div>
-                </div>
+        <div className="px-4 py-6 sm:px-6">
+            <div className="mx-auto max-w-3xl space-y-5">
+                <PageHeader
+                    title="Penerimaan Bahan Baku"
+                    description="Data tersimpan di Stock Asal. Kartu dicetak dari sana."
+                />
 
-                <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+                <div className="rounded-lg border border-gray-200 bg-white p-4 sm:p-5">
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                        <div className="grid gap-6 md:grid-cols-2">
+                        <div className="grid gap-4 md:grid-cols-2 md:gap-6">
                             <div className="space-y-4">
                                 <div className="space-y-2">
                                     <Label>Supplier</Label>
@@ -153,15 +145,15 @@ function TerimaBakuContent() {
                                                     type="button"
                                                     variant="outline"
                                                     role="combobox"
-                                                    className="w-full justify-between"
+                                                    className="w-full justify-between font-normal"
                                                 >
                                                     {selectedSupplier ? selectedSupplier.name : 'Pilih supplier'}
                                                     <ChevronsUpDown className="h-4 w-4 opacity-60" />
                                                 </Button>
                                             </PopoverTrigger>
-                                            <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                                            <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0">
                                                 <Command>
-                                                    <CommandInput />
+                                                    <CommandInput placeholder="Cari supplier" />
                                                     <CommandList>
                                                         <CommandEmpty>Supplier tidak ditemukan.</CommandEmpty>
                                                         <CommandGroup>
@@ -223,7 +215,7 @@ function TerimaBakuContent() {
 
                             <div className="space-y-4">
                                 <div className="space-y-2">
-                                    <Label>Berat Timbang Ulang</Label>
+                                    <Label>Berat Timbang Ulang (gram)</Label>
                                     <Input
                                         type="number"
                                         min={0.1}
@@ -285,10 +277,7 @@ function TerimaBakuContent() {
                             </Alert>
                         )}
 
-                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                            <p className="text-xs text-gray-500">
-                                Data akan tersimpan di Stock Asal. Anda dapat mencetak kartu dari halaman Stock Asal.
-                            </p>
+                        <div className="flex flex-col sm:items-end">
                             <Button type="submit" disabled={form.formState.isSubmitting}>
                                 {form.formState.isSubmitting ? (
                                     <>

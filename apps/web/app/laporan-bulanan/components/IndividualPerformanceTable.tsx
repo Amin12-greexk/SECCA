@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Loader2, Search, Users } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Loader2, Search } from 'lucide-react';
 import { fmtBpsId, fmtId } from '@/components/charts/chart-theme';
 import type { AuditMonthlyPersonMetricsResponse } from '@/lib/api';
 
@@ -46,26 +46,21 @@ export default function IndividualPerformanceTable({
     const paged = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
     return (
-        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <div className="rounded-lg border border-gray-200 bg-white p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2">
-                    <Users className="h-4 w-4 text-green-600" />
-                    <div>
+                                        <div>
                         <h2 className="flex items-center gap-1.5 text-sm font-semibold text-gray-800">
                             Performa Individu
-                            <span className="rounded-full bg-green-50 px-2 py-0.5 text-[10px] font-semibold text-green-700">
-                                {filtered.length} mitra
-                            </span>
                         </h2>
-                        <p className="text-xs text-gray-400">
-                            Baku Basah, BJD & Rendemen per mitra
-                            {periodLabel ? ` — ${periodLabel}` : ''}
+                        <p className="text-xs text-gray-500">
+                            {filtered.length} mitra{periodLabel ? `, ${periodLabel}` : ''}
                         </p>
                     </div>
                 </div>
 
                 <div className="relative">
-                    <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
+                    <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-500" />
                     <input
                         type="text"
                         value={search}
@@ -74,23 +69,23 @@ export default function IndividualPerformanceTable({
                             setPage(1);
                         }}
                         placeholder="Cari nama..."
-                        className="w-48 rounded-lg border border-gray-200 bg-white py-1.5 pl-8 pr-3 text-sm text-gray-700 shadow-sm focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500"
+                        className="w-48 rounded-lg border border-gray-200 bg-white py-1.5 pl-8 pr-3 text-sm text-gray-700 focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600"
                     />
                 </div>
             </div>
 
             <div className="mt-3 overflow-x-auto">
                 {loading ? (
-                    <div className="flex items-center justify-center py-10 text-gray-400">
+                    <div className="flex items-center justify-center py-10 text-gray-500">
                         <Loader2 className="h-5 w-5 animate-spin" />
                     </div>
                 ) : filtered.length === 0 ? (
-                    <p className="py-8 text-center text-sm text-gray-400">
+                    <p className="py-8 text-center text-sm text-gray-500">
                         {search ? 'Tidak ada mitra yang cocok.' : 'Belum ada data untuk bulan ini.'}
                     </p>
                 ) : (
                     <table className="w-full text-sm">
-                        <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+                        <thead className="bg-gray-50 text-xs text-gray-500">
                             <tr>
                                 <th className="px-3 py-2 text-left font-medium">#</th>
                                 <th className="px-3 py-2 text-left font-medium">Nama</th>
@@ -102,7 +97,7 @@ export default function IndividualPerformanceTable({
                         <tbody className="divide-y divide-gray-100">
                             {paged.map((person, index) => (
                                 <tr key={person.id} className="hover:bg-gray-50">
-                                    <td className="px-3 py-2 text-gray-400">
+                                    <td className="px-3 py-2 text-gray-500">
                                         {(currentPage - 1) * pageSize + index + 1}
                                     </td>
                                     <td className="px-3 py-2 font-medium text-gray-800">{person.rawName}</td>
@@ -132,7 +127,7 @@ export default function IndividualPerformanceTable({
                                 setPageSize(Number(event.target.value));
                                 setPage(1);
                             }}
-                            className="rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs text-gray-700 shadow-sm focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500"
+                            className="rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs text-gray-700 focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600"
                         >
                             {PAGE_SIZE_OPTIONS.map((size) => (
                                 <option key={size} value={size}>
@@ -151,7 +146,8 @@ export default function IndividualPerformanceTable({
                             type="button"
                             onClick={() => setPage((p) => Math.max(1, p - 1))}
                             disabled={currentPage <= 1}
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                            aria-label="Halaman sebelumnya"
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
                         >
                             <ChevronLeft className="h-3.5 w-3.5" />
                         </button>
@@ -159,7 +155,8 @@ export default function IndividualPerformanceTable({
                             type="button"
                             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                             disabled={currentPage >= totalPages}
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                            aria-label="Halaman berikutnya"
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
                         >
                             <ChevronRight className="h-3.5 w-3.5" />
                         </button>

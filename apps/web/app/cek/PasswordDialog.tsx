@@ -75,14 +75,14 @@ export default function PasswordDialog({
     };
 
     const input =
-        'h-12 w-full rounded-xl border border-gray-200 px-3.5 pr-12 text-base outline-none transition focus:border-[#059833] focus:ring-2 focus:ring-[#059833]/20';
+        'h-12 w-full rounded-lg border border-gray-200 px-3.5 pr-12 text-base';
 
     return (
         <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
             <DialogContent className="sm:max-w-md">
                 <div className="-mx-1 flex-1 overflow-y-auto px-1">
                     <div className="mb-1 flex items-center gap-2">
-                        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-50 text-[#059833]">
+                        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-50 text-brand-700">
                             <KeyRound className="h-5 w-5" />
                         </span>
                         <DialogTitle>{hasPassword ? 'Ganti password' : 'Ganti PIN dengan password'}</DialogTitle>
@@ -93,7 +93,7 @@ export default function PasswordDialog({
                             : 'Supaya akun lebih aman, buat password sendiri. PIN tidak dipakai lagi setelah ini.'}
                     </DialogDescription>
 
-                    <ol className="mt-4 space-y-1.5 rounded-xl bg-emerald-50/70 p-3.5 text-sm text-gray-700">
+                    <ol className="mt-4 space-y-1.5 rounded-lg bg-brand-50/70 p-3.5 text-sm text-gray-700">
                         <li>
                             <b>1.</b> Buat password baru di bawah, lalu tekan <b>Simpan</b>.
                         </li>
@@ -146,7 +146,7 @@ export default function PasswordDialog({
                             {rules.map((rule) => (
                                 <li
                                     key={rule.label}
-                                    className={`flex items-center gap-1 ${rule.ok ? 'text-[#059833]' : 'text-gray-400'}`}
+                                    className={`flex items-center gap-1 ${rule.ok ? 'text-brand-700' : 'text-gray-500'}`}
                                 >
                                     {rule.ok ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />}
                                     {rule.label}
@@ -163,7 +163,7 @@ export default function PasswordDialog({
                         <button
                             type="submit"
                             disabled={busy || !valid}
-                            className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#059833] font-semibold text-white shadow-sm transition hover:bg-[#047f2b] active:scale-[0.98] disabled:cursor-default disabled:opacity-50"
+                            className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-700 font-semibold text-white transition hover:bg-brand-800 disabled:cursor-default disabled:opacity-50"
                         >
                             {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : null}
                             Simpan password
@@ -172,7 +172,7 @@ export default function PasswordDialog({
                             type="button"
                             onClick={() => onOpenChange(false)}
                             disabled={busy}
-                            className="h-10 w-full cursor-pointer rounded-xl text-sm text-gray-500 hover:bg-gray-50 disabled:opacity-50"
+                            className="h-10 w-full cursor-pointer rounded-lg text-sm text-gray-500 hover:bg-gray-50 disabled:opacity-50"
                         >
                             {hasPassword ? 'Batal' : 'Nanti saja'}
                         </button>
@@ -222,7 +222,7 @@ function PasswordInput({
                     type="button"
                     onClick={onToggle}
                     aria-label={show ? 'Sembunyikan password' : 'Tampilkan password'}
-                    className="absolute right-1.5 top-1.5 flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-gray-400 hover:bg-gray-50 hover:text-gray-700"
+                    className="absolute right-1.5 top-1.5 flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-gray-500 hover:bg-gray-50 hover:text-gray-700"
                 >
                     {show ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { Button } from '@/components/ui/button';
+import { Plus, RefreshCw } from 'lucide-react';
 import {
   Dialog,
   DialogBody, DialogContent,
@@ -284,25 +285,23 @@ function UsersContent() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-72px)] bg-emerald-50/50 p-6">
-      <div className="mx-auto max-w-6xl space-y-6">
+    <div className="px-4 py-6 sm:px-6">
+      <div className="mx-auto max-w-7xl space-y-5">
 
         {/* Page Header */}
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-semibold text-gray-900">Manajemen Akun</h1>
-            <p className="text-sm text-gray-500 mt-0.5">
-              Manager dapat membuat akun baru dan menentukan rolenya.
+            <h1 className="text-xl font-semibold text-gray-900">Manajemen Akun</h1>
+            <p className="mt-1 max-w-2xl text-sm text-gray-600">
+              Akun login, role, dan akses menunya.
             </p>
           </div>
           <Dialog open={createOpen} onOpenChange={setCreateOpen}>
             <Button
               onClick={() => setCreateOpen(true)}
-              className="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm"
+              className="shrink-0"
             >
-              <svg className="w-4 h-4 mr-2" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
-                <path d="M12 4v16m8-8H4" />
-              </svg>
+              <Plus className="h-4 w-4" />
               Tambah Akun
             </Button>
             <DialogContent className="max-h-[88dvh] overflow-hidden sm:max-h-[88dvh] sm:max-w-2xl">
@@ -426,9 +425,9 @@ function UsersContent() {
                   />
                 </div>
               )}
-              <div className="flex items-start justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50/60 p-4">
+              <div className="flex items-start justify-between gap-3 rounded-lg border border-gray-200 p-4">
                 <div>
-                  <Label className="text-sm font-semibold text-gray-900">Hanya lihat (read-only)</Label>
+                  <Label className="text-sm font-semibold text-gray-900">Hanya lihat</Label>
                   <p className="mt-1 text-xs text-gray-500">
                     Semua aksi tambah, ubah, hapus, dan upload dikunci di server untuk akun ini.
                   </p>
@@ -443,7 +442,7 @@ function UsersContent() {
                 </label>
               </div>
 
-              <div className="space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
+              <div className="space-y-3 rounded-lg border border-gray-200 bg-gray-50 p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <Label className="text-sm font-semibold text-gray-900">Akses UI per User</Label>
@@ -478,7 +477,7 @@ function UsersContent() {
                           <p className="text-xs text-gray-500">{module.description}</p>
                         </div>
                         <select
-                          className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500"
+                          className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand-600"
                           value={String(form.uiAccessDraft[module.key] ?? 0)}
                           onChange={(event) =>
                             setForm((prev) => ({
@@ -520,24 +519,23 @@ function UsersContent() {
         </div>
 
         {/* Full-width Table Card */}
-        <div className="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+        <div className="rounded-lg border border-gray-200 bg-white overflow-hidden">
           {/* Table Header bar */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-            <div>
-              <h2 className="text-base font-semibold text-gray-900">Daftar Akun</h2>
-              <p className="text-xs text-gray-400 mt-0.5">{filteredUsers.length} akun terdaftar</p>
-            </div>
-            <div className="flex items-center gap-3">
+          <div className="flex flex-col gap-3 border-b border-gray-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <h2 className="text-sm font-semibold text-gray-900">
+              {filteredUsers.length} akun
+            </h2>
+            <div className="flex items-center gap-2">
               <Input
-                className="w-64"
-                placeholder="Cari nama, email, role..."
+                type="search"
+                aria-label="Cari akun"
+                className="h-9 sm:w-64"
+                placeholder="Cari nama, email, atau role"
                 value={userQuery}
                 onChange={(event) => setUserQuery(event.target.value)}
               />
-              <Button variant="outline" size="sm" onClick={loadUsers} disabled={loading}>
-                <svg className="w-4 h-4" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
-                  <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
+              <Button variant="outline" size="sm" onClick={loadUsers} disabled={loading} aria-label="Muat ulang akun">
+                <RefreshCw className="h-4 w-4" />
               </Button>
             </div>
           </div>
@@ -546,77 +544,55 @@ function UsersContent() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-gray-50 border-b border-gray-100">
-                <tr className="text-left text-xs uppercase tracking-wider text-gray-500">
-                  <th className="px-6 py-3 font-semibold">Nama</th>
-                  <th className="px-6 py-3 font-semibold">Email</th>
-                  <th className="px-6 py-3 font-semibold">Role</th>
-                  <th className="px-6 py-3 font-semibold">Ruang Produksi</th>
-                  <th className="px-6 py-3 font-semibold text-right">Aksi</th>
+                <tr className="text-left text-xs text-gray-500">
+                  <th className="px-4 py-2.5 font-medium">Nama</th>
+                  <th className="hidden px-4 py-2.5 font-medium md:table-cell">Email</th>
+                  <th className="px-4 py-2.5 font-medium">Role</th>
+                  <th className="hidden px-4 py-2.5 font-medium sm:table-cell">Ruang Produksi</th>
+                  <th className="px-4 py-2.5 font-medium text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
                   {loading ? (
                     <tr>
                       <td colSpan={5} className="px-6 py-12 text-center">
-                        <div className="flex flex-col items-center gap-2 text-gray-400">
-                          <svg className="w-8 h-8 animate-spin text-emerald-400" fill="none" viewBox="0 0 24 24">
-                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
-                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4l3-3-3-3V4a10 10 0 100 20v-4l-3 3 3 3v-4a8 8 0 01-8-8z"/>
-                          </svg>
-                          <span className="text-sm">Memuat data...</span>
-                        </div>
+                        <span className="text-sm text-gray-600">Memuat data...</span>
                       </td>
                     </tr>
                   ) : filteredUsers.length === 0 ? (
                     <tr>
                       <td colSpan={5} className="px-6 py-12 text-center">
-                        <div className="flex flex-col items-center gap-2 text-gray-400">
-                          <svg className="w-10 h-10" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" viewBox="0 0 24 24" stroke="currentColor">
-                            <path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                          </svg>
-                          <span className="text-sm">{userQuery ? 'Tidak ada akun yang cocok.' : 'Belum ada akun.'}</span>
-                        </div>
+                        <span className="text-sm text-gray-600">{userQuery ? 'Tidak ada akun yang cocok.' : 'Belum ada akun.'}</span>
                       </td>
                     </tr>
                   ) : (
                     visibleUsers.map((user) => {
-                      const roleColors: Record<string, string> = {
-                        manager: 'bg-purple-50 text-purple-700 border-purple-200',
-                        baku: 'bg-amber-50 text-amber-700 border-amber-200',
-                        mitra: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-                        koreksi: 'bg-teal-50 text-teal-700 border-teal-200',
-                        trainer: 'bg-blue-50 text-blue-700 border-blue-200',
-                        supervisor_produksi: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                        admin: 'bg-rose-50 text-rose-700 border-rose-200',
-                      };
-                      const roleColor = roleColors[user.role] ?? 'bg-gray-100 text-gray-600 border-gray-200';
                       return (
-                        <tr key={user.id} className="hover:bg-emerald-50/40 transition-colors duration-150">
-                          <td className="px-6 py-3.5 font-medium text-gray-900">{user.name}</td>
-                          <td className="px-6 py-3.5 text-gray-500">{user.email}</td>
-                          <td className="px-6 py-3.5">
+                        <tr key={user.id} className="hover:bg-gray-50">
+                          <td className="px-4 py-3 font-medium text-gray-900">
+                            {user.name}
+                            <span className="block break-all text-xs font-normal text-gray-600 md:hidden">{user.email}</span>
+                          </td>
+                          <td className="hidden px-4 py-3 text-gray-600 md:table-cell">{user.email}</td>
+                          <td className="px-4 py-3">
                             <div className="flex flex-col gap-1">
-                              <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${roleColor} w-fit`}>
-                                {formatRoleLabel(user.role)}
-                              </span>
+                              <span className="text-gray-900">{formatRoleLabel(user.role)}</span>
                               {user.useCustomUiAccess ? (
-                                <span className="text-xs text-emerald-600 font-medium">Akses UI khusus</span>
+                                <span className="text-xs text-gray-600">Akses menu khusus</span>
                               ) : null}
                               {user.readOnly ? (
-                                <span className="text-xs text-amber-600 font-medium">Hanya lihat</span>
+                                <span className="text-xs text-gray-600">Hanya lihat</span>
                               ) : null}
                             </div>
                           </td>
-                          <td className="px-6 py-3.5 text-xs">
+                          <td className="hidden px-4 py-3 sm:table-cell">
                             {user.productionRoom ? (
-                              <span className="rounded-full bg-rose-50 border border-rose-200 px-2.5 py-0.5 font-medium text-rose-700">
-                                {user.productionRoom.name}
-                              </span>
+                              <span className="text-gray-700">{user.productionRoom.name}</span>
                             ) : (
-                              <span className="text-gray-300">—</span>
+                              <span className="text-gray-500">-</span>
                             )}
                           </td>
-                          <td className="px-6 py-3.5 text-right">
+                          <td className="px-4 py-3 text-right">
                             <Button variant="outline" size="sm" onClick={() => openEdit(user)} className="text-xs">
                               Edit
                             </Button>
@@ -630,7 +606,7 @@ function UsersContent() {
           </div>
 
           {/* Pagination Footer */}
-          <div className="flex items-center justify-between px-6 py-3 border-t border-gray-100 bg-gray-50/60">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-200 px-4 py-3">
             <span className="text-xs text-gray-500">
               Menampilkan {filteredUsers.length === 0 ? 0 : (userPage - 1) * USERS_PER_PAGE + 1}–{Math.min(userPage * USERS_PER_PAGE, filteredUsers.length)} dari {filteredUsers.length} akun
             </span>
@@ -641,7 +617,7 @@ function UsersContent() {
                 onClick={() => setUserPage((page) => Math.max(1, page - 1))}
                 disabled={userPage <= 1}
               >
-                ← Sebelumnya
+                Sebelumnya
               </Button>
               <span className="text-xs text-gray-500 px-1">Hal {userPage} / {totalUserPages}</span>
               <Button
@@ -650,7 +626,7 @@ function UsersContent() {
                 onClick={() => setUserPage((page) => Math.min(totalUserPages, page + 1))}
                 disabled={userPage >= totalUserPages}
               >
-                Berikutnya →
+                Berikutnya
               </Button>
             </div>
           </div>
@@ -777,9 +753,9 @@ function UsersContent() {
                 />
               </div>
             )}
-            <div className="flex items-start justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50/60 p-4">
+            <div className="flex items-start justify-between gap-3 rounded-lg border border-gray-200 p-4">
               <div>
-                <Label className="text-sm font-semibold text-gray-900">Hanya lihat (read-only)</Label>
+                <Label className="text-sm font-semibold text-gray-900">Hanya lihat</Label>
                 <p className="mt-1 text-xs text-gray-500">
                   Semua aksi tambah, ubah, hapus, dan upload dikunci di server untuk akun ini.
                 </p>
@@ -793,7 +769,7 @@ function UsersContent() {
                 Aktif
               </label>
             </div>
-            <div className="space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
+            <div className="space-y-3 rounded-lg border border-gray-200 bg-gray-50 p-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <Label className="text-sm font-semibold text-gray-900">Akses UI per User</Label>
@@ -828,7 +804,7 @@ function UsersContent() {
                         <p className="text-xs text-gray-500">{module.description}</p>
                       </div>
                       <select
-                        className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500"
+                        className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand-600"
                         value={String(editForm.uiAccessDraft[module.key] ?? 0)}
                         onChange={(event) =>
                           setEditForm((prev) => ({

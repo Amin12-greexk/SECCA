@@ -1,18 +1,18 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { gsap } from 'gsap';
+import { useEffect, useMemo, useState } from 'react';
 import {
-    Filter,
-    LayoutGrid,
-    List,
-    Package,
+    MoreVertical,
     RefreshCw,
-    TrendingUp,
-    Truck,
 } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { Button } from '@/components/ui/button';
+import { lotStatus } from '@/lib/status-labels';
+import { Segmented } from '@/components/ui/segmented';
+import { PageHeader } from '@/components/ui/page-header';
+import { Label } from '@/components/ui/label';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/lib/toast';
 import { getGrades, getRackLotsByCodePaginated, moveLot, getPecahBonById, markPecahBonPrinted, type ProductionLot, type PecahBonEntry } from '@/lib/api';
@@ -39,10 +39,6 @@ type RackConfig = {
     code: string;
     title: string;
     description: string;
-    headerClass: string;
-    iconBgClass: string;
-    iconTextClass: string;
-    badgeClass: string;
 };
 
 const RACKS: Record<RackKey, RackConfig> = {
@@ -50,10 +46,6 @@ const RACKS: Record<RackKey, RackConfig> = {
     code: 'RAK_MITRA_ORDER',
     title: 'Rak Mitra Order',
     description: 'LP yang siap untuk di-assign ke mitra.',
-    headerClass: 'bg-green-700',
-    iconBgClass: 'bg-green-100',
-    iconTextClass: 'text-green-700',
-    badgeClass: 'bg-green-100 text-green-700',
   },
 };
 
@@ -74,7 +66,6 @@ const formatDateTime = (value: string) =>
 
 function RackContent() {
     const toast = useToast();
-    const containerRef = useRef<HTMLDivElement>(null);
     const [loading, setLoading] = useState(true);
     const [moving, setMoving] = useState(false);
     const [dragOver, setDragOver] = useState<RackKey | null>(null);
@@ -100,14 +91,6 @@ function RackContent() {
         },
     });
 
-    useEffect(() => {
-        if (!containerRef.current) return;
-        gsap.fromTo(
-            containerRef.current,
-            { opacity: 0, y: 16 },
-            { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }
-        );
-    }, []);
 
     const loadData = async () => {
         setLoading(true);
@@ -561,345 +544,258 @@ function RackContent() {
         setPendingJumpLotId(found.id);
     }, [listMeta.mitraOrder.items, loading, pendingJumpKeyword, toast]);
 
-    const renderLotCard = (lot: ProductionLot, from: RackKey, rack: RackConfig) => {
-        const movable = isLotMovable(lot);
-        const printed = Boolean(lot.printedAt);
-        const isSelected = selectedLotIds.has(lot.id);
-        const gradeLabel = [lot.grade?.code, lot.featherGrade?.code, lot.colorGrade?.code]
-            .filter(Boolean)
-            .join(' / ');
+    const lotGrade = (lot: ProductionLot) =>
+        [lot.grade?.code, lot.featherGrade?.code, lot.colorGrade?.code].filter(Boolean).join(' / ') || '-';
 
-        if (viewMode === 'list') {
-            return (
-                <div
-                    id={`rack-lot-row-${lot.id}`}
-                    key={lot.id}
-                    onContextMenu={(e) => movable && handleContextMenu(e, lot.id, from)}
-                    className={`rounded-lg border px-3 py-2 transition ${
-                        lot.id === highlightedLotId
-                            ? 'border-green-400 bg-green-50 ring-1 ring-green-300'
-                            : isSelected ? 'border-green-300 bg-green-50/50' : 'border-gray-200 bg-white'
-                    } ${
-                        movable
-                            ? 'cursor-pointer hover:border-gray-300 hover:shadow-sm'
-                            : 'cursor-not-allowed opacity-85'
-                    }`}
-                >
-                    <div className="grid grid-cols-[1.7fr_1.2fr_0.8fr_0.9fr_0.9fr_0.9fr] items-center gap-2 text-xs">
-                        <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-gray-900">
-                                {lot.externalId ?? lot.lotNumber}
-                            </p>
-                            <p className="truncate text-[11px] text-gray-500">{gradeLabel || '-'}</p>
-                        </div>
-                        <div className="truncate text-gray-700">{formatDateTime(lot.createdAt)}</div>
-                        <div className="text-right font-medium text-gray-900">
-                            {formatNumber(lot.wetWeightGram, 0)}g
-                        </div>
-                        <div className="text-right font-medium text-gray-900">
-                            {formatNumber(lot.dryWeightGramLocked, 0)}g
-                        </div>
-                        <div className="text-center">
-                            <span
-                                className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
-                                    printed ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
-                                }`}
-                            >
-                                {printed ? 'Cetak' : 'Belum'}
-                            </span>
-                        </div>
-                        <div className="text-right">
-                            {lot.workItem?.status === 'IN_PROGRESS' ? (
-                                <span className="rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700">
-                                    WO Aktif
-                                </span>
-                            ) : (
-                                <span className="text-[11px] text-gray-500">{lot.status}</span>
-                            )}
-                        </div>
-                    </div>
-                </div>
-            );
-        }
-
-        return (
-            <div
-                key={lot.id}
-                onContextMenu={(e) => movable && handleContextMenu(e, lot.id, from)}
-                className={`rounded-xl border transition p-3.5 shadow-sm ${
-                    isSelected ? 'border-green-400 bg-green-50 shadow-md' : 'border-gray-200 bg-white'
-                } ${
-                    movable
-                        ? 'cursor-pointer hover:border-gray-300 hover:shadow-md'
-                        : 'cursor-not-allowed opacity-85'
-                }`}
-            >
-                <div className="mb-2.5 flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                        <div className={`flex h-9 w-9 items-center justify-center rounded-lg ${rack.iconBgClass}`}>
-                            <Package className={`h-4 w-4 ${rack.iconTextClass}`} />
-                        </div>
-                    </div>
-                    <div className="flex flex-col items-end gap-1">
-                        <span className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${rack.badgeClass}`}>
-                            {lot.grade?.code ?? 'GRADE'}
-                        </span>
-                        <span
-                            className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
-                                printed
-                                    ? 'bg-emerald-100 text-emerald-700'
-                                    : 'bg-amber-100 text-amber-700'
-                            }`}
-                        >
-                            {printed ? 'Sudah Cetak' : 'Belum Cetak'}
-                        </span>
-                    </div>
-                </div>
-
-                <p className="truncate text-sm font-bold text-gray-900">
-                    {lot.externalId ?? lot.lotNumber}
-                </p>
-                <p className="mt-0.5 text-xs text-gray-500">{gradeLabel || '-'}</p>
-
-                <div className="mt-2.5 grid grid-cols-2 gap-2 text-xs">
-                    <div className="rounded-lg bg-gray-50 p-2">
-                        <p className="text-gray-500">Basah</p>
-                        <p className="font-semibold text-gray-900">{formatNumber(lot.wetWeightGram, 0)} gr</p>
-                    </div>
-                    <div className="rounded-lg bg-gray-50 p-2">
-                        <p className="text-gray-500">Kering</p>
-                        <p className="font-semibold text-gray-900">{formatNumber(lot.dryWeightGramLocked, 0)} gr</p>
-                    </div>
-                </div>
-
-                <div className="mt-2 flex items-center justify-between gap-2 text-[11px]">
-                    <span className="truncate text-gray-500">{formatDateTime(lot.createdAt)}</span>
-                    {lot.workItem?.status === 'IN_PROGRESS' ? (
-                        <span className="rounded bg-blue-100 px-2 py-0.5 font-semibold text-blue-700">
-                            WO Aktif
-                        </span>
-                    ) : (
-                        <span className="text-gray-500">{lot.status}</span>
-                    )}
-                </div>
-            </div>
+    const lotStatusBadge = (lot: ProductionLot) =>
+        lot.workItem?.status === 'IN_PROGRESS' ? (
+            <Badge tone="info">WO aktif</Badge>
+        ) : (
+            <Badge tone={lotStatus(lot.status).tone}>{lotStatus(lot.status).label}</Badge>
         );
-    };
+
+    const printedLabel = (lot: ProductionLot) =>
+        lot.printedAt ? (
+            <span className="text-gray-600">Sudah</span>
+        ) : (
+            <Badge tone="warning">Belum</Badge>
+        );
+
+    const lotMenuButton = (lot: ProductionLot, from: RackKey) =>
+        isLotMovable(lot) ? (
+            <button
+                type="button"
+                aria-label={`Opsi ${lot.externalId ?? lot.lotNumber}`}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-md text-gray-600 hover:bg-gray-200"
+                onClick={(event) => {
+                    event.stopPropagation();
+                    handleContextMenu(event, lot.id, from);
+                }}
+            >
+                <MoreVertical className="h-4 w-4" />
+            </button>
+        ) : null;
+
+    const rowHighlight = (lot: ProductionLot) =>
+        lot.id === highlightedLotId ? 'bg-brand-100' : 'hover:bg-gray-50';
 
     return (
-        <div className="min-h-[calc(100vh-72px)] bg-slate-50">
-            <div ref={containerRef} className="mx-auto max-w-7xl space-y-4 px-4 py-6">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                        <h1 className="text-2xl font-bold text-gray-900">Rak LP</h1>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Button variant="outline" onClick={loadData} disabled={loading}>
-                            {loading ? 'Memuat...' : 'Refresh'}
+        <div className="px-4 py-6 sm:px-6">
+            <div className="mx-auto max-w-7xl space-y-5">
+                <PageHeader
+                    title="Rak LP"
+                    actions={
+                        <Button variant="outline" size="sm" onClick={loadData} disabled={loading}>
+                            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+                            Refresh
                         </Button>
-                    </div>
-                </div>
+                    }
+                />
 
-                <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-                    <div className="flex flex-wrap items-end gap-3">
-                        <div className="flex-1 min-w-[240px] space-y-1">
-                            <label className="text-xs font-medium text-gray-600">Cari Nomor LP</label>
+                <div className="flex flex-wrap items-end gap-3">
+                    <div className="min-w-[200px] flex-1 space-y-1 sm:max-w-sm">
+                        <Label htmlFor="rak-search">Cari nomor LP</Label>
+                        <Input
+                            id="rak-search"
+                            type="search"
+                            value={searchInput}
+                            onChange={(event) => {
+                                setSearchInput(event.target.value);
+                                setListPage({ mitraOrder: 1 });
+                            }}
+                            placeholder="TEI-0001-26"
+                        />
+                    </div>
+                    <form
+                        className="space-y-1"
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            handleQuickJump();
+                        }}
+                    >
+                        <Label htmlFor="rak-jump">Langsung ke LP</Label>
+                        <div className="flex gap-2">
                             <Input
-                                value={searchInput}
-                                onChange={(event) => {
-                                    setSearchInput(event.target.value);
-                                    setListPage({ mitraOrder: 1 });
-                                }}
-                                placeholder="Cari LP ID (TEI-...)"
+                                id="rak-jump"
+                                value={jumpTerm}
+                                className="w-36"
+                                onChange={(event) => setJumpTerm(event.target.value)}
+                                placeholder="TEI-0001-26"
                             />
+                            <Button type="submit" variant="outline">
+                                Buka
+                            </Button>
                         </div>
-                        <div className="space-y-1">
-                            <label className="text-xs font-medium text-gray-600">Quick Jump</label>
-                            <div className="flex gap-2">
-                                <Input
-                                    value={jumpTerm}
-                                    className="w-40"
-                                    onChange={(event) => setJumpTerm(event.target.value)}
-                                    onKeyDown={(event) => {
-                                        if (event.key === 'Enter') {
-                                            event.preventDefault();
-                                            handleQuickJump();
-                                        }
-                                    }}
-                                    placeholder="Langsung ke LP"
-                                />
-                                <Button onClick={handleQuickJump}>Jump</Button>
-                            </div>
-                        </div>
-                        <div className="space-y-1">
-                            <label className="text-xs font-medium text-gray-600">Tampilan</label>
-                            <div className="flex h-10 items-center gap-1 rounded-md border border-gray-200 bg-white p-1">
-                                <Button
-                                    size="icon"
-                                    variant={viewMode === 'grid' ? 'default' : 'ghost'}
-                                    className="h-8 w-8"
-                                    onClick={() => setViewMode('grid')}
-                                >
-                                    <LayoutGrid className="h-4 w-4" />
-                                </Button>
-                                <Button
-                                    size="icon"
-                                    variant={viewMode === 'list' ? 'default' : 'ghost'}
-                                    className="h-8 w-8"
-                                    onClick={() => setViewMode('list')}
-                                >
-                                    <List className="h-4 w-4" />
-                                </Button>
-                            </div>
-                        </div>
-                    </div>
+                    </form>
+                    <Segmented
+                        label="Tampilan"
+                        value={viewMode}
+                        onChange={setViewMode}
+                        options={[
+                            { value: 'list', label: 'Tabel' },
+                            { value: 'grid', label: 'Kartu' },
+                        ]}
+                    />
                 </div>
 
-                <div className="grid gap-6 lg:grid-cols-2">
-                    {(Object.keys(RACKS) as RackKey[]).map((key) => {
-                        const rack = RACKS[key];
-                        const listData = listMeta[key];
-                        const lots = listData.items;
-                        const stats = totals[key];
-                        const isOver = dragOver === key;
+                {(Object.keys(RACKS) as RackKey[]).map((key) => {
+                    const rack = RACKS[key];
+                    const listData = listMeta[key];
+                    const lots = listData.items;
+                    const stats = totals[key];
 
-                        return (
-                            <div
-                                key={key}
-                                className={`flex flex-col rounded-2xl border-2 bg-white shadow-sm transition-all border-gray-200`}
-                            >
-                                <div className={`rounded-t-2xl p-4 text-white ${rack.headerClass}`}>
-                                    <div className="mb-2.5 flex items-start justify-between">
-                                        <div>
-                                            <h2 className="text-lg font-bold">{rack.title}</h2>
-                                            <p className="text-xs text-white/90">{rack.description}</p>
-                                        </div>
-                                        <div className="flex items-center gap-2 rounded-lg bg-white/20 px-3 py-1.5 backdrop-blur-sm">
-                                            <Truck className="h-4 w-4" />
-                                            <span className="text-sm font-bold">{stats.totalCount}</span>
-                                        </div>
-                                    </div>
-                                    <div className="grid grid-cols-2 gap-2.5">
-                                        <div className="rounded-lg bg-white/10 p-2.5 backdrop-blur-sm">
-                                            <div className="mb-1 flex items-center gap-2">
-                                                <TrendingUp className="h-4 w-4" />
-                                                <span className="text-[11px] font-medium text-white/90">Total Berat</span>
-                                            </div>
-                                            <div className="text-base font-bold">
-                                                {formatNumber(stats.weight / 1000, 1)} kg
-                                            </div>
-                                        </div>
-                                        <div className="rounded-lg bg-white/10 p-2.5 backdrop-blur-sm">
-                                            <div className="mb-1 flex items-center gap-2">
-                                                <Package className="h-4 w-4" />
-                                                <span className="text-[11px] font-medium text-white/90">Ditampilkan</span>
-                                            </div>
-                                            <div className="text-base font-bold">{stats.count} LP</div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="h-[calc(100vh-340px)] overflow-y-auto p-3">
-                                    {loading ? (
-                                        <div className="flex h-full items-center justify-center">
-                                            <div className="text-center">
-                                                <RefreshCw className="mx-auto h-8 w-8 animate-spin text-gray-400" />
-                                                <p className="mt-2 text-sm text-gray-500">Memuat LP...</p>
-                                            </div>
-                                        </div>
-                                    ) : lots.length === 0 ? (
-                                        <div className="flex h-full items-center justify-center">
-                                            <div className="text-center">
-                                                <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-gray-100">
-                                                    <Package className="h-8 w-8 text-gray-400" />
-                                                </div>
-                                                <p className="text-sm font-medium text-gray-900">
-                                                    Tidak ada LP
-                                                </p>
-                                            </div>
-                                        </div>
-                                    ) : viewMode === 'grid' ? (
-                                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
-                                            {lots.map((lot) => renderLotCard(lot, key, rack))}
-                                        </div>
-                                    ) : (
-                                        <>
-                                            <div className="sticky top-0 z-10 mb-1 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">
-                                                <div className="grid grid-cols-[auto_1.7fr_1.2fr_0.8fr_0.9fr_0.9fr_0.9fr] items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-gray-600">
-                                                    <div className="w-4"></div>
-                                                    <div>LP / Grade</div>
-                                                    <div>Tanggal</div>
-                                                    <div className="text-right">Basah</div>
-                                                    <div className="text-right">Kering</div>
-                                                    <div className="text-center">Cetak</div>
-                                                    <div className="text-right">Status</div>
-                                                </div>
-                                            </div>
-                                            <div className="space-y-1">
-                                                {lots.map((lot) => renderLotCard(lot, key, rack))}
-                                            </div>
-                                        </>
-                                    )}
-                                </div>
-                                {viewMode === 'list' && listData.total > 0 && (
-                                    <div className="border-t border-gray-200 px-3 py-2">
-                                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-600">
-                                            <span>
-                                                Menampilkan {listData.startIndex}-{listData.endIndex} dari{' '}
-                                                {listData.total} LP
-                                            </span>
-                                            <div className="flex items-center gap-2">
-                                                <Button
-                                                    size="sm"
-                                                    variant="outline"
-                                                    disabled={listData.page <= 1}
-                                                    onClick={() =>
-                                                        setListPage((prev) => ({
-                                                            ...prev,
-                                                            [key]: Math.max(1, prev[key] - 1),
-                                                        }))
-                                                    }
-                                                >
-                                                    Prev
-                                                </Button>
-                                                <span className="min-w-[84px] text-center text-xs font-medium text-gray-700">
-                                                    Page {listData.page}/{listData.totalPages}
-                                                </span>
-                                                <Button
-                                                    size="sm"
-                                                    variant="outline"
-                                                    disabled={listData.page >= listData.totalPages}
-                                                    onClick={() =>
-                                                        setListPage((prev) => ({
-                                                            ...prev,
-                                                            [key]: Math.min(listData.totalPages, prev[key] + 1),
-                                                        }))
-                                                    }
-                                                >
-                                                    Next
-                                                </Button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
+                    return (
+                        <section key={key} className="rounded-lg border border-gray-200 bg-white">
+                            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-gray-200 px-4 py-3">
+                                <h2 className="text-sm font-semibold text-gray-900">
+                                    {rack.title}
+                                    <span className="block font-normal text-gray-600">{rack.description}</span>
+                                </h2>
+                                <p className="text-sm tabular-nums text-gray-700">
+                                    <span className="font-semibold text-gray-900">{stats.totalCount} LP</span>,{' '}
+                                    {formatNumber(stats.weight / 1000, 1)} kg
+                                </p>
                             </div>
-                        );
-                    })}
-                </div>
+
+                            {loading ? (
+                                <p role="status" className="py-12 text-center text-sm text-gray-600">Memuat LP...</p>
+                            ) : lots.length === 0 ? (
+                                <EmptyState title="Tidak ada LP" />
+                            ) : viewMode === 'grid' ? (
+                                <ul className="grid grid-cols-1 gap-px bg-gray-200 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                                    {lots.map((lot) => (
+                                        <li
+                                            key={lot.id}
+                                            onContextMenu={(e) => isLotMovable(lot) && handleContextMenu(e, lot.id, key)}
+                                            className="bg-white p-4 text-sm"
+                                        >
+                                            <div className="flex items-start justify-between gap-2">
+                                                <div className="min-w-0">
+                                                    <p className="font-semibold text-gray-900">{lot.externalId ?? lot.lotNumber}</p>
+                                                    <p className="truncate text-gray-600">{lotGrade(lot)}</p>
+                                                </div>
+                                                {lotMenuButton(lot, key)}
+                                            </div>
+                                            <p className="mt-2 tabular-nums text-gray-900">
+                                                {formatNumber(lot.wetWeightGram, 0)} gr basah,{' '}
+                                                {formatNumber(lot.dryWeightGramLocked, 0)} gr kering
+                                            </p>
+                                            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600">
+                                                {lotStatusBadge(lot)}
+                                                <span>Cetak: {lot.printedAt ? 'sudah' : 'belum'}</span>
+                                                <span>{formatDateTime(lot.createdAt)}</span>
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ul>
+                            ) : (
+                                <div className="max-h-[calc(100vh-300px)] min-h-64 overflow-auto">
+                                    <table className="w-full text-left text-sm">
+                                        <thead className="sticky top-0 z-10 bg-gray-50 text-xs text-gray-600">
+                                            <tr>
+                                                <th className="px-4 py-2.5 font-medium">LP</th>
+                                                <th className="hidden px-3 py-2.5 font-medium sm:table-cell">Grade</th>
+                                                <th className="hidden px-3 py-2.5 font-medium md:table-cell">Tanggal</th>
+                                                <th className="px-3 py-2.5 text-right font-medium">Basah</th>
+                                                <th className="px-3 py-2.5 text-right font-medium">Kering</th>
+                                                <th className="px-3 py-2.5 font-medium">Cetak</th>
+                                                <th className="hidden px-3 py-2.5 font-medium sm:table-cell">Status</th>
+                                                <th className="w-12 px-1 py-2.5">
+                                                    <span className="sr-only">Opsi</span>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-gray-100">
+                                            {lots.map((lot) => (
+                                                <tr
+                                                    key={lot.id}
+                                                    id={`rack-lot-row-${lot.id}`}
+                                                    onContextMenu={(e) =>
+                                                        isLotMovable(lot) && handleContextMenu(e, lot.id, key)
+                                                    }
+                                                    className={rowHighlight(lot)}
+                                                >
+                                                    <td className="px-4 py-2 font-medium text-gray-900">
+                                                        <span className="whitespace-nowrap">{lot.externalId ?? lot.lotNumber}</span>
+                                                        <span className="block text-xs font-normal text-gray-600 sm:hidden">
+                                                            {lotGrade(lot)}
+                                                        </span>
+                                                    </td>
+                                                    <td className="hidden px-3 py-2 text-gray-700 sm:table-cell">{lotGrade(lot)}</td>
+                                                    <td className="hidden whitespace-nowrap px-3 py-2 text-gray-600 md:table-cell">
+                                                        {formatDateTime(lot.createdAt)}
+                                                    </td>
+                                                    <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums text-gray-900">
+                                                        {formatNumber(lot.wetWeightGram, 0)} g
+                                                    </td>
+                                                    <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums text-gray-900">
+                                                        {formatNumber(lot.dryWeightGramLocked, 0)} g
+                                                    </td>
+                                                    <td className="px-3 py-2">{printedLabel(lot)}</td>
+                                                    <td className="hidden px-3 py-2 sm:table-cell">{lotStatusBadge(lot)}</td>
+                                                    <td className="px-1 py-1 text-right">{lotMenuButton(lot, key)}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            )}
+
+                            {viewMode === 'list' && listData.total > 0 && (
+                                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-200 px-4 py-3 text-sm text-gray-600">
+                                    <span>
+                                        {listData.startIndex}-{listData.endIndex} dari {listData.total} LP
+                                    </span>
+                                    <div className="flex items-center gap-2">
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            disabled={listData.page <= 1}
+                                            onClick={() =>
+                                                setListPage((prev) => ({ ...prev, [key]: Math.max(1, prev[key] - 1) }))
+                                            }
+                                        >
+                                            Sebelumnya
+                                        </Button>
+                                        <span className="text-xs tabular-nums">
+                                            {listData.page} / {listData.totalPages}
+                                        </span>
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            disabled={listData.page >= listData.totalPages}
+                                            onClick={() =>
+                                                setListPage((prev) => ({
+                                                    ...prev,
+                                                    [key]: Math.min(listData.totalPages, prev[key] + 1),
+                                                }))
+                                            }
+                                        >
+                                            Berikutnya
+                                        </Button>
+                                    </div>
+                                </div>
+                            )}
+                        </section>
+                    );
+                })}
             </div>
 
             {/* Context Menu */}
             {contextMenu && (
                 <div
-                    className="fixed z-[100] min-w-[200px] overflow-hidden rounded-md border bg-white p-1 shadow-md animate-in fade-in zoom-in-95 duration-100"
-                    style={{ top: contextMenu.y, left: contextMenu.x }}
+                    className="fixed z-[100] min-w-[200px] overflow-hidden rounded-md border border-gray-200 bg-white p-1 shadow-md animate-in fade-in zoom-in-95 duration-100"
+                    style={{
+                        top: Math.min(contextMenu.y, window.innerHeight - 140),
+                        left: Math.min(contextMenu.x, window.innerWidth - 216),
+                    }}
                     onClick={(e) => e.stopPropagation()}
                 >
-                    <div className="px-2 py-1.5 text-xs font-semibold text-gray-500 border-b mb-1 uppercase tracking-wider">
-                        Opsi Rak LP
+                    <div className="px-2 py-1.5 text-xs font-semibold text-gray-600 border-b border-gray-200 mb-1">
+                        Opsi LP
                     </div>
                     <button
-                        className="flex w-full items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-slate-100 text-slate-700 transition-colors"
+                        className="flex w-full items-center rounded-sm px-2 py-2 text-sm outline-none hover:bg-gray-100 text-gray-700 transition-colors"
                         onClick={async () => {
                             closeContextMenu();
                             try {
@@ -918,9 +814,9 @@ function RackContent() {
                     >
                         Cetak Ulang
                     </button>
-                    <div className="h-px bg-slate-200 my-1" />
+                    <div className="h-px bg-gray-200 my-1" />
                     <button
-                        className="flex w-full items-center rounded-sm px-2 py-1.5 text-sm outline-none hover:bg-slate-100 text-red-600 transition-colors"
+                        className="flex w-full items-center rounded-sm px-2 py-1.5 text-sm outline-none hover:bg-gray-100 text-gray-700 transition-colors"
                         onClick={closeContextMenu}
                     >
                         Batal

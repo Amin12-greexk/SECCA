@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, FileSpreadsheet, Loader2, Trash2, Upload } from 'lucide-react';
+import { ArrowLeft, Loader2, Trash2, Upload } from 'lucide-react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { resetPresensi, uploadPresensi, type PresensiImportResult } from '@/lib/api';
 import { useAuth } from '@/lib/auth/AuthContext';
@@ -48,18 +48,16 @@ function UploadContent() {
     };
 
     return (
-        <div className="mx-auto max-w-3xl space-y-5 p-4 pb-16 md:p-6">
+        <div className="mx-auto max-w-3xl space-y-5 px-4 py-6 sm:px-6">
             <div>
                 <Link href="/presensi" className="mb-1 inline-flex items-center gap-1 text-xs font-medium text-gray-500 hover:text-gray-700">
                     <ArrowLeft className="h-3.5 w-3.5" /> Kembali ke Presensi
                 </Link>
-                <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-gray-900">
-                    <Upload className="h-6 w-6 text-green-600" /> Upload Presensi
-                </h1>
+                <h1 className="text-xl font-semibold text-gray-900">Upload Presensi</h1>
             </div>
 
             {!canEdit ? (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+                <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
                     Hanya akun manager yang bisa mengunggah dan mengubah presensi.
                 </div>
             ) : (
@@ -76,13 +74,12 @@ function UploadContent() {
                             const file = event.dataTransfer.files?.[0];
                             if (file) handleFile(file);
                         }}
-                        className={`rounded-xl border-2 border-dashed bg-white p-8 text-center transition-colors ${
-                            dragging ? 'border-green-500 bg-green-50' : 'border-gray-200'
+                        className={`rounded-lg border border-dashed bg-white p-8 text-center transition-colors ${
+                            dragging ? 'border-brand-600 bg-brand-50' : 'border-gray-400'
                         }`}
                     >
-                        <FileSpreadsheet className="mx-auto h-10 w-10 text-green-600" />
-                        <p className="mt-3 text-sm font-medium text-gray-800">Tarik file presensi ke sini, atau pilih file</p>
-                        <p className="mt-1 text-xs text-gray-400">.xlsx • satu sheet per bulan</p>
+                        <p className="text-sm font-medium text-gray-800">Tarik file presensi ke sini, atau pilih file</p>
+                        <p className="mt-1 text-xs text-gray-500">.xlsx, satu sheet per bulan</p>
                         <input
                             ref={inputRef}
                             type="file"
@@ -97,16 +94,16 @@ function UploadContent() {
                             type="button"
                             disabled={uploading}
                             onClick={() => inputRef.current?.click()}
-                            className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-green-600 px-5 py-2 text-sm font-medium text-white shadow-sm hover:bg-green-700 disabled:opacity-50"
+                            className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-brand-700 px-5 py-2 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-50"
                         >
                             {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
                             {uploading ? 'Memproses...' : 'Pilih file Excel'}
                         </button>
                     </div>
 
-                    <div className="rounded-xl border border-gray-200 bg-white p-4 text-sm text-gray-600 shadow-sm">
+                    <div className="rounded-lg border border-gray-200 bg-white p-4 text-sm text-gray-600">
                         <p className="font-semibold text-gray-800">Format file</p>
-                        <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed">
+                        <ul className="mt-2 list-disc space-y-1 pl-5 leading-relaxed">
                             <li>Satu sheet per bulan (AGUSTUS, SEPTEMBER, OKTOBER, ...).</li>
                             <li>
                                 Baris 1: <b>PIN</b>, <b>NAMA</b>, lalu tanggal <b>dd/mm/yy</b> (satu tanggal untuk sepasang kolom).
@@ -125,11 +122,11 @@ function UploadContent() {
                         </ul>
                     </div>
 
-                    {error ? <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div> : null}
+                    {error ? <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div> : null}
 
                     {result ? (
-                        <div className="space-y-3 rounded-xl border border-green-200 bg-green-50/60 p-4 text-sm text-gray-700">
-                            <p className="font-semibold text-green-800">
+                        <div className="space-y-3 rounded-lg border border-brand-200 bg-brand-50/60 p-4 text-sm text-gray-700">
+                            <p className="font-semibold text-brand-800">
                                 {result.totalRecords.toLocaleString('id-ID')} catatan dari {result.people.toLocaleString('id-ID')} orang
                                 tersimpan ({shortDate(result.from)} – {shortDate(result.to)})
                             </p>
@@ -161,8 +158,8 @@ function UploadContent() {
                                     </ul>
                                 </details>
                             ) : null}
-                            <Link href="/presensi" className="inline-block text-sm font-medium text-green-700 hover:underline">
-                                Lihat presensi →
+                            <Link href="/presensi" className="inline-block text-sm font-medium text-brand-700 hover:underline">
+                                Lihat presensi
                             </Link>
                         </div>
                     ) : null}
@@ -171,7 +168,7 @@ function UploadContent() {
                         <button
                             type="button"
                             onClick={reset}
-                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50"
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50"
                         >
                             <Trash2 className="h-4 w-4" /> Hapus semua data presensi
                         </button>

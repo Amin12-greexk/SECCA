@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { Button } from '@/components/ui/button';
+import { rackType } from '@/lib/status-labels';
 import {
   Dialog,
   DialogContent,
@@ -138,78 +139,74 @@ function LocationsContent() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-72px)] bg-gray-50 p-6">
-      <div className="mx-auto max-w-5xl space-y-6">
+    <div className="px-4 py-6 sm:px-6">
+      <div className="mx-auto max-w-7xl space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-semibold text-gray-900">Manajemen Lokasi & Rak</h1>
-            <p className="text-sm text-gray-600">
-              Kelola daftar lokasi penyimpanan atau rak kerja.
+            <h1 className="text-xl font-semibold text-gray-900">Manajemen Lokasi & Rak</h1>
+            <p className="mt-1 max-w-2xl text-sm text-gray-600">
+              Rak Order dan Rak Finished dibuat otomatis untuk setiap ruang produksi.
             </p>
           </div>
-          <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
-            Rak Order dan Rak Finished dibuat otomatis untuk setiap ruang produksi.
-          </p>
         </div>
 
-        <div className="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+        <div className="rounded-lg border border-gray-200 bg-white overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
-                  <th className="px-4 py-3">Kode</th>
-                  <th className="px-4 py-3">Nama</th>
-                  <th className="px-4 py-3">Ruang Produksi</th>
-                  <th className="px-4 py-3">Tipe</th>
-                  <th className="px-4 py-3">Pekerja</th>
-                  <th className="px-4 py-3 text-right">Lot Terkait</th>
-                  <th className="px-4 py-3 text-right">Aksi</th>
+                <tr className="border-b border-gray-200 bg-gray-50 text-left text-xs text-gray-600">
+                  <th className="px-3 py-3 sm:px-4">Rak</th>
+                  <th className="hidden px-3 py-3 sm:px-4 sm:table-cell">Ruang Produksi</th>
+                  <th className="hidden px-4 py-3 sm:table-cell">Tipe</th>
+                  <th className="hidden px-3 py-3 sm:px-4 md:table-cell">Pekerja</th>
+                  <th className="px-3 py-3 text-right sm:px-4">Lot</th>
+                  <th className="px-3 py-3 sm:px-4 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {loading ? (
                   <tr>
-                    <td colSpan={7} className="px-4 py-8 text-center text-gray-500">
+                    <td colSpan={6} className="px-4 py-8 text-center text-gray-500">
                       Memuat data...
                     </td>
                   </tr>
                 ) : locations.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-4 py-8 text-center text-gray-500">
+                    <td colSpan={6} className="px-4 py-8 text-center text-gray-500">
                       Belum ada lokasi.
                     </td>
                   </tr>
                 ) : (
                   locations.map((loc) => (
                     <tr key={loc.id} className="hover:bg-gray-50 text-gray-700 transition-colors">
-                      <td className="px-4 py-3 font-medium text-gray-900">{loc.code}</td>
-                      <td className="px-4 py-3">{loc.name}</td>
-                      <td className="px-4 py-3">
-                        {loc.productionRoom?.name ?? 'Global / Umum'}
+                      <td className="px-3 py-3 sm:px-4">
+                        <span className="font-medium text-gray-900">{loc.name}</span>
+                        <span className="block break-all text-xs text-gray-600">{loc.code}</span>
                       </td>
-                      <td className="px-4 py-3">
-                        <span className="inline-flex items-center rounded-full bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-700/10">
-                          {loc.type}
-                        </span>
+                      <td className="hidden px-3 py-3 sm:px-4 sm:table-cell">
+                        {loc.productionRoom?.name ?? 'Umum'}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="hidden px-4 py-3 sm:table-cell">
+                        {rackType(loc.type).label}
+                      </td>
+                      <td className="hidden px-3 py-3 sm:px-4 md:table-cell">
                         {loc.worker?.name ?? '-'}
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-3 py-3 sm:px-4 text-right">
                         {loc._count?.lots ?? 0}
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-3 py-3 sm:px-4 text-right">
                         {loc.productionRoomId &&
                         (loc.type === 'MITRA_ORDER' || loc.type === 'FINISHED') ? (
-                          <span className="text-xs font-medium text-emerald-700">
+                          <span className="text-xs text-gray-600">
                             Otomatis
                           </span>
                         ) : (
                           <div className="flex justify-end gap-2">
-                            <Button variant="outline" size="sm" onClick={() => openEdit(loc)} className="h-8 w-8 p-0">
-                              <Edit className="h-4 w-4 text-gray-500" />
+                            <Button variant="outline" size="sm" onClick={() => openEdit(loc)} className="h-9 w-9 p-0" aria-label={`Edit ${loc.name}`}>
+                              <Edit className="h-4 w-4" />
                             </Button>
-                            <Button variant="outline" size="sm" onClick={() => handleDelete(loc)} className="h-8 w-8 p-0 hover:bg-red-50 hover:text-red-600">
+                            <Button variant="outline" size="sm" onClick={() => handleDelete(loc)} className="h-9 w-9 p-0 text-red-700 hover:bg-red-50" aria-label={`Hapus ${loc.name}`}>
                               <Trash2 className="h-4 w-4" />
                             </Button>
                           </div>

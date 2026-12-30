@@ -3,10 +3,18 @@
 import { useEffect, useMemo, useState } from "react";
 import { Plus, RefreshCw, Trash2 } from "lucide-react";
 import ProtectedRoute from "@/components/ProtectedRoute";
-import PageTransition from "@/components/animations/PageTransition";
-import StaggerCards from "@/components/animations/StaggerCards";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { orderStatus } from "@/lib/status-labels";
+import { StatStrip } from "@/components/ui/stat-strip";
+import { Segmented } from "@/components/ui/segmented";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Badge, type BadgeTone } from "@/components/ui/badge";
 import {
   Select,
   SelectContent,
@@ -45,27 +53,27 @@ const createLineId = () =>
 
 const laneMeta: Record<
   LaneKey,
-  { title: string; description: string; tone: string; accent: string }
+  { title: string; description: string; tone: BadgeTone }
 > = {
   NEXT_DAY: {
-    title: "Next Day",
+    title: "Besok",
     description: "Daftar pekerjaan untuk besok.",
-    tone: "bg-amber-50 text-amber-800 border-amber-200",
-    accent: "text-amber-700",
+    tone: "warning",
   },
   IN_PROGRESS: {
-    title: "In Progress",
+    title: "Dikerjakan",
     description: "Cabut bulu, pengeringan, dan menunggu koreksi kering.",
-    tone: "bg-blue-50 text-blue-800 border-blue-200",
-    accent: "text-blue-700",
+    tone: "info",
   },
   READY_TO_SUBMIT: {
-    title: "Ready To Submit",
+    title: "Siap setor",
     description: "Siap setor setelah koreksi kering selesai.",
-    tone: "bg-green-50 text-green-800 border-green-200",
-    accent: "text-green-700",
+    tone: "brand",
   },
 };
+
+const fieldClass =
+  "h-10 w-full rounded-md border border-gray-300 bg-white px-3 text-sm focus:border-brand-600";
 
 function getProcessStateLabel(item: WorkOrderBoardItem, lane: LaneKey) {
   if (item.processState === "DRYING") return "Pengeringan";
@@ -299,13 +307,6 @@ function MitraBoardContent() {
 
   const lanes: LaneKey[] = ["NEXT_DAY", "IN_PROGRESS", "READY_TO_SUBMIT"];
 
-  const statusTone: Record<string, string> = {
-    REQUESTED: "bg-amber-50 text-amber-700 border-amber-200",
-    APPROVED: "bg-blue-50 text-blue-700 border-blue-200",
-    REJECTED: "bg-red-50 text-red-700 border-red-200",
-    FULFILLED: "bg-green-50 text-green-700 border-green-200",
-  };
-
   const addOrderLine = () => {
     setOrderLines((prev) => [
       ...prev,
@@ -472,15 +473,15 @@ function MitraBoardContent() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-72px)] bg-gray-50 px-4 py-6 sm:px-6">
-      <PageTransition className="mx-auto max-w-6xl space-y-5">
+    <div className="px-4 py-6 sm:px-6">
+      <div className="mx-auto max-w-7xl space-y-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-semibold text-gray-900">
+            <h1 className="text-xl font-semibold text-gray-900">
               Board Mitra
             </h1>
-            <p className="text-sm text-gray-600">
-              Pantau pekerjaan berdasarkan status harian.
+            <p className="mt-1 max-w-2xl text-sm text-gray-600">
+              LP yang dikerjakan, order, dan absensi.
             </p>
           </div>
           <Button
@@ -500,46 +501,21 @@ function MitraBoardContent() {
           </Button>
         </div>
 
-        <div className="inline-flex rounded-lg border border-gray-200 bg-white p-1 shadow-sm">
-          <button
-            type="button"
-            onClick={() => setActiveTab("board")}
-            className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
-              activeTab === "board"
-                ? "bg-green-600 text-white"
-                : "text-gray-600 hover:bg-gray-100"
-            }`}
-          >
-            Board
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("order")}
-            className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
-              activeTab === "order"
-                ? "bg-green-600 text-white"
-                : "text-gray-600 hover:bg-gray-100"
-            }`}
-          >
-            Order
-          </button>
-          {user?.role === "mitra" && (
-            <button
-              type="button"
-              onClick={() => setActiveTab("attendance")}
-              className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
-                activeTab === "attendance"
-                  ? "bg-green-600 text-white"
-                  : "text-gray-600 hover:bg-gray-100"
-              }`}
-            >
-              Absensi
-            </button>
-          )}
-        </div>
+        <Segmented
+          label="Bagian board"
+          value={activeTab}
+          onChange={setActiveTab}
+          options={[
+            { value: "board" as const, label: "Pekerjaan" },
+            { value: "order" as const, label: "Order" },
+            ...(user?.role === "mitra"
+              ? [{ value: "attendance" as const, label: "Absensi" }]
+              : []),
+          ]}
+        />
 
         {!user?.workerId && (
-          <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+          <div className="rounded-lg border border-gray-200 bg-white p-4">
             <p className="text-sm font-medium text-gray-700">Pilih Mitra</p>
             <div className="mt-3 max-w-md">
               <Select
@@ -562,43 +538,20 @@ function MitraBoardContent() {
         )}
 
         {selectedWorkerId && (
-          <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="text-xs font-semibold text-gray-500">
-                  Mitra Aktif
-                </p>
-                <p className="text-lg font-semibold text-gray-900">
-                  {activeWorker?.name ?? "Mitra"}
-                </p>
-                {activeWorker?.rackLocation && (
-                  <p className="text-xs text-gray-500 mt-0.5">
-                    Rak:{" "}
-                    <span className="font-medium text-gray-700">
-                      {activeWorker.rackLocation.name ||
-                        activeWorker.rackLocation.code}
-                    </span>
-                  </p>
-                )}
-              </div>
-              <div className="text-sm text-gray-600">
-                {board?.activeWorkOrder ? (
-                  <span>
-                    Work Order:{" "}
-                    <strong>
-                      #{board.activeWorkOrder.id.slice(0, 8).toUpperCase()}
-                    </strong>
-                  </span>
-                ) : (
-                  <span>Belum ada work order aktif.</span>
-                )}
-              </div>
-            </div>
-          </div>
+          <p className="text-sm text-gray-600">
+            <span className="font-semibold text-gray-900">
+              {activeWorker?.name ?? user?.name ?? "Mitra"}
+            </span>
+            {activeWorker?.rackLocation &&
+              `, ${activeWorker.rackLocation.name || activeWorker.rackLocation.code}`}
+            {board?.activeWorkOrder
+              ? `, work order #${board.activeWorkOrder.id.slice(0, 8).toUpperCase()}`
+              : ", belum ada work order aktif"}
+          </p>
         )}
 
         {!selectedWorkerId && (
-          <div className="rounded-xl border border-dashed border-gray-200 bg-white p-8 text-center text-sm text-gray-500">
+          <div className="rounded-lg border border-dashed border-gray-200 bg-white p-8 text-center text-sm text-gray-500">
             Pilih mitra untuk melihat board.
           </div>
         )}
@@ -610,30 +563,21 @@ function MitraBoardContent() {
               return (
                 <div
                   key={lane}
-                  className="flex h-full flex-col rounded-xl border border-gray-200 bg-white shadow-sm card-hover"
+                  className="flex h-full flex-col rounded-lg border border-gray-200 bg-white"
                 >
-                  <div
-                    className={`rounded-t-xl border-b p-4 ${laneMeta[lane].tone}`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-semibold">
-                          {laneMeta[lane].title}
-                        </p>
-                        <p className="text-xs">{laneMeta[lane].description}</p>
-                      </div>
-                      <span className="text-sm font-semibold">
-                        {items.length}
-                      </span>
-                    </div>
+                  <div className="border-b border-gray-200 px-4 py-3">
+                    <h2 className="flex items-center justify-between text-sm font-semibold text-gray-900">
+                      {laneMeta[lane].title}
+                      <span className="tabular-nums">{items.length}</span>
+                    </h2>
+                    <p className="text-xs text-gray-600">
+                      {laneMeta[lane].description}
+                    </p>
                   </div>
-                  <StaggerCards
-                    className="flex-1 space-y-3 p-4"
-                    triggerKey={`${lane}-${items.length}`}
-                  >
+                  <div className="flex-1 divide-y divide-gray-100">
                     {items.length === 0 ? (
-                      <div className="rounded-lg border border-dashed border-gray-200 p-4 text-center text-xs text-gray-500">
-                        Belum ada item di lane ini.
+                      <div className="px-4 py-6 text-center text-sm text-gray-600">
+                        Tidak ada LP.
                       </div>
                     ) : (
                       items.map((item) => {
@@ -644,106 +588,67 @@ function MitraBoardContent() {
                         const isDrying = item.processState === "DRYING";
                         const isDryingQc = item.processState === "DRYING_QC";
                         return (
-                          <div
-                            key={item.id}
-                            className={cn(
-                              "relative overflow-hidden rounded-lg border border-gray-200 bg-white p-3 shadow-sm transition-all duration-300 card-hover",
-                              showCabutAction &&
-                                "border-blue-200 ring-1 ring-blue-50 animate-pulse-subtle shadow-md shadow-blue-500/5",
-                            )}
-                          >
-                            {/* Optional: subtle ambient background for in progress */}
-                            {showCabutAction && (
-                              <div className="absolute inset-0 bg-gradient-to-br from-blue-50/20 to-transparent pointer-events-none" />
-                            )}
-
-                            <div className="relative z-10">
-                              <div className="flex items-start justify-between gap-2">
-                                <div>
-                                  <p className="text-sm font-semibold text-gray-900">
-                                    {item.lotNumber}
-                                  </p>
-                                  <p className="text-xs text-gray-500">
-                                    Grade: {formatGrade(item)}
-                                  </p>
-                                  <p className="text-[11px] text-gray-400 mt-0.5">
-                                    Rak:{" "}
-                                    <span className="font-medium text-gray-600">
-                                      {item.location?.name ||
-                                        item.location?.code ||
-                                        "-"}
-                                    </span>
-                                  </p>
-                                </div>
-                                <span
-                                  className={cn(
-                                    "flex items-center gap-1.5 text-xs font-semibold",
-                                    laneMeta[lane].accent,
-                                  )}
-                                >
-                                  {showCabutAction && (
-                                    <span className="relative flex h-2 w-2">
-                                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-current opacity-75"></span>
-                                      <span className="relative inline-flex h-2 w-2 rounded-full bg-current"></span>
-                                    </span>
-                                  )}
-                                  {processLabel}
-                                </span>
+                          <div key={item.id} className="p-4">
+                            <div className="flex items-start justify-between gap-2">
+                              <div>
+                                <p className="text-sm font-semibold text-gray-900">
+                                  {item.lotNumber}
+                                </p>
+                                <p className="text-sm text-gray-600">
+                                  {formatGrade(item)}
+                                </p>
+                                <p className="text-sm text-gray-600">
+                                  {item.location?.name ||
+                                    item.location?.code ||
+                                    "Rak belum ada"}
+                                </p>
                               </div>
-
-                              {showCabutAction && (
-                                <div className="mt-4 space-y-3">
-                                  {/* Material-style Linear Indeterminate Progress */}
-                                  <div className="relative h-1 w-full overflow-hidden rounded-full bg-blue-100/50">
-                                    <div className="animate-progress-linear absolute h-full w-full origin-left bg-blue-500" />
-                                  </div>
-
-                                  <Button
-                                    className="w-full bg-blue-600 hover:bg-blue-700 shadow-sm shadow-blue-500/20"
-                                    size="sm"
-                                    onClick={() => handleReady(item.id)}
-                                    disabled={actionLoading === item.id}
-                                  >
-                                    {actionLoading === item.id
-                                      ? "Memproses..."
-                                      : "Selesai Cabut"}
-                                  </Button>
-                                </div>
-                              )}
-
-                              {isDrying && (
-                                <div className="mt-3 rounded-md border border-amber-200 bg-amber-50 px-2 py-1.5 text-[11px] text-amber-700">
-                                  Pengeringan berjalan
-                                  {item.dryingReadyAt
-                                    ? ` sampai ${new Date(item.dryingReadyAt).toLocaleString("id-ID")}`
-                                    : "."}
-                                </div>
-                              )}
-
-                              {isDryingQc && (
-                                <div className="mt-3 rounded-md border border-cyan-200 bg-cyan-50 px-2 py-1.5 text-[11px] text-cyan-700">
-                                  Menunggu proses koreksi kering.
-                                </div>
-                              )}
-
-                              {lane === "NEXT_DAY" && (
-                                <Button
-                                  className="mt-3 w-full"
-                                  size="sm"
-                                  onClick={() => handleStart(item.id)}
-                                  disabled={actionLoading === item.id}
-                                >
-                                  {actionLoading === item.id
-                                    ? "Memproses..."
-                                    : "Mulai"}
-                                </Button>
-                              )}
+                              <Badge tone={laneMeta[lane].tone}>{processLabel}</Badge>
                             </div>
+
+                            {showCabutAction && (
+                              <Button
+                                className="mt-3 h-11 w-full"
+                                onClick={() => handleReady(item.id)}
+                                disabled={actionLoading === item.id}
+                              >
+                                {actionLoading === item.id
+                                  ? "Memproses..."
+                                  : "Selesai Cabut"}
+                              </Button>
+                            )}
+
+                            {isDrying && (
+                              <p className="mt-3 text-sm text-gray-700">
+                                Pengeringan berjalan
+                                {item.dryingReadyAt
+                                  ? ` sampai ${new Date(item.dryingReadyAt).toLocaleString("id-ID")}`
+                                  : "."}
+                              </p>
+                            )}
+
+                            {isDryingQc && (
+                              <p className="mt-3 text-sm text-gray-700">
+                                Menunggu proses koreksi kering.
+                              </p>
+                            )}
+
+                            {lane === "NEXT_DAY" && (
+                              <Button
+                                className="mt-3 h-11 w-full"
+                                onClick={() => handleStart(item.id)}
+                                disabled={actionLoading === item.id}
+                              >
+                                {actionLoading === item.id
+                                  ? "Memproses..."
+                                  : "Mulai"}
+                              </Button>
+                            )}
                           </div>
                         );
                       })
                     )}
-                  </StaggerCards>
+                  </div>
                 </div>
               );
             })}
@@ -752,7 +657,7 @@ function MitraBoardContent() {
 
         {selectedWorkerId && activeTab === "order" && (
           <div className="grid gap-4 lg:grid-cols-[340px_1fr]">
-            <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+            <div className="rounded-lg border border-gray-200 bg-white p-4">
               <h2 className="text-base font-semibold text-gray-900">
                 Ajukan Order Baru
               </h2>
@@ -795,7 +700,7 @@ function MitraBoardContent() {
                                 event.target.value,
                               )
                             }
-                            className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                            className={fieldClass}
                             placeholder={`Berat LP #${index + 1}`}
                           />
                           <input
@@ -809,7 +714,7 @@ function MitraBoardContent() {
                                 event.target.value,
                               )
                             }
-                            className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                            className={fieldClass}
                             placeholder="Jumlah LP"
                           />
                           <Button
@@ -825,7 +730,7 @@ function MitraBoardContent() {
                         </div>
                       ))}
                     </div>
-                    <div className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-xs text-green-700">
+                    <div className="text-sm text-gray-700">
                       Total target:{" "}
                       <span className="font-semibold">
                         {trainerRequestedGram}
@@ -849,7 +754,7 @@ function MitraBoardContent() {
                             requestedGram: event.target.value,
                           }))
                         }
-                        className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                        className={fieldClass}
                         placeholder="Contoh: 75"
                       />
                     </div>
@@ -867,7 +772,7 @@ function MitraBoardContent() {
                             lpCount: event.target.value,
                           }))
                         }
-                        className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                        className={fieldClass}
                         placeholder="Contoh: 1"
                       />
                     </div>
@@ -885,7 +790,7 @@ function MitraBoardContent() {
                         note: event.target.value,
                       }))
                     }
-                    className="min-h-[90px] w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                    className="min-h-[90px] w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-brand-600"
                     placeholder="Contoh: kebutuhan besok pagi"
                   />
                 </div>
@@ -899,13 +804,12 @@ function MitraBoardContent() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+            <div className="rounded-lg border border-gray-200 bg-white p-4">
               <h2 className="text-base font-semibold text-gray-900">
                 Riwayat Order Mitra
               </h2>
               <p className="mt-1 text-xs text-gray-600">
-                Pantau status order: Request, disetujui, ditolak, atau selesai
-                dipenuhi.
+                Order yang masih menunggu bisa diedit atau dibatalkan.
               </p>
 
               <div className="mt-4 space-y-2">
@@ -929,31 +833,24 @@ function MitraBoardContent() {
                         </p>
                         <div className="flex items-center gap-1.5">
                           {request.requestedBy?.role === "TRAINER" && (
-                            <span className="rounded-full border border-purple-200 bg-purple-50 px-2 py-0.5 text-[10px] font-semibold text-purple-700">
-                              PRIORITAS TRAINER
-                            </span>
+                            <Badge>Prioritas trainer</Badge>
                           )}
-                          <span
-                            className={`rounded-full border px-2 py-0.5 text-xs font-semibold ${
-                              statusTone[request.status] ??
-                              "bg-gray-50 text-gray-600 border-gray-200"
-                            }`}
-                          >
-                            {request.status}
-                          </span>
+                          <Badge tone={orderStatus(request.status).tone}>
+                            {orderStatus(request.status).label}
+                          </Badge>
                         </div>
                       </div>
                       <p className="mt-1 text-xs text-gray-500">
                         {new Date(request.createdAt).toLocaleString("id-ID")}
                       </p>
                       {request.lines && request.lines.length > 0 && (
-                        <div className="mt-2 rounded-md border border-gray-200 bg-gray-50 px-2 py-1.5 text-[11px] text-gray-700">
+                        <div className="mt-1 text-sm text-gray-700">
                           {request.lines
                             .map(
                               (line) =>
-                                `${line.weightGram}g x ${line.lpCount} LP`,
+                                `${line.weightGram} g x ${line.lpCount} LP`,
                             )
-                            .join(" | ")}
+                            .join(", ")}
                         </div>
                       )}
                       {request.note && (
@@ -972,7 +869,7 @@ function MitraBoardContent() {
                             variant="outline"
                             size="sm"
                             onClick={() => handleStartEdit(request)}
-                            className="h-7 text-xs"
+                            
                           >
                             Edit
                           </Button>
@@ -980,7 +877,7 @@ function MitraBoardContent() {
                             variant="ghost"
                             size="sm"
                             onClick={() => handleCancelOrder(request.id)}
-                            className="h-7 text-xs text-red-600 hover:bg-red-50 hover:text-red-700"
+                            className="text-red-700 hover:bg-red-50"
                           >
                             Batal
                           </Button>
@@ -997,7 +894,7 @@ function MitraBoardContent() {
         {activeTab === "attendance" && user?.role === "mitra" && (
           <div className="space-y-4">
             {user?.role !== "mitra" && (
-              <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+              <div className="rounded-lg border border-gray-200 bg-white p-4">
                 <h2 className="text-base font-semibold text-gray-900">
                   Data Absensi Mitra
                 </h2>
@@ -1018,7 +915,7 @@ function MitraBoardContent() {
                           from: event.target.value,
                         }))
                       }
-                      className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                      className={fieldClass}
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -1034,7 +931,7 @@ function MitraBoardContent() {
                           to: event.target.value,
                         }))
                       }
-                      className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                      className={fieldClass}
                     />
                   </div>
                   <div className="flex items-end">
@@ -1051,22 +948,19 @@ function MitraBoardContent() {
             )}
 
             {user?.role === "mitra" && (
-              <div className="flex flex-col gap-2 rounded-xl border border-green-100 bg-green-50/50 p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-2 rounded-lg border border-gray-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h2 className="text-base font-semibold text-green-900">
+                  <h2 className="text-base font-semibold text-gray-900">
                     Periode Absensi Aktif
                   </h2>
-                  <p className="mt-0.5 text-xs text-green-700">
+                  <p className="mt-0.5 text-sm text-gray-600">
                     Siklus mingguan (Kamis s/d Rabu). Data diperbarui otomatis.
                   </p>
                 </div>
-                <div className="rounded-lg bg-white px-3 py-2 text-center shadow-sm sm:text-right">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
-                    Rentang Tanggal
-                  </p>
-                  <p className="text-sm font-bold text-gray-700 tabular-nums">
+                <div className="sm:text-right">
+                  <p className="text-sm font-semibold text-gray-700 tabular-nums">
                     {attendanceRange.from}{" "}
-                    <span className="mx-1 text-gray-300">→</span>{" "}
+                    sampai{" "}
                     {attendanceRange.to}
                   </p>
                 </div>
@@ -1075,28 +969,18 @@ function MitraBoardContent() {
 
             {attendance && (
               <>
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
-                    <p className="text-xs text-gray-500">Total Record</p>
-                    <p className="text-xl font-semibold text-gray-900">
-                      {attendance.summary.totalRecords}
-                    </p>
-                  </div>
-                  <div className="rounded-xl border border-green-200 bg-green-50 p-3 shadow-sm">
-                    <p className="text-xs text-green-700">Hari Hadir</p>
-                    <p className="text-xl font-semibold text-green-800">
-                      {attendance.summary.presentDays}
-                    </p>
-                  </div>
-                  <div className="rounded-xl border border-blue-200 bg-blue-50 p-3 shadow-sm">
-                    <p className="text-xs text-blue-700">Basis Premi (hari)</p>
-                    <p className="text-xl font-semibold text-blue-800">
-                      {attendance.summary.estimatedPremiumBaseDays}
-                    </p>
-                  </div>
-                </div>
+                <StatStrip
+                  items={[
+                    { label: "Hari hadir", value: attendance.summary.presentDays },
+                    {
+                      label: "Basis premi",
+                      value: `${attendance.summary.estimatedPremiumBaseDays} hari`,
+                    },
+                    { label: "Total catatan", value: attendance.summary.totalRecords },
+                  ]}
+                />
 
-                <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+                <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead className="bg-gray-50">
@@ -1141,8 +1025,8 @@ function MitraBoardContent() {
                                 <td className="px-3 py-2 text-gray-700">
                                   {item.date ?? "-"}
                                   {isSunday && (
-                                    <span className="ml-2 rounded-full bg-red-100 px-1.5 py-0.5 text-[10px] font-bold text-red-600">
-                                      LIBUR
+                                    <span className="ml-2 text-xs font-medium text-red-700">
+                                      Libur
                                     </span>
                                   )}
                                 </td>
@@ -1176,22 +1060,14 @@ function MitraBoardContent() {
             )}
           </div>
         )}
-      </PageTransition>
+      </div>
 
       {editingRequest && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl border border-gray-200 bg-white p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
-              <h3 className="text-base font-bold text-gray-900">
-                Edit Order Mitra
-              </h3>
-              <button
-                onClick={() => setEditingRequest(null)}
-                className="rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-500"
-              >
-                ✕
-              </button>
-            </div>
+        <Dialog open onOpenChange={(open) => !open && setEditingRequest(null)}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>Edit order</DialogTitle>
+            </DialogHeader>
 
             <div className="space-y-4">
               <div className="grid gap-3 sm:grid-cols-2">
@@ -1209,7 +1085,7 @@ function MitraBoardContent() {
                         requestedGram: e.target.value,
                       }))
                     }
-                    className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 font-semibold"
+                    className={fieldClass}
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -1226,7 +1102,7 @@ function MitraBoardContent() {
                         lpCount: e.target.value,
                       }))
                     }
-                    className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 font-semibold"
+                    className={fieldClass}
                   />
                 </div>
               </div>
@@ -1240,25 +1116,21 @@ function MitraBoardContent() {
                   onChange={(e) =>
                     setEditForm((prev) => ({ ...prev, note: e.target.value }))
                   }
-                  className="min-h-[80px] w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                  className="min-h-[80px] w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-brand-600"
                 />
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-gray-100 pt-3">
+            <DialogFooter>
               <Button variant="outline" onClick={() => setEditingRequest(null)}>
                 Batal
               </Button>
-              <Button
-                onClick={handleSaveEdit}
-                disabled={editSubmitting}
-                className="bg-green-600 hover:bg-green-700 text-white font-semibold"
-              >
-                {editSubmitting ? "Menyimpan..." : "Simpan Perubahan"}
+              <Button onClick={handleSaveEdit} disabled={editSubmitting}>
+                {editSubmitting ? "Menyimpan..." : "Simpan perubahan"}
               </Button>
-            </div>
-          </div>
-        </div>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       )}
     </div>
   );
